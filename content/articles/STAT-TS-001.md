@@ -18,10 +18,10 @@
   "roles": ["Data Analyst", "Data Engineer", "FDE"],
   "tags": ["통계", "시계열", "이동평균", "예측", "계절성"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-25",
-  "verified_at": "2026-11-25",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "NIST/SEMATECH e-Handbook of Statistical Methods, 6.4 Introduction to Time Series Analysis", "url": "https://www.itl.nist.gov/div898/handbook/pmc/section4/pmc4.htm", "source_type": "official-doc" },
     { "title": "Hyndman, R. J., Athanasopoulos, G. Forecasting: Principles and Practice, 3rd ed. OTexts, 2021", "source_type": "textbook" },
@@ -116,7 +116,7 @@ $$
 \text{MA}_t = \frac{1}{k}\sum_{i=0}^{k-1} y_{t-i}
 $$
 
-$k$가 크면 더 매끈하지만 더 늦게 반응한다. 주별 데이터에서 계절성을 지우려면 계절 주기와 같은 길이(예: 일별 데이터의 7일)를 쓴다.
+$k$가 크면 더 매끈하지만 더 늦게 반응한다. 계절성을 지우려면 계절 주기와 같은 길이(예: 일별 데이터의 7일)를 쓴다.
 
 ### 지수평활
 
@@ -174,7 +174,7 @@ $$
 | 직전 값 | 13, 13 | $(2 + 4)/2 = 3.0$ |
 | 과거 평균 | 12.25, 12.25 | $(2.75 + 4.75)/2 = 3.75$ |
 
-추세가 있는 데이터라 평균 예측이 더 나쁘다. 추세를 반영한 모델(예: 차분 평균 +1.25씩 더하기)을 만들었다면 이 기준들보다 나은지로 판단한다. 무작위로 섞어 검증하면 "미래를 보고 과거를 맞히는" 모델이 좋아 보이는 착시가 생긴다.
+추세가 있는 데이터라 평균 예측이 더 나쁘다. 추세를 반영한 모델(예: 학습 기간 차분 2, 2, −1의 평균인 +1씩 더하기)을 만들었다면 이 기준들보다 나은지로 판단한다. 무작위로 섞어 검증하면 "미래를 보고 과거를 맞히는" 모델이 좋아 보이는 착시가 생긴다.
 
 ### 예제 3. 가격과 수익률
 

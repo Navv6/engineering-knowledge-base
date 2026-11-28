@@ -18,10 +18,10 @@
   "roles": ["AI Native Developer", "Data Analyst"],
   "tags": ["선형대수", "PCA", "차원 축소", "임베딩 시각화", "고유벡터"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-26",
-  "updated_at": "2026-11-26",
-  "verified_at": "2026-11-26",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "Jolliffe, I. T. Principal Component Analysis, 2nd ed. Springer, 2002", "source_type": "textbook" },
     { "title": "James, G., Witten, D., Hastie, T., Tibshirani, R. An Introduction to Statistical Learning, 2nd ed. Springer, 2021. 12장(비지도 학습, PCA)", "source_type": "textbook" },
@@ -34,7 +34,7 @@
 ## 0. 한눈에 보기 (입문)
 
 ### 한 줄 요약
-**차원 축소**는 칸(특징)이 아주 많은 데이터를 몇 개의 칸으로 요약하는 방법이고, **PCA**(주성분 분석)는 "데이터가 가장 넓게 퍼진 방향"부터 차례로 골라 그 방향으로 데이터를 다시 표현한다. 1,024칸짜리 임베딩을 2차원 그림으로 보는 것이 대표적인 쓰임이다.
+**차원 축소**는 칸(특징)이 아주 많은 데이터를 몇 개의 칸으로 요약하는 방법이고, **PCA**(주성분 분석)는 "데이터가 가장 넓게 퍼진 방향"부터 차례로 골라 그 방향으로 데이터를 다시 표현한다. 1,024칸짜리 임베딩(문장의 뜻을 숫자 1,024개짜리 목록으로 바꾼 것)을 2차원 그림으로 보는 것이 대표적인 쓰임이다.
 
 ### 쉬운 설명
 3차원 물체에 손전등을 비춰 벽에 그림자를 만든다고 하자.

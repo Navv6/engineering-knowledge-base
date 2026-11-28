@@ -18,10 +18,10 @@
   "roles": ["Data Engineer", "FDE", "AI Native Developer"],
   "tags": ["경영과학", "대기행렬", "리틀의 법칙", "이용률", "용량 계획"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-28",
-  "updated_at": "2026-11-28",
-  "verified_at": "2026-11-28",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "Little, J. D. C. A Proof for the Queuing Formula: L = λW. Operations Research 9(3), 1961", "source_type": "paper" },
     { "title": "Harchol-Balter, M. Performance Modeling and Design of Computer Systems: Queueing Theory in Action. Cambridge University Press, 2013", "source_type": "textbook" },
@@ -240,7 +240,7 @@ if (lam >= mu) {
 
 아래 사실은 포트폴리오·저장소 원문(`content/profile.json`)에서 옮긴 것이다.
 
-- **Preflight — 첫 업로드의 검토 몰림:** 위험한 변경만 검토 대기열로 보내는 구조에서 운영 첫 업로드 때 검토 건이 몰렸고, 일괄 처리와 변경 상세를 다음 개선으로 정했다. 예제 4처럼 몰림은 평소 이용률이 낮아도 생긴다. 점검 질문: 하루 평균 유입 건수(λ)와 검토자가 하루에 처리하는 건수(μ)를 기록하는가? 두 숫자가 있으면 리틀의 법칙으로 평균 대기 일수를 바로 알 수 있고, 새 업무(샘플조달·시사출·CT)를 추가할 때 검토 인력이 버틸지 미리 계산할 수 있다.
+- **Preflight — 첫 업로드의 검토 몰림:** 위험한 변경만 검토 대기열로 보내는 구조에서 운영 첫 업로드 때 검토 건이 몰렸고, 일괄 처리와 변경 상세를 다음 개선으로 정했다. 예제 4처럼 몰림은 평소 이용률이 낮아도 생긴다. 점검 질문: 하루 평균 유입 건수(λ)와 검토자가 하루에 처리하는 건수(μ)를 기록하는가? 두 숫자가 있으면 리틀의 법칙으로 평균 대기 일수를 바로 알 수 있고, 샘플조달·시사출·CT에 이어 새 업무를 추가하거나 유입이 늘 때 검토 인력이 버틸지 미리 계산할 수 있다.
 - **Preflight — 판정 기준과 유입량:** "위험한 변경"의 기준이 넓으면 유입 λ가 늘어 대기가 길어지고, 좁으면 문제를 놓친다. 판정 기준 조정이 곧 대기열 용량 조정이다.
 - **STT — RTF와 동시 처리:** RTF 0.0216은 1초 음성을 약 0.02초에 처리한다는 뜻으로, 처리 장치 하나가 평균적으로 실시간 음성 약 46개 분량을 감당할 수 있는 계산이 된다($1/0.0216$). 그러나 실제 동시 사용자 수는 요청 몰림과 지연 목표(p95)로 정해야 하며, 포트폴리오에도 스트리밍 응답 지연은 추가 검증이 필요하다고 남아 있다.
 

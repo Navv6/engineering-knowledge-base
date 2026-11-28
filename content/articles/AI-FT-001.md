@@ -18,10 +18,10 @@
   "roles": ["AI Native Developer"],
   "tags": ["LLM", "미세조정", "LoRA", "전이 학습", "평가"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-26",
-  "updated_at": "2026-11-26",
-  "verified_at": "2026-11-26",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "Hu, E. J. et al. LoRA: Low-Rank Adaptation of Large Language Models. ICLR 2022", "url": "https://arxiv.org/abs/2106.09685", "source_type": "paper" },
     { "title": "Dettmers, T. et al. QLoRA: Efficient Finetuning of Quantized LLMs. NeurIPS 2023", "url": "https://arxiv.org/abs/2305.14314", "source_type": "paper" },
@@ -47,8 +47,8 @@
 너무 오래, 너무 강하게 연습시키면 기본기를 잊는다(**파국적 망각**). 연습 문제와 시험 문제가 같으면 실력이 늘었는지 알 수 없다(**평가 데이터 누출**).
 
 ### 내 프로젝트에서는
-- **STT 평가에 미세조정된 모델이 있었다.** 4종 비교에서 Whisper-small-ko Fine-tuned는 WER 0.239·CER 0.1246·RTF 0.0623으로, 더 큰 범용 모델인 Faster-Whisper Medium(WER 0.5001, CER 0.2937, RTF 0.2493)보다 정확하고 빨랐다(포트폴리오 기재). 작은 모델이라도 한국어 데이터로 맞추면 큰 범용 모델을 앞설 수 있다는 사례다. 다만 누가 어떤 데이터로 미세조정했는지는 기재가 없어, **평가 데이터(KsponSpeech)와 겹치는 데이터로 학습했는지** 확인해야 공정한 비교인지 판단할 수 있다(6절 예제 3).
-- **STT 로컬 LLM 검토는 미세조정 없이 기존 모델을 평가했다.** Qwen2.5-7B-Instruct와 vLLM으로 JSON 스키마 유지·요약 품질·처리 시간·실패 대응을 검토했다(포트폴리오 기재). "프롬프트로 되는지 먼저 보고, 안 되면 미세조정"이라는 순서의 첫 단계다.
+- **STT 평가에 미세조정된 모델이 있었다.** 4종 비교에서 Whisper-small-ko Fine-tuned는 WER 0.239·CER 0.1246·RTF 0.0623으로(WER·CER은 단어·글자를 틀린 비율, RTF는 음성 길이 대비 처리 시간으로 셋 다 낮을수록 좋다), 더 큰 범용 모델인 Faster-Whisper Medium(WER 0.5001, CER 0.2937, RTF 0.2493)보다 정확하고 빨랐다(포트폴리오 기재). 작은 모델이라도 한국어 데이터로 맞추면 큰 범용 모델을 앞설 수 있다는 사례다. 다만 누가 어떤 데이터로 미세조정했는지는 기재가 없어, **평가 데이터(KsponSpeech)와 겹치는 데이터로 학습했는지** 확인해야 공정한 비교인지 판단할 수 있다(6절 예제 3).
+- **STT 로컬 LLM 검토에는 미세조정 기록이 없다.** Qwen2.5-7B-Instruct와 vLLM으로 JSON 스키마 유지·요약 품질·처리 시간·실패 대응을 검토했다(포트폴리오 기재, 미세조정 여부는 기재 없음). "프롬프트로 되는지 먼저 보고, 안 되면 미세조정"이라는 순서의 첫 단계다.
 - **DeepVi는 미세조정 없이 RAG를 썼다.** GPT-4o에 검색한 뉴스·기업 정보를 넣어 답했다(저장소 기재). 매일 바뀌는 뉴스 같은 최신 지식에는 미세조정보다 RAG가 맞다(8절).
 
 ### 먼저 알면 좋은 것

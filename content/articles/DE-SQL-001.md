@@ -18,10 +18,10 @@
   "roles": ["Data Engineer", "Data Analyst", "FDE"],
   "tags": ["SQL", "조인", "집계", "윈도 함수", "PostgreSQL"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-26",
-  "updated_at": "2026-11-26",
-  "verified_at": "2026-11-26",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "PostgreSQL Documentation: Queries (Table Expressions, Select Lists, Combining Queries)", "url": "https://www.postgresql.org/docs/current/queries.html", "source_type": "official-doc" },
     { "title": "PostgreSQL Documentation: Window Functions (Tutorial)", "url": "https://www.postgresql.org/docs/current/tutorial-window.html", "source_type": "official-doc" },
@@ -252,7 +252,7 @@ latest = df.groupby("indicator").first().reset_index()
 
 - **DeepVi — 저장과 조회:** PostgreSQL + FastAPI. 화면에서 재무비율을 연도 × 지표로 `pivot`하고(405행 부근), 거시지표를 날짜 내림차순 정렬 후 `groupby("indicator").first()`로 최신값을 고른다(1966행 부근). 예제 4의 `first()` 주의점은 데이터에 빈 칸이 있을 때만 문제가 된다.
 - **DeepVi — 기업 비교:** 화면에서 비교 항목을 고르면 `sort_values`로 정렬해 막대로 보여 준다(1097행 부근). 비교 대상 중 값이 없는 기업이 정렬·표시에서 어떻게 처리되는지(N/A 표시)는 예제 1의 LEFT JOIN과 같은 문제다.
-- **Preflight — 세는 범위:** 산출식마다 세는 범위(지금 목록·지난 기록·원본 누적)를 명시했다. SQL로는 "어느 테이블(현재/이력)에서, 어떤 WHERE로"를 산출식 정의에 포함한 것이다. 704개 업무 규칙 시험과 실제 DB 점검 64개가 이런 정의를 지킨다.
+- **Preflight — 세는 범위:** 산출식마다 세는 범위(지금 목록·지난 기록·원본 누적)를 명시했다. SQL로는 "어느 테이블(현재/이력)에서, 어떤 WHERE로"를 산출식 정의에 포함한 것이다. 업무 규칙 단위 시험 704개와 실제 DB 점검 64개를 두고 있으나(포트폴리오 기재), 그중 세는 범위 정의를 직접 시험하는 것이 무엇인지는 기재가 없다.
 
 ## 11. 가정·한계·흔한 오해·트레이드오프
 

@@ -36,10 +36,10 @@
     "임베딩"
   ],
   "status": "published",
-  "version": 4,
+  "version": 5,
   "created_at": "2026-11-23",
-  "updated_at": "2026-11-24",
-  "verified_at": "2026-11-23",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     {
       "title": "Lewis, P. et al. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS 2020",
@@ -283,7 +283,7 @@ RAGAS(Es 외, 2023) 같은 프레임워크는 이런 판정을 **LLM-as-a-judge*
 아래의 사실은 포트폴리오와 저장소 원문, 사용자 확인에서 옮긴 것이고(`content/profile.json`), 확인되지 않은 내용은 점검 질문으로 남겼다.
 
 **DeepVi — 비정형은 벡터 검색, 정형은 API 조회로 나눈 하이브리드 RAG였다.**
-- **뉴스(비정형):** 매일 수집한 기업 뉴스를 임베딩 모델 `multilingual-e5-large`로 벡터화해 Pinecone(`news-ns` 네임스페이스)에 저장하고, 질문이 오면 상위 5개(k=5)를 불러왔다.
+- **뉴스(비정형):** 매일 수집한 기업 뉴스를 임베딩 모델 `multilingual-e5-large`로 벡터화해 Pinecone(`news-ns` 네임스페이스)에 저장하고, 기업별 뉴스를 벡터 검색으로 불러왔다(코드상 뉴스 검색 개수 k=5). 다만 뉴스 질문의 답은 화면에 불러온 해당 기업 뉴스 목록으로 만들고, 질문 문장으로 Pinecone을 직접 검색하는 것은 거시·종합·일반 질문뿐이다(상위 3개 문서 요약).
 - **재무 수치(정형):** 벡터화하지 않고 FastAPI가 돌려주는 데이터를 컨텍스트로 썼다. 수치는 유사도 검색보다 정확 조회가 맞다는 점에서 §8의 "정확 일치가 중요한 정보" 원칙과 같은 판단이다.
 - **라우팅:** 질문은 기업별 분석 화면 안에서만 할 수 있어서 기업은 화면이 정해 준다. 정규식으로 뉴스 / 재무·실적 / 거시·종합·일반을 나눠, 뉴스는 그 화면의 해당 기업 뉴스 목록으로, 재무는 해당 기업 재무 원자료로 답하고, 거시·종합 질문만 해당 기업 데이터에 Pinecone 검색 결과를 더해 GPT-4o(LangChain `RetrievalQA`)로 답했다. 뉴스 답변에는 기사 제목·날짜·링크를 출처로 붙였다.
 

@@ -18,10 +18,10 @@
   "roles": ["AI Native Developer", "FDE", "Data Engineer"],
   "tags": ["보안", "OWASP", "인젝션", "XSS", "접근 제어"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-25",
-  "verified_at": "2026-11-25",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "OWASP Foundation. OWASP Top 10:2021", "source_type": "standard" },
     { "title": "OWASP Foundation. OWASP Top 10 for Large Language Model Applications, 2025", "source_type": "standard" },
@@ -210,7 +210,7 @@ DeepVi는 뉴스 답변에 기사 제목·날짜·링크를 출처로 붙였다(
 - **Preflight — 데이터 최소화:** 원본 파일을 밖으로 보내지 않고 파싱한 값만 서버에 저장, 사내 서버 운영. 점검 질문(기록 없음): 서버는 브라우저가 보낸 값을 다시 검증하는가(브라우저 쪽 파싱 결과도 "믿을 수 없는 입력"이다)? 업로드·검토 API는 사용자 역할에 따라 권한을 확인하는가?
 - **Preflight — 변경 통제:** 개발을 거치지 않은 변경은 배포 스크립트가 거부. 운영에 직접 손대는 경로를 줄이는 것은 보안 사고와 실수를 함께 줄인다.
 - **DeepVi — 외부 API와 RAG:** GPT-4o·Gemini·Pinecone 키, 뉴스 원문을 프롬프트에 넣는 RAG 구조. 점검 질문: 키를 저장소 밖에서 관리했는가? 뉴스 본문 속 문장이 답변을 조종할 가능성(예제 3)을 고려했는가?
-- **STT — 로컬 LLM:** 로컬 LLM 타당성을 검토했다(운영 전환 아님). 외부 API 대신 로컬 모델을 검토하는 이유 중 하나는 음성 데이터가 외부로 나가지 않게 하는 것이다(검토 사유 세부는 기재 없음).
+- **STT — 로컬 LLM:** 로컬 LLM 타당성을 검토했다(운영 전환 아님). 일반적으로 외부 API 대신 로컬 모델을 검토하는 이유 중 하나는 데이터가 외부로 나가지 않게 하는 것이지만, 이 검토의 사유는 포트폴리오에 기재되어 있지 않다.
 - **이 학습 사이트:** 비공개 저장소·비공개 페이지 유지, 외부 요청에 사용자 개인 정보를 넣지 않는 원칙, 비밀 정보를 커밋하지 않는 원칙.
 
 ## 11. 가정·한계·흔한 오해·트레이드오프

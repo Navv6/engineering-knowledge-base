@@ -18,10 +18,10 @@
   "roles": ["AI Native Developer", "Data Analyst", "FDE"],
   "tags": ["평가", "정밀도", "재현율", "F1", "혼동행렬", "임계값"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-25",
-  "verified_at": "2026-11-25",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "Google Machine Learning Crash Course: Classification - Accuracy, recall, precision, and related metrics", "url": "https://developers.google.com/machine-learning/crash-course/classification/precision-and-recall", "source_type": "official-doc" },
     { "title": "Google Machine Learning Crash Course: Classification - ROC and AUC", "url": "https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc", "source_type": "official-doc" },
@@ -258,7 +258,7 @@ result(+precision.toFixed(4));
 
 아래 사실은 포트폴리오·저장소 원문(`content/profile.json`)에서 옮긴 것이다.
 
-- **Preflight — 위험 판정과 검토 대기열:** 동기화 파이프라인이 칸 비교 후 위험도를 판정해 위험한 변경만 검토로 보낸다. "사람이 고친 칸을 ERP가 다른 값으로 바꿈", "완료였던 건이 다시 진행 중으로 옴" 같은 규칙이 양성 판정 조건이다. 검토 결과(승인/거부)를 기록해 두면 규칙별 정밀도를 바로 계산할 수 있고, 자동 반영분을 표본 검사하면 재현율을 추정할 수 있다(적용 아이디어).
+- **Preflight — 위험 판정과 검토 대기열:** 동기화 파이프라인이 칸 비교 후 위험도를 판정해 위험한 변경만 검토로 보낸다. "사람 수정과 ERP 변경의 충돌 → 덮지 않고 검토" 같은 규칙이 양성 판정 조건의 예다. 검토 결과(승인/거부)를 기록해 두면 규칙별 정밀도를 바로 계산할 수 있고, 자동 반영분을 표본 검사하면 재현율을 추정할 수 있다(적용 아이디어).
 - **Preflight — 판정 규칙 시험:** 업무 규칙 단위 시험 704개가 판정 규칙을 지킨다. 단위 시험은 "알려진 경우에 규칙대로 동작하는가"를, 정밀도·재현율은 "실제 데이터에서 규칙이 얼마나 쓸모 있는가"를 본다. 둘은 보완 관계다.
 - **DeepVi — 질문 라우팅:** 정규식 분류(우선순위 meta → news → macro)는 여러 클래스 분류기다. 질문 표본에 정답 클래스를 달아 클래스별 재현율을 재면, 우선순위 규칙 때문에 어떤 클래스가 다른 클래스에 빼앗기는지 보인다(예제 3, 측정 기록 없음).
 - **STT — 의미 임계값:** SemWER@0.85는 유사도 0.85를 기준으로 오류를 판정한다. 사람이 "의미가 보존됐다/아니다"로 라벨을 단 표본이 있으면, 기준값별 정밀도·재현율로 0.85가 적절한지 근거를 만들 수 있다.

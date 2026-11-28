@@ -18,10 +18,10 @@
   "roles": ["AI Application Engineer", "FDE", "AI Native Developer"],
   "tags": ["벡터 검색", "HNSW", "ANN", "RAG", "Pinecone", "pgvector"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-25",
-  "verified_at": "2026-11-25",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "Malkov, Y. A., Yashunin, D. A. Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs. IEEE TPAMI 42(4), 2020", "url": "https://arxiv.org/abs/1603.09320", "source_type": "paper" },
     { "title": "Jégou, H., Douze, M., Schmid, C. Product Quantization for Nearest Neighbor Search. IEEE TPAMI 33(1), 117–128, 2011", "source_type": "paper" },
@@ -34,7 +34,7 @@
 ## 0. 한눈에 보기 (입문)
 
 ### 한 줄 요약
-수백만 개 벡터 중에서 질문과 가장 가까운 것을 찾을 때 **모두와 비교하면 너무 느리다.** 근사 최근접 이웃 탐색(ANN)은 **조금 덜 정확한 대신 수백 배 빠르게** 찾는 방법이고, HNSW는 그중 가장 널리 쓰이는 방식이다.
+수백만 개 벡터(글이나 그림을 숫자 수백~수천 개의 목록으로 바꾼 것) 중에서 질문과 가장 가까운 것을 찾을 때 **모두와 비교하면 너무 느리다.** 근사 최근접 이웃 탐색(ANN)은 **조금 덜 정확한 대신 수백 배 빠르게** 찾는 방법이고, HNSW는 그중 가장 널리 쓰이는 방식이다.
 
 ### 쉬운 설명
 처음 가 보는 도시에서 "우리 집과 가장 가까운 카페"를 찾는다고 해 보자.
@@ -45,7 +45,7 @@
 이 방법은 아주 가끔 **진짜 가장 가까운 카페를 놓칠 수 있다.** 그래서 "근사"라고 부른다. 대신 엄청나게 빠르다. 얼마나 놓치는지는 **재현율**로 잰다. 정확한 방법이 찾은 상위 5개 중 몇 개를 같이 찾았는지 보는 것이다.
 
 ### 내 프로젝트에서는
-- **DeepVi의 Pinecone이 바로 이 일을 했다.** DeepVi는 매일 수집한 뉴스를 1,024차원 벡터로 바꿔 Pinecone에 저장하고, 질문마다 가까운 기사 5개(k=5)를 가져왔다(저장소 기재). Pinecone 같은 벡터 DB는 내부적으로 근사 탐색 인덱스를 써서 모든 기사와 비교하지 않고 빠르게 찾는다. Pinecone이 내부에서 정확히 어떤 알고리즘을 쓰는지는 서비스가 공개하는 범위 밖이라 단정할 수 없다. 다만 원리는 이 설명집과 같다.
+- **DeepVi의 Pinecone이 바로 이 일을 했다.** DeepVi는 매일 수집한 뉴스를 1,024차원 벡터로 바꿔 Pinecone에 저장하고, 기업별 뉴스를 벡터 검색으로 불러왔다(코드상 뉴스 검색 개수 k=5, 저장소 기재). 질문 문장으로 Pinecone을 직접 검색하는 것은 거시·종합·일반 질문뿐이다(상위 3개 문서 요약). Pinecone 같은 벡터 DB는 내부적으로 근사 탐색 인덱스를 써서 모든 기사와 비교하지 않고 빠르게 찾는다. Pinecone이 내부에서 정확히 어떤 알고리즘을 쓰는지는 서비스가 공개하는 범위 밖이라 단정할 수 없다. 다만 원리는 이 설명집과 같다.
 - **"정확도를 얼마나 내주었나"는 측정된 적이 없다.** DeepVi에서는 검색 결과를 정량 평가한 기록이 없다(포트폴리오 기재: 테스트 프롬프트로 근거 확인). 다시 만든다면 "정확 탐색 상위 5개 중 몇 개를 Pinecone이 같이 찾았나"(재현율)를 소규모로 재 볼 수 있다.
 - **Preflight·STT 평가에는 벡터 검색 기록이 없다.**
 

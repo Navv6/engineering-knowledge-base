@@ -18,10 +18,10 @@
   "roles": ["AI Native Developer", "Data Scientist"],
   "tags": ["머신러닝", "딥러닝", "신경망", "역전파", "활성화 함수"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-28",
-  "updated_at": "2026-11-28",
-  "verified_at": "2026-11-28",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "Goodfellow, I., Bengio, Y., Courville, A. Deep Learning. MIT Press, 2016 (6장 심층 순방향 신경망)", "source_type": "textbook" },
     { "title": "Rumelhart, D. E., Hinton, G. E., Williams, R. J. Learning representations by back-propagating errors. Nature 323, 1986", "source_type": "paper" },
@@ -242,7 +242,7 @@ table(lossHist, ['반복', '평균 손실']);
 result(rows.filter((r) => r[3] === '맞음').length);
 ```
 
-관찰할 것: 은닉 0개는 반복을 늘려도 맞힌 개수가 늘지 않는다(직선 하나의 한계). 은닉 1개도 부족하다. 학습률 1에서는 이 초기값의 은닉 2~3개 망이 0.5 근처에 갇혀 실패한다. 결과는 초기값에 따라 달라지므로 "학습률 1이 항상 실패한다"는 뜻은 아니다.
+관찰할 것: 은닉 0개는 반복을 늘려도 4개를 다 맞히지 못한다(직선 하나의 한계. 학습률 0.5에서 반복을 500회 이상으로 늘리면 1개에서 2개로 늘지만 그 이상은 늘지 않는다). 은닉 1개도 부족하다. 학습률 1에서는 이 초기값의 은닉 2~3개 망이 0.5 근처에 갇혀 실패한다. 결과는 초기값에 따라 달라지므로 "학습률 1이 항상 실패한다"는 뜻은 아니다.
 
 ## 7. 시각화와 해석
 

@@ -18,10 +18,10 @@
   "roles": ["Data Engineer", "FDE", "AI Native Developer"],
   "tags": ["인프라", "리눅스", "셸", "bash", "운영 자동화"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-28",
-  "updated_at": "2026-11-28",
-  "verified_at": "2026-11-28",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "Shotts, W. The Linux Command Line, 2nd ed. No Starch Press, 2019", "source_type": "textbook" },
     { "title": "Kernighan, B. W., Pike, R. The UNIX Programming Environment. Prentice Hall, 1984", "source_type": "textbook" },
@@ -56,7 +56,7 @@ cp  -r  reports/  backup/
 
 ### 내 프로젝트에서는
 - **Preflight — PowerShell 운영 스크립트:** 클라우드 없이 사내 서버에서 운영하고, **설치·백업·복원을 PowerShell 스크립트로** 정리했다. 또 개발을 거치지 않은 변경은 **배포 스크립트가 거부**하게 했다(포트폴리오 기재). 전담 운영 인력이 없는 현장에서 "누가 해도 같은 결과"가 나오게 하는 것이 셸 스크립트의 핵심 가치다. PowerShell은 윈도우의 셸이고, 이 설명집의 bash와 개념(명령, 파이프, 종료 코드, 스크립트)이 같다(8절).
-- **DeepVi:** 저장소에 `Procfile`이 있다(저장소 직접 확인). Procfile은 "이 앱을 실행하는 명령어 한 줄"을 적어 두는 파일로, 클라우드 플랫폼이 이 명령을 셸에서 실행해 앱을 띄운다. 상시 운영 배포 서버는 열지 않았다(포트폴리오 기재).
+- **DeepVi:** 저장소에 `Procfile`이 있다(저장소 직접 확인으로 적혀 있으나 `content/profile.json`의 확인된 사실에는 없음, 확인 필요). Procfile은 "이 앱을 실행하는 명령어 한 줄"을 적어 두는 파일로, 클라우드 플랫폼이 이 명령을 셸에서 실행해 앱을 띄운다. 상시 운영 배포 서버는 열지 않았다(포트폴리오 기재).
 - **STT 평가:** Whisper, NeMo, Riva, vLLM 같은 도구는 보통 리눅스 GPU 서버에서 명령줄로 실행한다. 포트폴리오에 실행 환경의 세부 기록은 없다.
 
 ### 먼저 알면 좋은 것
@@ -236,7 +236,7 @@ DB 접속이 실패해 `pg_dump`가 오류를 내도, 마지막 `gzip`은 빈 �
 - **Preflight — 설치·백업·복원 스크립트:** PowerShell로 정리했다. 점검 질문: 스크립트가 중간 단계 실패 시 멈추는가(`$ErrorActionPreference = 'Stop'` 또는 명령별 결과 확인)? 예제 4처럼 백업이 빈 파일로 "성공"하는 경우를 막으려면, 백업 뒤 파일 크기 확인이나 주기적인 복원 시험이 필요하다(OPS-DEPLOY-001의 RTO 점검).
 - **Preflight — 배포 게이트:** 개발을 거치지 않은 변경은 배포 스크립트가 거부한다. 셸 스크립트에서 조건을 검사해 0이 아닌 종료 코드로 멈추는 것이 이 게이트의 구현 방식이다. 거부 사유를 기록으로 남기면 나중에 추적하기 쉽다.
 - **Preflight — 비밀값:** 사내 서버 운영 스크립트에 DB 비밀번호가 필요하다면, 스크립트 파일에 직접 쓰지 않고 권한이 제한된 별도 파일이나 환경 변수로 전달하는 것이 원칙이다. 실제 방식은 기록이 없어 점검 사항이다.
-- **DeepVi — Procfile:** 내용은 `web: streamlit run app.py --server.address 0.0.0.0 --server.port $PORT` 한 줄이다. `streamlit run app.py`가 명령과 대상, `--server.port`가 옵션이고, `$PORT`는 플랫폼이 넣어 주는 **환경 변수**다. 포트 번호를 코드에 고정하지 않고 실행 환경이 정하게 한 것이다. 실행 명령이 코드와 함께 버전 관리되므로, 다른 사람이 같은 방식으로 앱을 띄울 수 있다.
+- **DeepVi — Procfile(`profile.json` 미수록, 확인 필요):** 내용은 `web: streamlit run app.py --server.address 0.0.0.0 --server.port $PORT` 한 줄이다. `streamlit run app.py`가 명령과 대상, `--server.port`가 옵션이고, `$PORT`는 플랫폼이 넣어 주는 **환경 변수**다. 포트 번호를 코드에 고정하지 않고 실행 환경이 정하게 한 것이다. 실행 명령이 코드와 함께 버전 관리되므로, 다른 사람이 같은 방식으로 앱을 띄울 수 있다.
 
 ## 11. 가정·한계·흔한 오해·트레이드오프
 

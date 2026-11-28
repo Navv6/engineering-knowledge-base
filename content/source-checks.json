@@ -95,6 +95,476 @@
       "ok": true,
       "date": "2026-11-24",
       "note": "NIST/SEMATECH e-Handbook of Statistical Methods 확인"
+    },
+    "https://arxiv.org/abs/2302.04761": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2302.04761] Toolformer: Language Models Can Teach Themselves to Use Tools\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/2211.09110": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2211.09110] Holistic Evaluation of Language Models\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/2310.06770": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2310.06770] SWE-bench: Can Language Models Resolve Real-World GitHub Issues?\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/2212.04356": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2212.04356] Robust Speech Recognition via Large-Scale Weak Supervision\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/2106.09685": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2106.09685] LoRA: Low-Rank Adaptation of Large Language Models\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/1508.07909": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[1508.07909] Neural Machine Translation of Rare Words with Subword Units\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/2201.11903": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2201.11903] Chain-of-Thought Prompting Elicits Reasoning in Large Language Models\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/2001.08361": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2001.08361] Scaling Laws for Neural Language Models\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/2305.14314": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2305.14314] QLoRA: Efficient Finetuning of Quantized LLMs\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/1702.08734": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[1702.08734] Billion-scale similarity search with GPUs\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/1603.02754": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[1603.02754] XGBoost: A Scalable Tree Boosting System\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/1706.03762": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[1706.03762] Attention Is All You Need\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/2210.03629": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2210.03629] ReAct: Synergizing Reasoning and Acting in Language Models\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/2005.14165": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2005.14165] Language Models are Few-Shot Learners\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/1801.06146": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[1801.06146] Universal Language Model Fine-tuning for Text Classification\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/2005.08100": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2005.08100] Conformer: Convolution-augmented Transformer for Speech Recognition\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/2003.02320": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2003.02320] Knowledge Graphs\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/2306.08302": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2306.08302] Unifying Large Language Models and Knowledge Graphs: A Roadmap\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/1904.09751": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[1904.09751] The Curious Case of Neural Text Degeneration\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/1802.03426": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[1802.03426] UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction\" — 출처 표기와 일치"
+    },
+    "https://nodejs.org/api/worker_threads.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Worker threads | Node.js v26.13.1 Documentation\" — 출처 표기와 일치"
+    },
+    "https://nodejs.org/api/crypto.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Crypto | Node.js v26.13.1 Documentation\" — 출처 표기와 일치"
+    },
+    "https://nodejs.org/api/http.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"HTTP | Node.js v26.13.1 Documentation\" — 출처 표기와 일치"
+    },
+    "https://nodejs.org/api/test.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Test runner | Node.js v26.13.1 Documentation\" — 출처 표기와 일치"
+    },
+    "https://www.postgresql.org/docs/current/queries-limit.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 7.6. LIMIT and OFFSET\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/queries.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: Chapter 7. Queries\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/19/sql-insert.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: INSERT\" — 출처 표기와 일치"
+    },
+    "https://www.postgresql.org/docs/current/app-pgdump.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: pg_dump\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/connect-estab.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 51.2. How Connections Are Established\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/functions-comparison.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 9.2. Comparison Functions and Operators\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/tutorial-window.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 3.5. Window Functions\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://nodejs.org/api/assert.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Assert | Node.js v26.13.1 Documentation\" — 출처 표기와 일치"
+    },
+    "https://www.postgresql.org/docs/current/multibyte.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 23.3. Character Set Support\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/transaction-iso.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 13.2. Transaction Isolation\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.anthropic.com/engineering/building-effective-agents": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Building effective AI agents \\ Anthropic\" — 출처 표기와 일치"
+    },
+    "https://developers.google.com/optimization/introduction": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"About OR-Tools | Google for Developers\" — 출처 표기와 일치 (지역화된 언어로 표시됨, 같은 문서)"
+    },
+    "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"The Node.js Event Loop | Node.js Learn\" — 출처 표기와 일치"
+    },
+    "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Effective context engineering for AI agents \\ Anthropic\" — 출처 표기와 일치"
+    },
+    "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Linear regression: Gradient descent | Machine Learning | Google for Developers\" — 출처 표기와 일치 (지역화된 언어로 표시됨, 같은 문서)"
+    },
+    "https://www.anthropic.com/engineering/writing-tools-for-agents": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Writing effective tools for AI agents \\ Anthropic\" — 출처 표기와 일치"
+    },
+    "https://www.postgresql.org/docs/current/tutorial-join.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 2.6. Joins Between Tables\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Probabilistic Systems Analysis and Applied Probability | Electrical Engineering and Computer Science | MIT OpenCourseWare\" — 출처 표기와 일치"
+    },
+    "https://web.stanford.edu/~jurafsky/slp3/": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Speech and Language Processing\" — 출처 표기와 일치"
+    },
+    "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Theory of Computation | Mathematics | MIT OpenCourseWare\" — 출처 표기와 일치"
+    },
+    "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Single Variable Calculus | Mathematics | MIT OpenCourseWare\" — 출처 표기와 일치"
+    },
+    "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc32.htm": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"6.3.2. What are Variables Control Charts?\" — 출처 표기와 일치"
+    },
+    "https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Information Theory | Electrical Engineering and Computer Science | MIT OpenCourseWare\" — 출처 표기와 일치"
+    },
+    "https://arxiv.org/abs/2203.02155": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"[2203.02155] Training language models to follow instructions with human feedback\" — 출처 표기와 일치"
+    },
+    "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Lecture Notes | Introduction to Algorithms | Electrical Engineering and Computer Science | MIT OpenCourseWare\" — 출처 표기와 일치"
+    },
+    "https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Phân loại: ROC và AUC | Machine Learning | Google for Developers\" — 출처 표기와 일치 (지역화된 언어로 표시됨, 같은 문서)"
+    },
+    "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Mathematics for Computer Science | Electrical Engineering and Computer Science | MIT OpenCourseWare\" — 출처 표기와 일치"
+    },
+    "https://www.itl.nist.gov/div898/handbook/eda/section3/eda356.htm": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"1.3.5.6. Measures of Scale\" — 출처 표기와 일치"
+    },
+    "https://www.itl.nist.gov/div898/handbook/pmc/section4/pmc4.htm": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"6.4. Introduction to Time Series Analysis\" — 출처 표기와 일치"
+    },
+    "https://www.itl.nist.gov/div898/handbook/prc/section2/prc22.htm": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"7.2.2. Are the data consistent with the assumed process mean?\" — 출처 표기와 일치"
+    },
+    "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc332.htm": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"6.3.3.2. Proportions Control Charts\" — 출처 표기와 일치"
+    },
+    "https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"1.3.6. Probability Distributions\" — 출처 표기와 일치"
+    },
+    "https://www.itl.nist.gov/div898/handbook/prc/section1/prc13.htm": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"7.1.3. What are statistical tests?\" — 출처 표기와 일치"
+    },
+    "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc31.htm": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"6.3.1. What are Control Charts?\" — 출처 표기와 일치"
+    },
+    "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"6.3.2.2. Individuals Control Charts\" — 출처 표기와 일치"
+    },
+    "https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"1.3.5.1. Measures of Location\" — 출처 표기와 일치"
+    },
+    "https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd141.htm": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"4.1.4.1. Linear Least Squares Regression\" — 출처 표기와 일치"
+    },
+    "https://json-schema.org/understanding-json-schema/": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"JSON Schema reference\" — 출처 표기와 일치"
+    },
+    "https://developers.google.com/machine-learning/crash-course/classification/precision-and-recall": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Klasifikasi: Akurasi, perolehan, presisi, dan metrik terkait | Machine Learning | Google for Developers\" — 출처 표기와 일치 (지역화된 언어로 표시됨, 같은 문서)"
+    },
+    "https://www.postgresql.org/docs/current/sql-merge.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: MERGE\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/fuzzystrmatch.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: F.16. fuzzystrmatch — determine string similarities and distance\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/queries-union.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 7.4. Combining Queries (UNION, INTERSECT, EXCEPT)\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/sql-insert.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: INSERT\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/sql-select.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: SELECT\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/queries-with.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 7.8. WITH Queries (Common Table Expressions)\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/19/functions-window.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 9.23. Window Functions\" — 출처 표기와 일치"
+    },
+    "https://www.postgresql.org/docs/current/functions-matching.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 9.7. Pattern Matching\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/sql-notify.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: NOTIFY\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/runtime-config-logging.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 19.8. Error Reporting and Logging\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/ddl-constraints.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 5.5. Constraints\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/sql-prepare.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: PREPARE\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/sql-copy.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: COPY\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/19/sql-wait.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: WAIT\" — 출처 표기와 일치"
+    },
+    "https://www.postgresql.org/docs/current/backup.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: Chapter 25. Backup and Restore\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/tutorial-transactions.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 3.4. Transactions\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/datatype-numeric.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 8.1. Numeric Types\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/client-authentication.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: Chapter 20. Client Authentication\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/ddl-rowsecurity.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 5.10. Row Security Policies\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/runtime-config-resource.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 19.4. Resource Consumption\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/functions-aggregate.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 9.22. Aggregate Functions\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/19/sql-repack.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: REPACK\" — 출처 표기와 일치"
+    },
+    "https://www.postgresql.org/about/news/postgresql-19-released-3449/": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: PostgreSQL 19 Released!\" — 출처 표기와 일치"
+    },
+    "https://www.postgresql.org/docs/current/explicit-locking.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 13.3. Explicit Locking\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/current/rules-materializedviews.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 39.3. Materialized Views\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://www.postgresql.org/docs/19/release-19.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: E.1. Release 19\" — 출처 표기와 일치"
+    },
+    "https://www.postgresql.org/docs/current/plpgsql-trigger.html": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 41.10. Trigger Functions\" — 출처 표기와 일치 (current = 19 문서)"
+    },
+    "https://developers.google.com/optimization/cp": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Optymalizacja ograniczeń | OR-Tools | Google for Developers\" — 출처 표기와 일치 (지역화된 언어로 표시됨, 같은 문서)"
+    },
+    "https://developers.google.com/optimization/scheduling/job_shop": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"O problema da vaga de emprego | OR-Tools | Google for Developers\" — 출처 표기와 일치 (지역화된 언어로 표시됨, 같은 문서)"
+    },
+    "https://developers.google.com/machine-learning/crash-course/linear-regression/loss": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"Hồi quy tuyến tính: Mất | Machine Learning | Google for Developers\" — 출처 표기와 일치 (지역화된 언어로 표시됨, 같은 문서)"
+    },
+    "https://developers.google.com/optimization/mip/mip_example": {
+      "ok": true,
+      "date": "2026-11-29",
+      "note": "HTTP 200, 페이지 제목 \"MIP-Problem lösen | OR-Tools | Google for Developers\" — 출처 표기와 일치 (지역화된 언어로 표시됨, 같은 문서)"
     }
   }
 }

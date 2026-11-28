@@ -18,10 +18,10 @@
   "roles": ["Data Analyst", "AI Native Developer", "FDE"],
   "tags": ["통계", "가설검정", "p-value", "t검정", "A/B 테스트", "모델 비교"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-25",
-  "verified_at": "2026-11-25",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "NIST/SEMATECH e-Handbook of Statistical Methods, 7.1.3 What are statistical tests?", "url": "https://www.itl.nist.gov/div898/handbook/prc/section1/prc13.htm", "source_type": "official-doc" },
     { "title": "NIST/SEMATECH e-Handbook of Statistical Methods, 7.2.2 Are the data consistent with the assumed process mean?", "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc22.htm", "source_type": "official-doc" },
@@ -262,7 +262,7 @@ ASA 성명(2016)의 원칙을 중심으로 정리한다.
 
 </details>
 
-<details class="qa" data-type="judgment"><summary>Q3. 사용자 100만 명 A/B 테스트에서 전환율이 3.000%에서 3.012%로 오르고 p = 0.001이었다. 배포를 결정해야 하는가?</summary>
+<details class="qa" data-type="judgment"><summary>Q3. 사용자 1억 명(집단당 5,000만 명) A/B 테스트에서 전환율이 3.000%에서 3.012%로 오르고 p < 0.001이었다. 배포를 결정해야 하는가?</summary>
 
 **정답.** 통계적으로 유의하다는 것만으로는 부족하다. 효과 크기(0.012%p)와 신뢰구간을 보고, 그 차이가 개발·운영 비용과 위험을 정당화하는지 업무 기준으로 판단해야 한다.
 

@@ -18,10 +18,10 @@
   "roles": ["Data Analyst", "AI Native Developer", "FDE"],
   "tags": ["통계", "회귀", "최소제곱", "결정계수", "상관"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-25",
-  "verified_at": "2026-11-25",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "NIST/SEMATECH e-Handbook of Statistical Methods, 4.1.4.1 Linear Least Squares Regression", "url": "https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd141.htm", "source_type": "official-doc" },
     { "title": "Google Machine Learning Crash Course: Linear regression - Loss", "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/loss", "source_type": "official-doc" },
@@ -240,7 +240,7 @@ $$
 
 아래 사실은 포트폴리오·저장소 원문(`content/profile.json`)에서 옮긴 것이다.
 
-- **STT — RTF:** RTF는 처리 시간 ÷ 음성 길이다. 여러 길이의 음성으로 처리 시간을 재어 회귀하면, 기울기(길이당 처리 시간)와 절편(고정 지연)을 분리할 수 있다. 짧은 응답이 많은 고령 응답자 인터뷰에서는 절편(고정 지연)이 체감 속도를 좌우할 수 있다(적용 아이디어).
+- **STT — RTF:** RTF는 처리 시간 ÷ 음성 길이다. 여러 길이의 음성으로 처리 시간을 재어 회귀하면, 기울기(길이당 처리 시간)와 절편(고정 지연)을 분리할 수 있다. 고령 응답자 인터뷰에 짧은 응답이 많다면 절편(고정 지연)이 체감 속도를 좌우할 수 있다(적용 아이디어, 응답 길이 분포는 기재 없음).
 - **STT — WER과 CER:** 4개 모델 결과(포트폴리오 기재값)로 계산한 회귀는 6절 예제 3과 같다. 높은 R²보다 표본 크기와 지표 간 구조적 연결을 먼저 봐야 한다.
 - **DeepVi — 재무와 주가:** 444개 기업의 재무·주가 데이터를 연결했다. 예를 들어 "부채비율과 주가 변동성"을 회귀할 수는 있지만, 업종·규모 같은 교란 변수 때문에 인과로 해석하면 안 된다(분석 기록 없음).
 - **Preflight — 처리 기간:** 업무 물량과 처리 기간의 관계를 회귀로 보면 일정 계획(OR-OPT-002)의 입력값을 근거 있게 만들 수 있다(적용 아이디어).

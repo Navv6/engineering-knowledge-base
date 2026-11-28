@@ -18,12 +18,12 @@
   "roles": ["AI Application Engineer", "FDE", "AI Native Developer"],
   "tags": ["수학 기초", "로그", "지수", "다리 놓기", "복잡도"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-25",
-  "verified_at": "2026-11-25",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
-    { "title": "Stewart, J. Calculus: Early Transcendentals, 8th ed. Cengage, 2015. 1.5절 지수함수, 1.6절 역함수와 로그", "source_type": "textbook" },
+    { "title": "Stewart, J. Calculus: Early Transcendentals, 8th ed. Cengage, 2015. 1장의 지수함수, 역함수와 로그 절", "source_type": "textbook" },
     { "title": "Knuth, D. E. The Art of Computer Programming, Vol. 1, 3rd ed. Addison-Wesley, 1997. 1.2.2절 Numbers, Powers, and Logarithms", "source_type": "textbook" },
     { "title": "Cormen, Leiserson, Rivest, Stein. Introduction to Algorithms, 4th ed. MIT Press, 2022. 3.3절 표준 표기(지수·로그)", "source_type": "textbook" }
   ]

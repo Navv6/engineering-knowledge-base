@@ -18,10 +18,10 @@
   "roles": ["AI Native Developer", "Data Engineer"],
   "tags": ["정규식", "문자열", "텍스트 처리", "분류 규칙", "다리 놓기"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-26",
-  "updated_at": "2026-11-26",
-  "verified_at": "2026-11-26",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "Friedl, J. E. F. Mastering Regular Expressions, 3rd ed. O'Reilly, 2006", "source_type": "textbook" },
     { "title": "Thompson, K. Regular Expression Search Algorithm. Communications of the ACM 11(6), 1968", "source_type": "paper" },
@@ -173,7 +173,7 @@ DeepVi의 단어 추출 패턴 `\b[가-힣A-Za-z0-9]{2,}\b`를 "삼성전자, 3�
 | 종합 분석해줘 | macro? | macro | "종합", "분석"이 macro |
 
 **고치는 방향:**
-1. 패턴을 소문자로 쓰거나(`roe|per|...`) 대소문자 무시 옵션을 쓴다. 영어 약어는 `\bper\b`처럼 단어 경계를 붙여 "super" 같은 오탐을 막는다.
+1. 패턴을 소문자로 쓰거나(`roe|per|...`) 대소문자 무시 옵션을 쓴다. 영어 약어는 `\bper\b`처럼 단어 경계를 붙여 "super" 같은 오탐을 막는다. 단, DeepVi가 쓰는 Python은 한글도 단어 글자로 보기 때문에 "per이"처럼 조사가 바로 붙으면 `\bper\b`가 맞지 않는다(아래 직접 해보기의 JavaScript는 `\b`를 영문·숫자 기준으로만 판단해 맞는다). Python에서는 `(?<![a-z])per(?![a-z])`처럼 "앞뒤가 영문자가 아님"으로 경계를 정한다(python으로 확인).
 2. 너무 넓은 단어(`변화`, `분석`, `평가`)는 빼거나, 다른 단어와 함께 나올 때만 맞게 한다.
 3. 위 같은 **시험표를 단위 테스트로** 고정해, 패턴을 고칠 때마다 다시 돌린다(SE-TEST-001).
 4. 규칙으로 판단이 애매한 질문만 LLM 분류로 넘기는 2단 구조도 생각할 수 있다(AI-AGENT-001).
@@ -296,7 +296,7 @@ result(wrong);
 
 <details class="qa" data-type="applied"><summary>Q4. 질문을 소문자로 바꾼 뒤 `(ROE|PER)`로 재무 질문을 찾는 코드가 있다. 무엇이 문제이고 어떻게 고치겠는가?</summary>
 
-**정답.** 소문자로 바꾼 입력에는 대문자 패턴이 절대 맞지 않아 재무 질문이 누락된다. 패턴을 `\b(roe|per)\b`처럼 소문자 + 단어 경계로 바꾸거나, 입력을 그대로 두고 대소문자 무시 옵션을 쓴다. 고친 뒤 "ROE 알려줘", "per 높아?", "super" 같은 시험 문장으로 확인한다.
+**정답.** 소문자로 바꾼 입력에는 대문자 패턴이 절대 맞지 않아 재무 질문이 누락된다. 패턴을 `\b(roe|per)\b`처럼 소문자 + 단어 경계로 바꾸거나, 입력을 그대로 두고 대소문자 무시 옵션을 쓴다. 고친 뒤 "ROE 알려줘", "per 높아?", "PER이 높은 이유는?", "super" 같은 시험 문장으로 확인한다. Python에서는 한글도 단어 글자라 "per이"에 `\bper\b`가 맞지 않으므로 `(?<![a-z])(roe|per)(?![a-z])`처럼 영문자 기준 경계를 쓴다.
 
 **해설.** DeepVi 저장소 코드에서 재현되는 문제와 같은 구조다(6절 예제 3).
 

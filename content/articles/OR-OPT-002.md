@@ -18,10 +18,10 @@
   "roles": ["FDE", "Data Analyst", "Optimization Engineer"],
   "tags": ["최적화", "정수계획", "분기한정법", "휴리스틱", "솔버", "스케줄링"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-25",
-  "verified_at": "2026-11-25",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "Google OR-Tools: About OR-Tools (Introduction)", "url": "https://developers.google.com/optimization/introduction", "source_type": "official-doc" },
     { "title": "Google OR-Tools: Solving a MIP Problem", "url": "https://developers.google.com/optimization/mip/mip_example", "source_type": "official-doc" },
@@ -192,7 +192,7 @@ $$
 **탐욕법:** A를 넣음(6kg) → B를 넣으면 11kg 초과 → C도 초과 → **가치 30**.
 **최적:** B + C = 10kg, **가치 40**.
 
-탐욕법은 처음 A를 고른 결정을 되돌리지 못한다. 지역 탐색으로 "넣은 것 하나 빼고 안 넣은 것 넣기"를 시도하면 A → B 교체(가치 20, 5kg) 후 C 추가(가치 40)로 최적에 도달할 수 있다.
+탐욕법은 처음 A를 고른 결정을 되돌리지 못한다. 지역 탐색에서 "넣은 것 하나 빼고 안 넣은 것 하나 넣기"만 이웃으로 쓰면, A → B 교체는 가치가 30에서 20으로 떨어져 채택되지 않으므로 30에 갇힌다(지역 최적). 이웃을 "하나 빼고 둘 넣기"로 넓히면 A를 빼고 B + C를 넣어(가치 30 → 40) 최적에 도달한다.
 
 ### 예제 3. 일정 우선순위 규칙 (설명용)
 

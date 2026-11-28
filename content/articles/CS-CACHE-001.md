@@ -18,10 +18,10 @@
   "roles": ["AI Native Developer", "Data Engineer", "FDE"],
   "tags": ["캐시", "성능", "지연 시간", "LRU", "무효화"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-25",
-  "verified_at": "2026-11-25",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "Hennessy, J. L., Patterson, D. A. Computer Architecture: A Quantitative Approach, 6th ed. Morgan Kaufmann, 2017. 2장(메모리 계층)", "source_type": "textbook" },
     { "title": "IETF RFC 9111. HTTP Caching. 2022", "source_type": "standard" },
@@ -45,8 +45,8 @@
 - 문제는 서가의 책이 **개정판으로 바뀌었는데** 책상 위엔 옛날 판이 있는 경우다. 언제 바꿔 올지 정하는 것이 **무효화**다.
 
 ### 내 프로젝트에서는
-- **이 학습 사이트는 "미리 계산해 두기"를 쓴다.** 수식(KaTeX)과 본문(마크다운)을 페이지를 열 때마다 변환하지 않고, **빌드할 때 한 번** HTML로 바꿔 넣는다(`scripts/lib.mjs`의 `katex.renderToString`). 원본(설명집 파일)이 바뀌면 다시 빌드한다. 무효화 시점이 "빌드"로 명확한 캐시다.
-- **DeepVi의 벡터 저장도 미리 계산한 결과다.** 매일 수집한 뉴스를 임베딩해 Pinecone에 저장했다(포트폴리오 기재). 질문할 때마다 수천 개 뉴스를 다시 임베딩하지 않고, 저장해 둔 벡터를 검색한다. 뉴스 원문이 바뀌거나 임베딩 모델을 바꾸면 다시 계산해야 한다.
+- **이 학습 사이트는 "미리 계산해 두기"를 쓴다.** 수식(KaTeX)과 본문(마크다운)을 페이지를 열 때마다 변환하지 않고, **빌드할 때**(게시용 페이지 파일을 만드는 작업) 한 번 웹 페이지 형식(HTML)으로 바꿔 넣는다(`scripts/lib.mjs`의 `katex.renderToString`). 원본(설명집 파일)이 바뀌면 다시 빌드한다. 무효화 시점이 "빌드"로 명확한 캐시다.
+- **DeepVi의 벡터 저장도 미리 계산한 결과다.** 매일 수집한 뉴스를 임베딩해(뜻을 담은 숫자 목록, 즉 벡터로 바꿔) Pinecone에 저장했다(저장소·사용자 확인). 질문할 때마다 쌓인 뉴스를 다시 임베딩하지 않고, 저장해 둔 벡터를 검색한다. 뉴스 원문이 바뀌거나 임베딩 모델을 바꾸면 다시 계산해야 한다.
 - **PostgreSQL도 내부에 캐시가 있다.** DeepVi·Preflight가 쓴 PostgreSQL은 자주 읽는 데이터 페이지를 메모리(shared_buffers, 공식 문서 기준 기본값은 보통 128MB)에 둔다. 같은 조회를 반복하면 두 번째가 빠른 이유다.
 
 ### 먼저 알면 좋은 것

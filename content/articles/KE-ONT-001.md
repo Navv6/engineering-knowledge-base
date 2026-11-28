@@ -18,10 +18,10 @@
   "roles": ["Ontology Developer", "FDE", "AI Application Engineer"],
   "tags": ["온톨로지", "지식 그래프", "RDF", "OWL", "SPARQL", "Graph RAG"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-25",
-  "verified_at": "2026-11-25",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "Gruber, T. R. A Translation Approach to Portable Ontology Specifications. Knowledge Acquisition 5(2), 199–220, 1993", "source_type": "paper" },
     { "title": "Hogan, A. et al. Knowledge Graphs. ACM Computing Surveys 54(4), 2021", "url": "https://arxiv.org/abs/2003.02320", "source_type": "paper" },
@@ -85,7 +85,7 @@
 
 ## 2. 개념과 등장 배경
 
-"존재하는 것들의 종류와 관계"를 다루는 철학 분야의 이름(존재론, ontology)을 1990년대 인공지능 연구가 빌려 썼다. 여러 시스템이 같은 용어를 같은 뜻으로 쓰도록 **개념을 명시적으로 약속**하자는 것이다. 2001년 팀 버너스리(Tim Berners-Lee)가 주도한 시맨틱 웹 구상에서 W3C가 RDF(2004년 권고, 2014년 1.1), OWL(2004년, 2012년 OWL 2), SPARQL(2008년, 2013년 1.1)을 표준으로 만들었다.
+"존재하는 것들의 종류와 관계"를 다루는 철학 분야의 이름(존재론, ontology)을 1990년대 인공지능 연구가 빌려 썼다. 여러 시스템이 같은 용어를 같은 뜻으로 쓰도록 **개념을 명시적으로 약속**하자는 것이다. 2001년 팀 버너스리(Tim Berners-Lee)가 주도한 시맨틱 웹 구상에서 W3C가 RDF(2004년 권고, 2014년 1.1), OWL(2004년, 2009년 OWL 2, 2012년 2판), SPARQL(2008년, 2013년 1.1)을 표준으로 만들었다.
 
 "지식 그래프"라는 말은 2012년 구글이 검색 결과 옆에 인물·장소 정보를 보여 주는 기능을 그렇게 부르면서 널리 퍼졌다. 지금은 기업 데이터 통합, 추천, 사기 탐지, 그리고 LLM의 근거로 그래프를 쓰는 Graph RAG까지 쓰임이 넓어졌다. 산업 현장에서 여러 시스템에 흩어진 데이터를 공통 개념으로 잇는 "온톨로지 기반 데이터 통합"도 대표적인 활용이다.
 
@@ -207,7 +207,7 @@ Preflight가 "파일에서 빠진 행 = 삭제"로 보지 않고 "끝났다는 �
 | 스키마 | 미리 고정, 변경은 마이그레이션 | 유연, 온톨로지로 의미 정의 | 유연, 노드·관계에 속성 |
 | 여러 단계 탐색 | 조인이 늘어남 | 패턴·속성 경로 | 경로 질의에 강함 |
 | 추론 | 직접 구현 | RDFS/OWL 표준 추론기 | 주로 직접 구현 |
-| 표준 | SQL | RDF·OWL·SPARQL(W3C) | 질의 언어가 제품별(Cypher, GQL 표준화 진행) |
+| 표준 | SQL | RDF·OWL·SPARQL(W3C) | 질의 언어가 제품별(Cypher 등), 2024년 ISO 표준 GQL 제정 |
 | 대량 집계·트랜잭션 | 강함 | 약한 편 | 중간 |
 | 여러 출처 통합 | 스키마 맞추기 부담 | IRI로 합치기 쉬움 | 중간 |
 

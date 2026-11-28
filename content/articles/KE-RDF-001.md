@@ -18,10 +18,10 @@
   "roles": ["Ontology Developer", "Data Engineer"],
   "tags": ["RDF", "OWL", "SPARQL", "SHACL", "시맨틱 웹", "지식 그래프"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-25",
-  "verified_at": "2026-11-25",
+  "updated_at": "2026-11-29",
+  "verified_at": "2026-11-29",
   "sources": [
     { "title": "W3C. RDF 1.1 Concepts and Abstract Syntax. W3C Recommendation, 25 February 2014", "source_type": "standard" },
     { "title": "W3C. OWL 2 Web Ontology Language Document Overview (Second Edition). W3C Recommendation, 11 December 2012", "source_type": "standard" },
@@ -140,12 +140,12 @@ $$
 |---|---|---|
 | `owl:inverseOf` | 부모 ↔ 자녀 | $(a, \text{부모}, b) \Rightarrow (b, \text{자녀}, a)$ |
 | `owl:TransitiveProperty` | 포함된다 | 부품의 부품도 포함 |
-| `owl:FunctionalProperty` | 주민번호 | 값이 둘이면 두 값이 같은 대상이라고 추론 |
+| `owl:FunctionalProperty` | 친어머니 | 값이 둘이면 두 값이 같은 대상이라고 추론 |
 | `owl:disjointWith` | 사람 / 도시 | 둘 다인 대상이 있으면 불일치 |
 | `owl:sameAs` | 데이터셋 A의 삼성전자 = 데이터셋 B의 삼성전자 | 두 IRI의 사실을 공유 |
 | 기수 제약 | 정확히 1개의 상태 | 열린 세계라 "0개"는 위반이 아니라 "모름" |
 
-`owl:FunctionalProperty`는 흔히 "값이 하나여야 한다는 검사"로 오해된다. 실제로는 값이 둘 나오면 "두 값은 같은 것"이라고 **추론**한다(고유 이름 가정이 없기 때문). 서로 다르다고 명시되어 있을 때만 불일치가 된다.
+`owl:FunctionalProperty`는 흔히 "값이 하나여야 한다는 검사"로 오해된다. 실제로는 값이 둘 나오면 "두 값은 같은 것"이라고 **추론**한다(고유 이름 가정이 없기 때문). 서로 다르다고 명시되어 있을 때만 불일치가 된다. 이것은 값이 IRI 대상인 객체 속성의 경우이고, 값이 리터럴인 데이터 속성(예: 주민번호 문자열)은 서로 다른 두 값이 같을 수 없으므로 값이 둘이면 바로 불일치가 된다.
 
 ### SHACL 모양 예
 
@@ -288,7 +288,7 @@ SELECT ?x WHERE { :엔진 :부품+ ?x }
 ## 11. 가정·한계·흔한 오해·트레이드오프
 
 - **오해: domain/range는 입력 검사다.** 추론 규칙이다(예제 1). 검사는 SHACL.
-- **오해: FunctionalProperty면 값이 두 개일 때 오류가 난다.** 두 값이 같은 대상이라고 추론한다. 서로 다르다는 정보가 있을 때만 불일치.
+- **오해: FunctionalProperty면 값이 두 개일 때 오류가 난다.** (객체 속성이면) 두 값이 같은 대상이라고 추론한다. 서로 다르다는 정보가 있을 때만 불일치. 리터럴 값의 데이터 속성은 서로 다른 값이면 불일치.
 - **오해: OWL을 쓰면 데이터가 깔끔해진다.** 잘못된 데이터에서 잘못된 결론이 자동으로 늘어날 수 있다.
 - **IRI 설계 비용:** 이름 체계를 처음에 잘못 잡으면 바꾸기 어렵다. 의미 없는 안정적 식별자 + 사람이 읽는 `rdfs:label`이 흔한 권장이다.
 - **성능:** 표현력 높은 OWL 추론은 데이터가 커지면 느려진다. 프로필(EL, QL, RL)을 고르거나 필요한 추론만 미리 계산한다.
