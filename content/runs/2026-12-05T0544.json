@@ -1,0 +1,17 @@
+{
+  "run_id": "2026-12-05T0544",
+  "kind": "brief",
+  "trigger": "schedule",
+  "started_at": "2026-12-04T20:44:00Z",
+  "finished_at": "2026-12-04T20:52:00Z",
+  "status": "success",
+  "created": ["TREND-RT-001"],
+  "updated": [],
+  "drafts": [],
+  "skipped": [],
+  "errors": [],
+  "created_count": 1,
+  "updated_count": 0,
+  "skipped_count": 0,
+  "notes": "토요일 브리프: scope nodejs-26-lts (기존 유효 브리프 postgresql-19와 겹치지 않음). 출처 직접 확인(curl, 모두 HTTP 200): nodejs.org/en/blog/release/v26.13.0 — 2026-10-28 26.x LTS 'Lithium' 전환, 2029년 4월 말까지 업데이트, 26.12.1 대비 메타데이터만 변경, Node 25부터 Linux 바이너리 libatomic 연결; nodejs.org/en/blog/release/v26.0.0 — 2026-05-05, Temporal 기본 활성화, V8 14.6.202.33(Chromium 146, getOrInsert/getOrInsertComputed, Iterator.concat), Undici 8.0.2, writeHeader·_stream_* 제거, module.register() 실행 시 폐기, --experimental-transform-types 제거, NODE_MODULE_VERSION 147; nodejs.org/en/about/previous-releases — Node 27부터 연 1회·모든 버전 LTS(6개월 Alpha+6개월 Current), LTS 총 30개월, 운영은 Active/Maintenance LTS만; raw.githubusercontent.com/nodejs/Release/main/schedule.json — v20 end 2026-04-30, v22 end 2027-04-30, v24 maintenance 2026-10-20·end 2028-04-30, v26 lts 2026-10-28·maintenance 2027-10-20·end 2029-04-30; nodejs.org/dist/index.json — 최신 26.14.0(2026-11-30), v27 alpha 2026-10-29~. 접속 불가: python.org(Python 3.15 후보, DNS/프록시 차단), tc39.es·MDN(Temporal 세부 동작) → Temporal 세부는 '확인 필요'로 표시. node로 재확인: Date UTC 2027-01-31 setMonth+1 = 2027-03-03; LTS 시작~종료 30개월(22·24·26 모두); runjs @expect 0→3, 5→2, 17→1, 30→0 검증 통과. 프로젝트 연결은 Preflight 사실(스택, 개발/운영 분리 11.10, 시험 704·DB 점검 64, PowerShell 설치·백업)만 인용, Node 버전·서버 OS·날짜 처리 방식은 기록 없음 → 점검 질문. 생성 스크립트 UTC 날짜(12-04)를 KST 12-05로 고침."
+}
