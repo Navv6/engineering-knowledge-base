@@ -565,6 +565,51 @@
       "ok": true,
       "date": "2026-11-29",
       "note": "HTTP 200, 페이지 제목 \"MIP-Problem lösen | OR-Tools | Google for Developers\" — 출처 표기와 일치 (지역화된 언어로 표시됨, 같은 문서)"
+    },
+    "https://nodejs.org/api/cli.html": {
+      "ok": true,
+      "date": "2026-12-06",
+      "note": "Node.js v26 Command-line API 문서, --max-old-space-size 옵션 설명 확인"
+    },
+    "https://www.itl.nist.gov/div898/handbook/eda/section3/eda366i.htm": {
+      "ok": true,
+      "date": "2026-12-06",
+      "note": "1.3.6.6.18 Binomial Distribution 제목, 확률질량함수·이항계수 서술 확인"
+    },
+    "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm": {
+      "ok": true,
+      "date": "2026-12-06",
+      "note": "1.3.5.17 Detection of Outliers 제목, modified Z-score(0.6745, 기준 3.5, Iglewicz & Hoaglin) 확인"
+    },
+    "https://www.itl.nist.gov/div898/handbook/apr/section2/apr215.htm": {
+      "ok": true,
+      "date": "2026-12-06",
+      "note": "8.2.1.5 Kaplan-Meier(product limit) 경험적 모델 적합, 중도절단(censored) 데이터 처리 서술 확인"
+    },
+    "https://nodejs.org/en/blog/release/v26.13.0": {
+      "ok": true,
+      "date": "2026-12-06",
+      "note": "Lithium LTS 전환(2026-10-28), 2029년 4월 말까지 지원, 26.12.1 대비 메타데이터만 변경 확인"
+    },
+    "https://nodejs.org/en/blog/release/v26.0.0": {
+      "ok": true,
+      "date": "2026-12-06",
+      "note": "2026-05-05 출시, Temporal 기본 활성화, V8 14.6.202.33, Undici 8.0.2, writeHeader·_stream_* 제거, NODE_MODULE_VERSION 147 확인"
+    },
+    "https://nodejs.org/en/about/previous-releases": {
+      "ok": true,
+      "date": "2026-12-06",
+      "note": "27부터 연 1회·모든 버전 LTS, 약 30개월 지원, 운영은 Active/Maintenance LTS 권고 확인"
+    },
+    "https://raw.githubusercontent.com/nodejs/Release/main/schedule.json": {
+      "ok": true,
+      "date": "2026-12-06",
+      "note": "v26 lts 2026-10-28·end 2029-04-30(Lithium), v24 maintenance 2026-10-20·end 2028-04-30, v22 end 2027-04-30, v20 end 2026-04-30 확인"
+    },
+    "https://nodejs.org/dist/index.json": {
+      "ok": true,
+      "date": "2026-12-06",
+      "note": "v26.13.0 2026-10-28 Lithium, v26.14.0 2026-11-30, v26.0.0 V8 14.6.202.33 확인"
     }
   }
 }

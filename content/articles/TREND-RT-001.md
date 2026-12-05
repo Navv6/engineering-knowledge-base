@@ -21,9 +21,9 @@
   "as_of": "2026-12-05",
   "valid_until": "2027-03-05",
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-12-05",
-  "updated_at": "2026-12-05",
+  "updated_at": "2026-12-06",
   "verified_at": "2026-12-05",
   "sources": [
     { "title": "Node.js. Node.js 26.13.0 (LTS) 릴리스 공지 (2026-10-28, 'Lithium' LTS 전환)", "url": "https://nodejs.org/en/blog/release/v26.13.0", "source_type": "official-doc" },
@@ -41,7 +41,7 @@
 2026년 10월 28일 **Node.js 26이 장기 지원(LTS, 코드명 Lithium) 버전**이 되었다. 2029년 4월 말까지 고쳐 주는 버전이고, 날짜·시간을 제대로 다루는 새 도구 **Temporal**이 기본으로 켜졌다. 그리고 **Node.js 27부터는 1년에 한 번만 큰 버전이 나오고 모두 LTS가 된다.**
 
 ### 쉬운 설명
-Node.js는 JavaScript를 브라우저 밖(서버)에서 돌리는 프로그램이다. Preflight의 Next.js와 Express가 이 위에서 돈다. 이렇게 프로그램을 받쳐 돌려 주는 바탕을 **런타임(runtime)** 이라고 한다.
+Node.js는 JavaScript를 브라우저 밖(서버)에서 돌리는 프로그램이다. Preflight의 Next.js와 Express(웹 화면과 서버를 만드는 도구)가 이 위에서 돈다. 이렇게 프로그램을 받쳐 돌려 주는 바탕을 **런타임(runtime)** 이라고 한다.
 
 자동차에 비유하면 Node.js 버전은 **차종의 연식**이다.
 
@@ -58,7 +58,7 @@ Node.js는 JavaScript를 브라우저 밖(서버)에서 돌리는 프로그램�
 ### 내 프로젝트에서는
 - **Preflight:** 스택에 Next.js·React·TypeScript·Express·Vitest가 있으므로 Node.js 위에서 개발·시험·운영된다. 클라우드 없이 사내 서버에서 운영하고, 개발/운영 서버를 나눴으며 개발을 거치지 않은 변경은 배포 스크립트가 거부한다(11.10). 그래서 Node.js를 26으로 올린다면 **개발 서버에서 먼저 올리고 업무 규칙 시험 704개와 DB 점검 64개를 돌린 뒤 운영에 올리는** 순서가 이미 갖춘 원칙과 맞는다. 다만 Preflight가 지금 어떤 Node.js 버전을 쓰는지는 **기록 없음**이라, 지원 종료가 가까운지는 점검 사항이다(5절).
 - **Preflight의 날짜:** 완료일을 사람·파일·시스템 세 곳에서 받아 우선순위로 고르고, 실적을 기간별로 센다. 날짜 계산이 많은 코드라 Temporal이 관련 있지만, 지금 날짜를 어떻게 계산하는지는 기록이 없어 적용 여부는 점검 질문으로 남긴다.
-- **DeepVi, STT 평가:** 주 언어가 Python이라 이번 변화와 직접 관련된 기록은 없다.
+- **DeepVi, STT 평가:** DeepVi는 Python 기반이고 STT 평가에도 Node.js를 쓴 기록이 없어, 이번 변화와 직접 관련된 기록은 없다.
 
 ### 먼저 알면 좋은 것
 - 배포와 환경 분리(OPS-DEPLOY-001): 개발/운영 분리, 롤백

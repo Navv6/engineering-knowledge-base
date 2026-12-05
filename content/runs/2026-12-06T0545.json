@@ -1,0 +1,17 @@
+{
+  "run_id": "2026-12-06T0545",
+  "kind": "review",
+  "trigger": "schedule",
+  "started_at": "2026-12-06T05:44:39+09:00",
+  "finished_at": "2026-12-06T05:48:36+09:00",
+  "status": "success",
+  "created": [],
+  "updated": ["CS-OS-002", "MATH-COMB-001", "AI-ANOM-001", "STAT-SURV-001", "OPS-CLOUD-001", "TREND-RT-001"],
+  "drafts": [],
+  "skipped": [],
+  "errors": [],
+  "created_count": 0,
+  "updated_count": 6,
+  "skipped_count": 0,
+  "notes": "주간 검수(지난 7일 신규 6편). 모든 계산 예제·runjs @expect를 node로 재계산했고 수치 오류는 없었다. 수정: CS-OS-002 SSD/HDD 지연 배율 서술 정정(SSD는 RAM의 수백~수천 배), Silberschatz 예(200ns·8ms)를 단순화했다고 명시, 0절 용어 풀이, vLLM은 스택 기재로만 인용. MATH-COMB-001 0절 LaTeX 제거, pairwise 정의 '적어도 한 번'. AI-ANOM-001 0절 '기저율' 풀이. STAT-SURV-001 0절 변수 t·LaTeX 제거, 7절 '계단 높이는 뒤로 갈수록 커진다' 단정 완화(예제와 모순). OPS-CLOUD-001 0절 용어 풀이, vLLM 검토 서술을 profile 사실에 맞춤. TREND-RT-001 0절 용어 풀이, DeepVi/STT 언어 서술을 profile 근거에 맞춤. 출처 확인: nodejs.org/api/cli.html, NIST eda366i·eda35h·apr215 4건 HTTP 200·내용 일치 → source-checks 기록. TREND-RT-001 출처 5건(v26.13.0·v26.0.0 공지, previous-releases, schedule.json, dist/index.json) 모두 200·본문 일치(참고: schedule.json은 v27 alpha 2026-10-28, 실제 첫 배포 10-29) → source-checks 기록. 만료된 브리프 없음(TREND-DB-001 2027-02-26, TREND-RT-001 2027-03-05까지). next-candidates gaps: 없음(다음 pick: CS-DIST-001 분산 시스템과 일관성)."
+}
