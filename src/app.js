@@ -4,6 +4,7 @@ import { createStore, sanitizeState, emptyState } from './store.js';
 import { mountViz, mountKnowledgeMap, DISCIPLINE_COLOR } from './viz.js';
 import { mountPlay } from './play.js';
 import { mountIvz } from './visualization/runtime.js';
+import { feedbackPrompt, feedbackError, EXPLAIN_MIN, EXPLAIN_MAX } from './feedback-prompt.js';
 
 const KB = JSON.parse(document.getElementById('kb-data').textContent);
 const ARTICLES = KB.articles.filter((a) => a.status === 'published');
@@ -248,7 +249,7 @@ function viewArticle(id) {
   <section class="explain"><h2><label for="explain">30초 설명</label></h2>
     <p class="muted small">면접관에게 30초 안에 설명한다고 생각하고 자기 말로 써 보세요. 학습 목표를 다 덮었는지가 기준입니다.</p>
     <textarea id="explain" rows="4" placeholder="예: Big-O는 입력이 커질 때 비용이 어떤 속도로 늘어나는지를 상수배를 빼고 비교하는 표기다. …"></textarea>
-    <div class="row"><button type="button" class="btn" id="explain-fb" hidden>Claude에게 피드백 받기</button><span class="muted small" id="explain-state" aria-live="polite"></span></div>
+    <div class="row"><button type="button" class="btn" id="explain-fb" hidden>Claude에게 피드백 받기</button>${KB.links?.feedback ? `<a class="btn" id="explain-go" href="${esc(KB.links.feedback)}#fb-${esc(a.id)}" target="_blank" rel="noopener noreferrer" hidden>피드백 페이지에서 받기 ↗</a>` : ''}<span class="muted small" id="explain-state" aria-live="polite"></span></div>
     <div id="explain-out" class="feedback" aria-live="polite" hidden></div></section>
   <section class="notes"><h2><label for="notes">내 메모</label></h2><textarea id="notes" rows="4" placeholder="내 언어로 요약하거나, 면접에서 말할 문장을 적어 두세요."></textarea><p class="muted small" id="notes-state" aria-live="polite"></p></section>
   <nav class="pager" aria-label="이전·다음 학습">${prev ? `<a href="#a-${prev.id}" class="prev">← ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#a-${next.id}" class="next">${esc(next.title)} →</a>` : '<span></span>'}</nav>
@@ -285,27 +286,37 @@ function wireExplain(id) {
   ta.value = p.explanation || '';
   const showFb = (fb) => { if (!fb) return; out.hidden = false; out.textContent = fb.text; st.textContent = `마지막 피드백 ${new Date(fb.at).toLocaleString('ko-KR')}`; };
   showFb(p.feedback);
-  let t; ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => setProgress(id, { explanation: ta.value.slice(0, 2000) }), 600); });
-  // Claude 아티팩트 안에서 sample 기능이 있을 때만 피드백 버튼을 보인다(GitHub Pages 등에서는 숨김)
+  let t; ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => setProgress(id, { explanation: ta.value.slice(0, EXPLAIN_MAX) }), 600); });
+  // 피드백은 Claude 아티팩트의 sample 기능으로만 받는다. 학습 페이지(GitHub Pages 등)에서는
+  // 피드백 전용 아티팩트로 가는 링크를 보이고, 누르면 쓴 설명을 클립보드에 복사한다(기록 저장소가 서로 달라서).
   const tok = routeToken;
+  const go = $('#explain-go');
   (window.claude?.use ? window.claude.use('sample') : Promise.resolve(null)).then((sample) => {
-    if (!sample || tok !== routeToken) return;
+    if (tok !== routeToken) return;
+    if (!sample) {
+      if (!go) return;
+      go.hidden = false;
+      go.addEventListener('click', async () => {
+        const text = ta.value.trim();
+        if (!text) return;
+        try { await navigator.clipboard.writeText(text); st.textContent = '설명을 복사했습니다. 피드백 페이지에 붙여넣으세요.'; } catch { st.textContent = '복사하지 못했습니다. 피드백 페이지에서 다시 써 주세요.'; }
+      });
+      return;
+    }
     btn.hidden = false;
     btn.addEventListener('click', async () => {
       const text = ta.value.trim();
-      if (text.length < 20) { st.textContent = '20자 이상 써야 피드백할 수 있습니다.'; return; }
-      setProgress(id, { explanation: text.slice(0, 2000) });
-      const tmp = document.createElement('div'); tmp.innerHTML = a.summaryHtml;
-      const prompt = `너는 공학 개념 설명을 평가하는 튜터다. 학습자가 "${a.title}"을(를) 30초 안에 설명하려고 쓴 글을 평가하라.\n\n[학습 목표]\n${a.objectives.map((o) => `- ${o}`).join('\n')}\n\n[설명집 핵심 요약]\n${tmp.textContent.trim()}\n\n[학습자 설명]\n${text}\n\n한국어로, 다음 형식으로만 답하라.\n1) 잘 설명한 점: 1~2줄\n2) 빠졌거나 부정확한 점: 최대 3개, 각 1줄. 왜 그런지 근거를 붙인다.\n3) 고쳐 쓴 한두 문장 예시\n위 학습 목표와 요약에 근거해 판단하고, 근거가 없는 사실은 지어내지 마라. 확실하지 않으면 그렇다고 말하라. 전체 400자 이내.`;
+      if (text.length < EXPLAIN_MIN) { st.textContent = `${EXPLAIN_MIN}자 이상 써야 피드백할 수 있습니다.`; return; }
+      setProgress(id, { explanation: text.slice(0, EXPLAIN_MAX) });
       btn.disabled = true; st.textContent = '피드백을 받는 중…'; out.hidden = false; out.textContent = '';
       try {
-        const res = await sample(prompt, { onText: ({ text: tx }) => { out.textContent = tx; }, cache: false });
+        const res = await sample(feedbackPrompt(a, text), { onText: ({ text: tx }) => { out.textContent = tx; }, cache: false });
         const fb = { text: res.text, at: new Date().toISOString() };
         setProgress(id, { feedback: fb }); showFb(fb);
       } catch (e) {
         out.textContent = '';
         out.hidden = true;
-        st.textContent = e?.code === 'not_granted' ? 'Claude 호출이 허용되지 않아 피드백을 받을 수 없습니다.' : e?.code === 'rate_limited' ? '잠시 뒤 다시 시도하세요(사용량 제한).' : '피드백을 받지 못했습니다. 잠시 뒤 다시 시도하세요.';
+        st.textContent = feedbackError(e);
         if (e?.code === 'not_granted') btn.hidden = true;
       } finally { btn.disabled = false; }
     });

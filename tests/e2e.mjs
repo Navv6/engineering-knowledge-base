@@ -200,6 +200,10 @@ await check('30초 설명: 저장 유지, 아티팩트 밖에서는 피드백 �
   await page.waitForSelector('#explain');
   assert((await page.inputValue('#explain')).startsWith('Big-O는'), '설명 유지 실패');
   assert(await page.isHidden('#explain-fb'), '피드백 버튼이 보임');
+  // 학습 페이지(아티팩트 밖)에서는 피드백 전용 아티팩트로 가는 링크를 보인다(ADR-006)
+  await page.waitForSelector('#explain-go', { state: 'visible' });
+  const href = await page.getAttribute('#explain-go', 'href');
+  assert(href === 'https://claude.ai/artifact/9HaTcQsou8fb2sZbwC5F8q#fb-CS-ALG-002', `링크 ${href}`);
 });
 
 await check('학습 단계: 1단계는 한눈에 보기만, 단계 선택은 기억됨', async () => {
@@ -534,6 +538,106 @@ await check('three.js CDN 실패 시 대체 문구(본문은 정상)', async () 
   await b.page.waitForSelector('#map3d[data-ready]', { timeout: 15000 });
   assert((await b.page.getAttribute('#map3d', 'data-ready')) === 'fallback', '대체 화면 아님');
   assert((await b.page.$$('table.data tbody tr')).length === (await b.page.evaluate(() => window.__ekb.KB.concepts.length)), '목록 대체 화면 없음');
+  await b.ctx.close();
+});
+
+// ---- 피드백 전용 아티팩트(dist/feedback.html, ADR-006) ----
+// window.claude를 흉내 낸다: sample은 프롬프트를 기록하고 고정 답을 스트리밍, db는 메모리 문서.
+const claudeMock = (seed) => {
+  window.__prompts = [];
+  window.__db = { 'data/users/u1/ekb': seed };
+  const api = {
+    sample: async (prompt, opts) => { window.__prompts.push(prompt); opts?.onText?.({ text: '1) 잘 설명한 점' }); return { text: '1) 잘 설명한 점: 응력과 변형률을 구분했다.' }; },
+    db: { doc: (p) => ({ get: async () => ({ exists: p in window.__db, data: () => window.__db[p] }), set: async (v) => { window.__db[p] = JSON.parse(JSON.stringify(v)); } }) },
+    user: { id: async () => 'u1' },
+  };
+  window.claude = { use: async (name) => api[name] ?? null };
+};
+const FB_SEED = { v: 1, savedAt: '2099-01-01T00:00:00.000Z', progress: { 'CS-ALG-002': { status: 'understood', bookmarked: true, notes: '기존 메모', last_read_at: null, review_due_at: null } }, evidence: [], manualPriority: {}, settings: {}, readLog: [], cards: { 'CS-ALG-002#0': { box: 2, due: '2099-01-02T00:00:00.000Z' } } };
+
+await check('피드백판: 크기 1 MB 미만, 글 본문·수식 HTML 없음', async () => {
+  const html = fs.readFileSync(path.join(ROOT, 'dist/feedback.html'), 'utf8');
+  assert(html.length < 1e6, `${html.length} B`);
+  assert(!/katex|<!doctype/i.test(html), '수식 HTML 또는 문서 골격 포함');
+});
+
+await check('피드백판: 목록 → 해시 이동 → 피드백 저장, 기존 학습 기록 보존', async () => {
+  const b = await newPage(browser);
+  await b.page.addInitScript(claudeMock, FB_SEED);
+  await b.page.goto(`${BASE}feedback.html`);
+  await b.page.waitForSelector('.fb-list a');
+  const n = await b.page.locator('.fb-list a').count();
+  const total = JSON.parse(await b.page.textContent('#fb-data')).articles.length;
+  assert(n === total && n > 80, `목록 ${n}/${total}`);
+  await b.page.waitForFunction(() => document.getElementById('fb-store').textContent === '계정 저장소');
+  // 목록에 기존 기록 표시가 없어도(설명 없음) 정상. 검색
+  await b.page.fill('#fb-q', 'ME-SOLID');
+  assert((await b.page.locator('.fb-list a').count()) === 1, '검색');
+  await b.page.click('.fb-list a');
+  await b.page.waitForSelector('#fb-text');
+  assert((await b.page.textContent('h1')).length > 2, '제목');
+  assert((await b.page.locator('.fb-obj li').count()) >= 2, '학습 목표');
+  await b.page.waitForSelector('#fb-go:not([disabled])');
+  await b.page.fill('#fb-text', '짧음');
+  await b.page.click('#fb-go');
+  assert((await b.page.textContent('#fb-state')).includes('20자'), '짧은 설명 안내');
+  await b.page.fill('#fb-text', '응력은 힘을 단면적으로 나눈 값이고 변형률은 늘어난 길이를 원래 길이로 나눈 값이며 탄성 구간에서 비례한다.');
+  await b.page.click('#fb-go');
+  await b.page.waitForFunction(() => document.getElementById('fb-state').textContent.startsWith('마지막 피드백'));
+  assert((await b.page.textContent('#fb-out')).includes('응력과 변형률'), '피드백 표시');
+  const prompt = await b.page.evaluate(() => window.__prompts[0]);
+  assert(prompt.includes('[학습 목표]') && prompt.includes('$\\sigma = F/A$') && prompt.includes('응력은 힘을'), '프롬프트에 목표·요약(TeX)·설명');
+  // 입력 저장(600ms 지연)과 원격 저장 묶음(700ms)이 겹치므로 시간 대신 저장 완료를 기다린다
+  await b.page.waitForFunction(() => !!window.__db['data/users/u1/ekb'].progress?.['ME-SOLID-001']?.feedback, null, { timeout: 5000 });
+  const doc = await b.page.evaluate(() => window.__db['data/users/u1/ekb']);
+  assert(doc.progress['ME-SOLID-001']?.feedback?.text.includes('응력과 변형률'), `피드백 저장 ${JSON.stringify(doc).slice(0, 400)}`);
+  assert(doc.progress['CS-ALG-002']?.notes === '기존 메모' && doc.progress['CS-ALG-002'].status === 'understood', '기존 진행 기록 보존');
+  assert(doc.cards['CS-ALG-002#0']?.box === 2, '기존 복습 카드 보존');
+  // 다시 열면 설명과 피드백이 그대로
+  await b.page.goto(`${BASE}feedback.html#list`);
+  await b.page.goto(`${BASE}feedback.html#fb-ME-SOLID-001`);
+  await b.page.waitForSelector('#fb-out:not([hidden])');
+  assert((await b.page.inputValue('#fb-text')).startsWith('응력은'), '설명 유지');
+  await b.page.goto(`${BASE}feedback.html#list`);
+  await b.page.waitForSelector('.fb-mark');
+  assert(b.errors.length === 0, b.errors.join(' | '));
+  await b.ctx.close();
+});
+
+await check('피드백판: Claude 기능 없으면 버튼 비활성·안내, 없는 ID는 안내', async () => {
+  const b = await newPage(browser);
+  await b.page.goto(`${BASE}feedback.html#fb-CS-ALG-002`);
+  await b.page.waitForFunction(() => document.getElementById('fb-state')?.textContent.includes('Claude 아티팩트'));
+  assert(await b.page.isDisabled('#fb-go'), '버튼 활성');
+  await b.page.goto(`${BASE}feedback.html#fb-XX-YYY-999`);
+  await b.page.waitForSelector('h1');
+  assert((await b.page.textContent('h1')).includes('찾을 수 없습니다'), '없는 ID');
+  assert(b.errors.length === 0, b.errors.join(' | '));
+  await b.ctx.close();
+});
+
+await check('피드백판: 모바일 320px 다크, 가로 넘침 없음', async () => {
+  const b = await newPage(browser, { viewport: { width: 320, height: 700 }, colorScheme: 'dark', isMobile: true, hasTouch: true });
+  for (const h of ['list', 'fb-ME-FLUID-001']) {
+    await b.page.goto(`${BASE}feedback.html#${h}`);
+    await b.page.waitForSelector('h1');
+    const { sw, iw } = await b.page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+    assert(sw <= iw + 1, `#${h} scrollWidth ${sw} > ${iw}`);
+  }
+  assert((await b.page.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(13, 20, 26)', '다크 배경');
+  await b.ctx.close();
+});
+
+await check('전체판(아티팩트 안): 피드백 버튼 표시, 전용판 링크 숨김, 같은 프롬프트', async () => {
+  const b = await newPage(browser);
+  await b.page.addInitScript(claudeMock, FB_SEED);
+  await b.page.goto(`${BASE}#a-ME-SOLID-001`);
+  await b.page.waitForSelector('#explain-fb', { state: 'visible' });
+  assert(await b.page.isHidden('#explain-go'), '전용판 링크가 보임');
+  await b.page.fill('#explain', '응력은 힘을 단면적으로 나눈 값이고 변형률은 늘어난 길이의 비율이며 탄성 구간에서 비례한다.');
+  await b.page.click('#explain-fb');
+  await b.page.waitForFunction(() => window.__prompts.length === 1);
+  assert(await b.page.evaluate(() => window.__prompts[0].includes('$\\sigma = F/A$')), '전체판 프롬프트 요약');
   await b.ctx.close();
 });
 

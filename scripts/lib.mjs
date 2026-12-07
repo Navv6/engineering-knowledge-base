@@ -148,11 +148,28 @@ export function stripTags(html) {
     .replace(/\s+/g, ' ').trim();
 }
 
+/** 핵심 요약 절을 평문으로(수식은 TeX 원문 $…$ 그대로). 피드백 프롬프트용. 수식이 렌더링되기 전 HTML을 받는다. */
+export function summaryTextOf(rawHtml, maths) {
+  const parts = rawHtml.split(/(?=<h2 id="s-\d+")/);
+  const sec = parts.find((p) => /^<h2 id="s-\d+"[^>]*>(?:0\. )?[^<]*핵심 요약/.test(p)) || parts.find((p) => p.startsWith('<h2 id="s-1"'));
+  if (!sec) return '';
+  const ent = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
+  return sec.replace(/^<h2[\s\S]*?<\/h2>/, '')
+    .replace(/<\/?(?:p|li|ul|ol|div|h\d|tr|table|thead|tbody|blockquote|pre|br)\b[^>]*>/g, '\n')
+    .replace(/<\/t[dh]>/g, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (m) => ent[m])
+    .replace(/KXMATH(\d+)X/g, (_, i) => (maths[+i].display ? ` $$${maths[+i].tex}$$ ` : `$${maths[+i].tex}$`))
+    .replace(/[ \t]+\n/g, '\n').replace(/\s*\n\s*/g, '\n').replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
 /** 마크다운 본문 → { html, toc, questions, summaryHtml, plain, vizUsed, mathCount } */
 export function renderArticleBody(body, articleId) {
   const { text, maths } = protectMath(body);
   const toc = []; const plays = []; const vizBlocks = [];
   let html = marked.parse(text, { renderer: makeRenderer(toc, plays, vizBlocks), gfm: true, mangle: false, headerIds: false });
+  const summaryText = summaryTextOf(html, maths);
   const rendered = maths.map((m) => renderMath(m));
   html = html.replace(/<p>\s*KXMATH(\d+)X\s*<\/p>/g, (_, i) => `<div class="math-display">${rendered[+i]}</div>`);
   html = html.replace(/KXMATH(\d+)X/g, (_, i) => rendered[+i]);
@@ -177,7 +194,7 @@ export function renderArticleBody(body, articleId) {
   }).join('');
   const sec1 = html.match(/<h2 id="s-\d+"[^>]*>(?:0\. )?[^<]*핵심 요약[\s\S]*?<\/h2>([\s\S]*?)(?=<\/section>)/) || html.match(/<h2 id="s-1"[^>]*>[\s\S]*?<\/h2>([\s\S]*?)(?=<\/section>)/);
   const vizUsed = [...body.matchAll(/data-viz="([\w-]+)"/g)].map((x) => x[1]);
-  return { html, toc, questions, summaryHtml: sec1 ? sec1[1].trim() : '', plain: stripTags(html.replace(/<div class="play-static">[\s\S]*?<\/div><\/div>/g, '</div>')), vizUsed, vizBlocks, mathCount: maths.length, plays };
+  return { html, toc, questions, summaryHtml: sec1 ? sec1[1].trim() : '', summaryText, plain: stripTags(html.replace(/<div class="play-static">[\s\S]*?<\/div><\/div>/g, '</div>')), vizUsed, vizBlocks, mathCount: maths.length, plays };
 }
 
 export function loadContent() {
