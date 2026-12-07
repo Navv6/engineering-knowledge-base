@@ -359,12 +359,134 @@ await check('설정: 변경 저장, 내보내기→가져오기 왕복, 초기�
   assert((await page.textContent('#im-preview')).includes('올바르지 않습니다'), '잘못된 JSON 처리');
 });
 
+
+/* ===== Interactive Knowledge Engine(선언형 viz 블록) ===== */
+const ivz = (id) => `figure[data-ivz-id="${id}"]`;
+async function ivzReady(pg, id) {
+  await pg.locator(ivz(id)).scrollIntoViewIfNeeded();
+  await pg.waitForSelector(`${ivz(id)}.ivz-ready`, { timeout: 5000 });
+}
+const setRange = (pg, id, key, v) => pg.$eval(`${ivz(id)} input[data-key="${key}"]`, (el, x) => { el.value = String(x); el.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+const outVal = (pg, id, key) => pg.$eval(`${ivz(id)} [data-out="${key}"]`, (td) => Number(td.dataset.value));
+const nearly = (a, e, tol = 1e-9) => Math.abs(a - e) <= tol * Math.max(1, Math.abs(e));
+
+await check('엔진: 정적 대체 결과가 빌드 HTML에 있고(기본값 계산), 마운트 후 인터랙티브로 전환', async () => {
+  const html = await page.evaluate(() => window.__ekb.KB.articles.find((a) => a.id === 'ME-SOLID-001').html);
+  assert(/class="mini ivz-static"/.test(html) && />0\.125</.test(html), '정적 기본값 표 없음');
+  await page.goto(`${BASE}#a-ME-SOLID-001`);
+  await ivzReady(page, 'tension-steel');
+  assert(await page.$eval(`${ivz('tension-steel')} .ivz-static-title`, (e) => e.hidden), '정적 제목이 숨겨지지 않음');
+  assert(nearly(await outVal(page, 'tension-steel', 'deltaMm'), 0.125), '기본 ΔL');
+});
+
+await check('엔진: 슬라이더 → 결과값·도형·그래프 점 변화 → 원래 값 복원(인장)', async () => {
+  const barW0 = Number(await page.$eval(`${ivz('tension-steel')} [data-role="bar"]`, (e) => e.getAttribute('width')));
+  const pt0 = await page.$eval(`${ivz('tension-steel')} [data-role="plot-point"]`, (e) => e.getAttribute('cy'));
+  await setRange(page, 'tension-steel', 'young', 2000);
+  assert(nearly(await outVal(page, 'tension-steel', 'deltaMm'), 12.5), 'E=2000 → ΔL 12.5');
+  const barW1 = Number(await page.$eval(`${ivz('tension-steel')} [data-role="bar"]`, (e) => e.getAttribute('width')));
+  assert(barW1 > barW0 + 10, `막대가 늘어나지 않음 ${barW0} → ${barW1}`);
+  await setRange(page, 'tension-steel', 'force', 2000);
+  assert((await page.$eval(`${ivz('tension-steel')} [data-role="plot-point"]`, (e) => e.getAttribute('cy'))) !== pt0, '그래프 점 고정');
+  assert((await page.textContent(`${ivz('tension-steel')} .ivz-diag`)).includes('작은 변형'), '큰 변형률 경고 없음');
+  await page.click(`${ivz('tension-steel')} .ivz-reset`);
+  assert(nearly(await outVal(page, 'tension-steel', 'deltaMm'), 0.125), '복원 실패');
+  assert((await page.inputValue(`${ivz('tension-steel')} input[data-key="young"]`)) === '200000', '슬라이더 복원 실패');
+});
+
+await check('엔진: 키보드 조작(→ 키) 반영, 여러 블록 상태 독립', async () => {
+  await page.focus(`${ivz('tension-steel')} input[data-key="force"]`);
+  await page.keyboard.press('ArrowRight');
+  assert(nearly(await outVal(page, 'tension-steel', 'deltaMm'), 0.13125), '키보드 → F=1050');
+  await ivzReady(page, 'spring-static');
+  assert(nearly(await outVal(page, 'spring-static', 'xMm'), 2), '다른 블록이 영향받음');
+  await setRange(page, 'spring-static', 'force', 50); await setRange(page, 'spring-static', 'k', 25);
+  assert(nearly(await outVal(page, 'spring-static', 'energyMJ'), 50), '스프링 U');
+  assert(nearly(await outVal(page, 'tension-steel', 'deltaMm'), 0.13125), '인장 블록이 바뀜');
+});
+
+await check('엔진: 틈새 유동 h 2배 → 유량 8배, 끼워맞춤 판정 전환, 무효 조합은 블록만 안내', async () => {
+  await page.goto(`${BASE}#a-ME-FLUID-001`);
+  await ivzReady(page, 'slit-flow');
+  const q0 = await outVal(page, 'slit-flow', 'flowMlMin');
+  assert(nearly(q0, 0.006), `기본 유량 ${q0}`);
+  await setRange(page, 'slit-flow', 'gapUm', 40);
+  assert(nearly((await outVal(page, 'slit-flow', 'flowMlMin')) / q0, 8), '8배 아님');
+  await page.goto(`${BASE}#a-ME-PART-001`);
+  await ivzReady(page, 'fit-h7');
+  assert((await page.textContent(`${ivz('fit-h7')} [data-role="verdict"]`)).includes('헐거움'), 'g6 헐거움');
+  await setRange(page, 'fit-h7', 'shaftMm', 15.012);
+  assert((await outVal(page, 'fit-h7', 'fitCode')) === 0 && (await page.textContent(`${ivz('fit-h7')} [data-role="verdict"]`)).includes('중간'), 'k6 중간');
+  assert(nearly(await outVal(page, 'fit-h7', 'minClearanceUm'), -12, 1e-6), 'k6 최소 틈새');
+  await ivzReady(page, 'revolve-tube');
+  await setRange(page, 'revolve-tube', 'innerMm', 12);
+  assert((await page.textContent(`${ivz('revolve-tube')} .ivz-status`)).includes('계산할 수 없는 조합'), '무효 조합 안내 없음');
+  assert((await page.textContent(`${ivz('revolve-tube')} [data-out="volumePappusMm3"]`)) === '—', '무효 조합에 값 표시');
+  assert((await page.$$(`${ivz('revolve-tube')} [data-role="profile"]`)).length === 0, '무효 조합인데 이전 그림이 남음');
+  await page.click(`${ivz('revolve-tube')} .ivz-reset`);
+  assert(nearly(await outVal(page, 'revolve-tube', 'volumePappusMm3'), 2000 * Math.PI), '원기둥 부피');
+  await ivzReady(page, 'screw-lead');
+  await setRange(page, 'screw-lead', 'starts', 1);
+  assert(nearly(await outVal(page, 'screw-lead', 'travelMm'), 3), '1줄 이동');
+});
+
+await check('엔진: 기존 글 적용(MATH-LA-002 회전 행렬) — θ=30°에서 p′ 값과 길이 보존', async () => {
+  await page.goto(`${BASE}#a-MATH-LA-002`);
+  await ivzReady(page, 'rotation-01');
+  await setRange(page, 'rotation-01', 'angleDeg', 30);
+  assert(nearly(await outVal(page, 'rotation-01', 'xr'), Math.sqrt(3) / 2 - 1), 'x′');
+  assert(nearly(await outVal(page, 'rotation-01', 'norm'), Math.sqrt(5)), '길이 보존');
+});
+
+await check('엔진: 2D 조작 응답 시간 p95 < 100ms(입력 → 계산 → SVG·그래프 다시 그리기)', async () => {
+  await page.goto(`${BASE}#a-ME-FLUID-001`);
+  await ivzReady(page, 'slit-flow');
+  const p95 = await page.$eval(`${ivz('slit-flow')} input[data-key="gapUm"]`, (el) => {
+    const ts = [];
+    for (let i = 0; i < 60; i++) { const t0 = performance.now(); el.value = String(5 + (i % 95)); el.dispatchEvent(new Event('input', { bubbles: true })); ts.push(performance.now() - t0); }
+    ts.sort((a, b) => a - b); return ts[Math.floor(ts.length * 0.95)];
+  });
+  console.log(`      (측정: 슬릿 유동 블록 입력 처리 p95 = ${p95.toFixed(2)} ms, 헤드리스 Chromium)`);
+  assert(p95 < 100, `p95 ${p95}`);
+});
+
+await check('엔진: 라우트 20회 왕복 후 블록 중복 없음·오류 없음(정리 확인)', async () => {
+  for (let i = 0; i < 20; i++) { await page.goto(`${BASE}#a-ME-PART-001`); await page.waitForSelector('main h1'); await page.goto(`${BASE}#today`); await page.waitForSelector('main h1'); }
+  await page.goto(`${BASE}#a-ME-PART-001`);
+  for (const id of ['fit-h7', 'screw-lead', 'revolve-tube']) await ivzReady(page, id);
+  assert((await page.$$('.ivz-live')).length === 3, `ivz-live ${(await page.$$('.ivz-live')).length}`);
+  assert((await page.$$(`${ivz('fit-h7')} .ivz-live`)).length === 1, '한 블록에 중복 마운트');
+});
+
+await check('엔진: 접근성(axe-core) — viz 블록에 critical/serious 위반 0', async () => {
+  const axeSrc = fs.readFileSync(path.join(ROOT, 'node_modules/axe-core/axe.min.js'), 'utf8');
+  const all = [];
+  for (const [art, ids] of [['ME-PART-001', ['fit-h7', 'screw-lead', 'revolve-tube']], ['ME-SOLID-001', ['tension-steel', 'spring-static']], ['ME-FLUID-001', ['slit-flow']], ['MATH-LA-002', ['rotation-01']]]) {
+    await page.goto(`${BASE}#a-${art}`);
+    for (const id of ids) await ivzReady(page, id);
+    await page.addScriptTag({ content: axeSrc });
+    const v = await page.evaluate(async () => (await window.axe.run({ include: [['.ivz']] }, { resultTypes: ['violations'] })).violations.filter((x) => ['critical', 'serious'].includes(x.impact)).map((x) => `${x.id}(${x.nodes.length})`));
+    all.push(...v.map((x) => `${art}:${x}`));
+  }
+  assert(all.length === 0, all.join(', '));
+});
+
+await check('엔진: 다크 테마 전환 시 SVG 색이 테마 토큰을 따름(다시 그리기 불필요)', async () => {
+  await page.goto(`${BASE}#a-ME-SOLID-001`);
+  await ivzReady(page, 'tension-steel');
+  const before = await page.$eval(`${ivz('tension-steel')} .ivz-t`, (e) => getComputedStyle(e).fill);
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+  const after = await page.$eval(`${ivz('tension-steel')} .ivz-t`, (e) => getComputedStyle(e).fill);
+  await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+  assert(before !== after, `색 변화 없음 ${before}`);
+});
+
 await check('콘솔 오류 없음', async () => { assert(errors.length === 0, errors.join(' | ')); });
 await ctx.close();
 
 // 모바일·다크모드·저장소 차단
 const mobile = await newPage(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: 'dark', isMobile: true, hasTouch: true });
-for (const hash of ['today', 'library', 'a-AI-RAG-001', 'a-STAT-INF-001', 'map', 'gap', 'prefs', 'interview', 'trends', 'a-TREND-DB-001']) {
+for (const hash of ['today', 'library', 'a-AI-RAG-001', 'a-STAT-INF-001', 'map', 'gap', 'prefs', 'interview', 'trends', 'a-TREND-DB-001', 'a-ME-PART-001', 'a-ME-SOLID-001', 'a-ME-FLUID-001']) {
   await check(`모바일 390px 가로 넘침 없음 #${hash}`, async () => {
     await mobile.page.goto(`${BASE}#${hash}`);
     await mobile.page.waitForSelector('main h1');
@@ -374,6 +496,19 @@ for (const hash of ['today', 'library', 'a-AI-RAG-001', 'a-STAT-INF-001', 'map',
     if (hash === 'today' || hash === 'a-AI-RAG-001') await shot(mobile.page, `09-mobile-${hash}`);
   });
 }
+await check('모바일 320px: 엔진 블록 가로 넘침 없음·컨트롤 표시', async () => {
+  await mobile.page.setViewportSize({ width: 320, height: 700 });
+  await mobile.page.goto(`${BASE}#a-ME-PART-001`);
+  await mobile.page.evaluate(() => window.__ekb.store.update((st) => { st.settings.reading_level = 3; }));
+  await mobile.page.goto(`${BASE}#today`); await mobile.page.goto(`${BASE}#a-ME-PART-001`);
+  await ivzReady(mobile.page, 'fit-h7');
+  const { sw, iw } = await mobile.page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+  assert(sw <= iw + 1, `scrollWidth ${sw} > ${iw}`);
+  const box = await mobile.page.locator(`${ivz('fit-h7')} input[data-key="shaftMm"]`).boundingBox();
+  assert(box && box.width > 150 && box.x >= 0 && box.x + box.width <= 320, `슬라이더 ${JSON.stringify(box)}`);
+  await shot(mobile.page, '10-mobile-ivz-320');
+  await mobile.page.setViewportSize({ width: 390, height: 844 });
+});
 await check('다크 모드 토큰 적용', async () => {
   const bg = await mobile.page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   assert(bg === 'rgb(13, 20, 26)', bg);

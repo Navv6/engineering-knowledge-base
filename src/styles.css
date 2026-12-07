@@ -5,7 +5,7 @@
   --accent: #0b6a8c; --accent-soft: #c9e3ec; --accent-ink: #ffffff; --pencil: #a2591a; --node: #b9c7d1;
   --ok: #2c7a4b; --warn: #9a6400; --bad: #b2362b;
   --c1: #6b7c89; --c2: #2f86c8; --c3: #2c8a5a; --c4: #c27a1c; --c5: #b8456a; --c6: #6d4fc4;
-  --d-cs: #2f74c0; --d-math: #7b55c7; --d-stat: #c7671c; --d-se: #3f8a4f; --d-de: #138a8a; --d-ai: #c6436a; --d-ke: #8d7330; --d-or: #4a5bd0; --d-ops: #66788a; --d-pe: #a8478b;
+  --d-cs: #2f74c0; --d-math: #7b55c7; --d-stat: #c7671c; --d-se: #3f8a4f; --d-de: #138a8a; --d-ai: #c6436a; --d-ke: #8d7330; --d-or: #4a5bd0; --d-ops: #66788a; --d-pe: #a8478b; --d-me: #9c4f2e;
   --font-ui: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --font-read: "Noto Serif KR", "AppleMyungjo", "Batang", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -17,7 +17,7 @@
     --accent: #56b6dc; --accent-soft: #17394a; --accent-ink: #06222e; --pencil: #e3a463; --node: #3c4f5c;
     --ok: #5cc28a; --warn: #e0b04f; --bad: #f07a6e;
     --c1: #9aaab6; --c2: #5aa9e6; --c3: #5cc28a; --c4: #e8a54a; --c5: #e57a9c; --c6: #a58cf0;
-    --d-cs: #5c9ee6; --d-math: #a688ec; --d-stat: #ec9a52; --d-se: #6fbf7e; --d-de: #3fc1c1; --d-ai: #ee7798; --d-ke: #c8ab62; --d-or: #7e8cf0; --d-ops: #93a4b4; --d-pe: #d77cbc;
+    --d-cs: #5c9ee6; --d-math: #a688ec; --d-stat: #ec9a52; --d-se: #6fbf7e; --d-de: #3fc1c1; --d-ai: #ee7798; --d-ke: #c8ab62; --d-or: #7e8cf0; --d-ops: #93a4b4; --d-pe: #d77cbc; --d-me: #e08a63;
     color-scheme: dark;
   }
 }
@@ -26,7 +26,7 @@
   --accent: #56b6dc; --accent-soft: #17394a; --accent-ink: #06222e; --pencil: #e3a463; --node: #3c4f5c;
   --ok: #5cc28a; --warn: #e0b04f; --bad: #f07a6e;
   --c1: #9aaab6; --c2: #5aa9e6; --c3: #5cc28a; --c4: #e8a54a; --c5: #e57a9c; --c6: #a58cf0;
-  --d-cs: #5c9ee6; --d-math: #a688ec; --d-stat: #ec9a52; --d-se: #6fbf7e; --d-de: #3fc1c1; --d-ai: #ee7798; --d-ke: #c8ab62; --d-or: #7e8cf0; --d-ops: #93a4b4; --d-pe: #d77cbc;
+  --d-cs: #5c9ee6; --d-math: #a688ec; --d-stat: #ec9a52; --d-se: #6fbf7e; --d-de: #3fc1c1; --d-ai: #ee7798; --d-ke: #c8ab62; --d-or: #7e8cf0; --d-ops: #93a4b4; --d-pe: #d77cbc; --d-me: #e08a63;
   color-scheme: dark;
 }
 
@@ -343,3 +343,38 @@ section.lv[data-level="1"] h2 { border-top-color: var(--accent); }
 .brief-links ul { margin: 0; padding-left: 1.2em; }
 .brief-today { margin: 16px 0; }
 .brief-card .prose { margin: 6px 0; }
+
+/* ===== Interactive Knowledge Engine (선언형 viz 블록) ===== */
+.ivz { margin: 1.6rem 0; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); font-family: var(--font-ui); font-size: .9rem; line-height: 1.5; max-width: none; }
+.ivz-static-title, .ivz-title { font-weight: 600; margin: 0 0 .2rem; }
+.ivz-objective { color: var(--muted); margin: 0 0 .7rem; font-size: .86rem; }
+.ivz-fallback { margin: .6rem 0 .3rem; }
+.ivz-static-assume { color: var(--muted); font-size: .82rem; margin: 0; padding-left: 1.2rem; }
+table.ivz-static tr.ivz-sep th, table.ivz-static tr.ivz-sep td { border-top: 2px solid var(--line); }
+.ivz-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 760px) { .ivz-grid { grid-template-columns: minmax(0, 1fr); } }
+.ivz-figure { min-width: 0; }
+.ivz-svg { width: 100%; height: auto; display: block; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
+.ivz-plot { margin-top: 8px; }
+.ivz-t { fill: var(--ink); font: 12.5px var(--font-ui); }
+.ivz-t.ivz-strong { font-weight: 600; font-family: var(--font-mono); font-size: 12px; }
+.ivz-t.ivz-note, .ivz-t.ivz-dim { fill: var(--muted); font-size: 11.5px; }
+.ivz-t.ivz-tick { fill: var(--muted); font: 11px var(--font-mono); }
+.ivz-t.ivz-ok { fill: var(--ok); } .ivz-t.ivz-warn { fill: var(--warn); } .ivz-t.ivz-bad { fill: var(--bad); }
+.ivz-controls { display: grid; gap: 8px; margin-bottom: 10px; }
+.ivz-ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; }
+.ivz-ctl label { font-size: .84rem; }
+.ivz-ctl input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); min-height: 28px; }
+.ivz-ctl output { grid-row: 1; grid-column: 2; font-family: var(--font-mono); font-size: .82rem; }
+.ivz-reset { justify-self: start; }
+.ivz-out { width: 100%; }
+.ivz-out th { text-align: left; font-weight: 500; font-size: .8rem; color: var(--muted); }
+.ivz-out td.num { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+.ivz-out .ivz-unit { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.ivz-status { font-size: .82rem; color: var(--muted); margin: 6px 0 0; }
+.ivz-status.ivz-bad { color: var(--bad); }
+.ivz-diag { margin: 6px 0 0; padding-left: 1.1rem; font-size: .82rem; }
+.ivz-diag .ivz-warn { color: var(--warn); } .ivz-diag .ivz-info { color: var(--muted); }
+.ivz-assume { margin-top: 10px; font-size: .84rem; }
+.ivz-assume summary { cursor: pointer; color: var(--accent); }
+.ivz-assume ul { margin: .4rem 0; padding-left: 1.2rem; }

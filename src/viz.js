@@ -501,7 +501,7 @@ async function mountEmbed3D(host) {
 }
 
 /* ================= 지식 지도 3D ================= */
-export const DISCIPLINE_COLOR = { CS: '--d-cs', MATH: '--d-math', STAT: '--d-stat', SE: '--d-se', DE: '--d-de', AI: '--d-ai', KE: '--d-ke', OR: '--d-or', OPS: '--d-ops', PE: '--d-pe' };
+export const DISCIPLINE_COLOR = { CS: '--d-cs', MATH: '--d-math', STAT: '--d-stat', SE: '--d-se', DE: '--d-de', AI: '--d-ai', KE: '--d-ke', OR: '--d-or', OPS: '--d-ops', PE: '--d-pe', ME: '--d-me' };
 export async function mountKnowledgeMap(host, { concepts, relations, disciplines, articleByConcept, onSelect }) {
   const T = await create3D(host, { height: 560, cam: [0, -24, 11], target: [0, 0, 0], fov: 45 });
   const { THREE, scene } = T;

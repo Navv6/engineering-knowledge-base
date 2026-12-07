@@ -5,6 +5,9 @@ import katex from 'katex';
 import { marked } from 'marked';
 import vm from 'node:vm';
 import { parsePlay, buildPlaySource, renderPlayOut, playResultMatches } from '../src/play.js';
+import { validateVizBlock } from '../src/visualization/schema.js';
+import { MODELS, formatValue } from '../src/visualization/models.js';
+import { TYPE_BY_ID } from '../src/visualization/catalog.js';
 
 export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 export const CONTENT = path.join(ROOT, 'content');
@@ -75,7 +78,34 @@ export function runPlayNode(play, values = {}) {
 const attrEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const slugCounter = { n: 0 };
-function makeRenderer(toc, plays) {
+const escT = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** ```viz 블록 → 정적 대체 HTML(+ 화면에서 인터랙티브로 바뀌는 data-ivz). 검증 결과는 blocks에 쌓는다. */
+function renderVizBlock(code, blocks) {
+  const v = validateVizBlock(code);
+  blocks.push({ id: v.cfg?.id, type: v.cfg?.type, errors: v.errors, warnings: v.warnings });
+  if (v.errors.length) return `<pre class="code"><code>${escT(code)}</code></pre>\n`;
+  const cfg = v.cfg;
+  const type = TYPE_BY_ID[cfg.type];
+  if (type.status === 'legacy') {
+    // 레거시 유형: 기존 data-viz 시각화를 그대로 사용(기존 UI·결과 보존)
+    return `<div class="viz" data-viz="${type.legacyAlias}" data-caption="${attrEsc(cfg.caption || cfg.objective)}"><p class="viz-static">${escT(cfg.title)} — ${escT(cfg.fallback)}</p></div>\n`;
+  }
+  const model = MODELS[cfg.model];
+  const rows = [
+    ...cfg.parameters.map((p) => [p.label || model.vars[p.key].label, formatValue(p.default, 6), model.vars[p.key].unit]),
+    ...Object.entries(cfg.constants || {}).map(([k, x]) => [`${model.vars[k].label}(고정)`, formatValue(x, 6), model.vars[k].unit]),
+    ...cfg.outputs.map((k) => [model.outputs[k].label, formatValue(v.defaults.outputs[k], model.outputs[k].digits ?? 4), model.outputs[k].unit]),
+  ];
+  const nIn = cfg.parameters.length + Object.keys(cfg.constants || {}).length;
+  return `<figure class="ivz" data-ivz="${attrEsc(JSON.stringify(cfg))}" data-ivz-id="${attrEsc(cfg.id)}">`
+    + `<figcaption class="ivz-static-title">${escT(cfg.title)}</figcaption>`
+    + `<p class="ivz-objective">관찰할 것: ${escT(cfg.objective)}</p>`
+    + `<div class="table-wrap"><table class="mini ivz-static"><caption>기본값 계산 결과(빌드 시 계산·검산)</caption><tbody>${rows.map((r, i) => `<tr${i === nIn ? ' class="ivz-sep"' : ''}><th scope="row">${escT(r[0])}</th><td class="num">${escT(r[1])}</td><td>${escT(r[2])}</td></tr>`).join('')}</tbody></table></div>`
+    + `<p class="ivz-fallback">${escT(cfg.fallback)}</p>`
+    + `<ul class="ivz-static-assume">${cfg.assumptions.map((a) => `<li>${escT(a)}</li>`).join('')}</ul></figure>\n`;
+}
+
+function makeRenderer(toc, plays, vizBlocks = []) {
   const renderer = new marked.Renderer();
   renderer.heading = (text, level, raw) => {
     if (level === 2) {
@@ -89,6 +119,7 @@ function makeRenderer(toc, plays) {
   renderer.table = (header, body) => `<div class="table-wrap" tabindex="0"><table><thead>${header}</thead><tbody>${body}</tbody></table></div>\n`;
   renderer.code = (code, lang) => {
     const esc = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    if (lang === 'viz') return renderVizBlock(code, vizBlocks);
     if (lang === 'runjs') {
       let play;
       try { play = parsePlay(code); } catch (e) { plays.push({ parseError: e.message }); return `<pre class="code"><code>${esc}</code></pre>\n`; }
@@ -120,8 +151,8 @@ export function stripTags(html) {
 /** 마크다운 본문 → { html, toc, questions, summaryHtml, plain, vizUsed, mathCount } */
 export function renderArticleBody(body, articleId) {
   const { text, maths } = protectMath(body);
-  const toc = []; const plays = [];
-  let html = marked.parse(text, { renderer: makeRenderer(toc, plays), gfm: true, mangle: false, headerIds: false });
+  const toc = []; const plays = []; const vizBlocks = [];
+  let html = marked.parse(text, { renderer: makeRenderer(toc, plays, vizBlocks), gfm: true, mangle: false, headerIds: false });
   const rendered = maths.map((m) => renderMath(m));
   html = html.replace(/<p>\s*KXMATH(\d+)X\s*<\/p>/g, (_, i) => `<div class="math-display">${rendered[+i]}</div>`);
   html = html.replace(/KXMATH(\d+)X/g, (_, i) => rendered[+i]);
@@ -146,7 +177,7 @@ export function renderArticleBody(body, articleId) {
   }).join('');
   const sec1 = html.match(/<h2 id="s-\d+"[^>]*>(?:0\. )?[^<]*핵심 요약[\s\S]*?<\/h2>([\s\S]*?)(?=<\/section>)/) || html.match(/<h2 id="s-1"[^>]*>[\s\S]*?<\/h2>([\s\S]*?)(?=<\/section>)/);
   const vizUsed = [...body.matchAll(/data-viz="([\w-]+)"/g)].map((x) => x[1]);
-  return { html, toc, questions, summaryHtml: sec1 ? sec1[1].trim() : '', plain: stripTags(html.replace(/<div class="play-static">[\s\S]*?<\/div><\/div>/g, '</div>')), vizUsed, mathCount: maths.length, plays };
+  return { html, toc, questions, summaryHtml: sec1 ? sec1[1].trim() : '', plain: stripTags(html.replace(/<div class="play-static">[\s\S]*?<\/div><\/div>/g, '</div>')), vizUsed, vizBlocks, mathCount: maths.length, plays };
 }
 
 export function loadContent() {
@@ -310,6 +341,15 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
       if (r.questions.filter((q) => q.type === 'easy').length < 2) errors.push(`${tag}: 한눈에 보기의 쉬운 확인 질문(data-type="easy")이 2개 미만`);
       for (const q of r.questions) if (!/정답/.test(q.answer) || !/해설/.test(q.answer)) errors.push(`${tag}: 정답·해설이 없는 문항 — ${stripTags(q.question).slice(0, 30)}`);
       for (const v of r.vizUsed) if (!VIZ_NAMES.includes(v)) errors.push(`${tag}: 알 수 없는 시각화 ${v}`);
+      // 선언형 viz 블록: 구조·의미·검산 오류는 게시 차단, 블록 id는 문서 안에서 유일
+      const vizIds = new Set();
+      r.vizBlocks.forEach((b, i) => {
+        const where = `${tag}: viz 블록 #${i + 1}${b.id ? `(${b.id})` : ''}`;
+        for (const e of b.errors) errors.push(`${where} — ${e}`);
+        for (const w of b.warnings) warnings.push(`${where} — ${w}`);
+        if (b.id && vizIds.has(b.id)) errors.push(`${where} — 같은 문서에 같은 id가 이미 있음`);
+        if (b.id) vizIds.add(b.id);
+      });
       // 실행 체험 블록: 형식, 기본값 실행, @expect(본문 값과 일치) 검사
       r.plays.forEach((pl, i) => {
         const where = `${tag}: 직접 해보기 #${i + 1}`;
