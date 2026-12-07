@@ -221,10 +221,13 @@ scripts/lib.mjs     파싱·수식 렌더링·검증(공용)
 scripts/validate.mjs, build.mjs, new-article.mjs
 src/core.js         순수 로직(검색, 우선순위, 오늘의 읽기, 공고 매칭, IR 지표, 통계 분위수, B-Tree)
 src/store.js        저장소 어댑터(db / localStorage / memory)
-src/viz.js          시각화 5종 + 3D 지식 지도
+src/viz.js          시각화 5종(레거시) + 3D 지식 지도
+src/visualization/  Interactive Knowledge Engine: models(순수 계산), catalog(8 기반·48 유형), schema(빌드 검증), svg, types(렌더러), runtime
+schemas/            viz 블록 JSON Schema
+docs/               IKE 현황·ADR·카탈로그(자동 생성)·기획 원본(docs/ike)
 src/app.js          화면·라우팅
 src/styles.css, body.html
-tests/unit.test.mjs, tests/e2e.mjs
+tests/unit.test.mjs, tests/visualization.test.mjs, tests/e2e.mjs
 dist/               빌드 결과(index.html, artifact.html)
 .github/workflows/pages.yml
 ```
@@ -235,6 +238,15 @@ dist/               빌드 결과(index.html, artifact.html)
 - 같은 날 직접 작성: STAT-CORR-001, CS-NUM-001, AI-NN-001, AI-VAL-001, DE-PANDAS-001, AI-LOGIT-001, OR-QUEUE-001. 나머지는 예약 실행이 next-candidates 순서로 작성.
 - 네트워크 제한으로 직접 열지 못한 출처 URL: scikit-learn 교차검증 문서(AI-VAL-001), pandas 문서 2개(DE-PANDAS-001). 본문에 "일요일 검수에서 확인 필요"로 표시.
 - **보류된 결정(사용자 지시 "일단은 학습목차를 늘리는 데 집중")**: 브라우저 SQL·Python 실습(PGlite, Pyodide, CodeMirror)은 보류. 재개 시 먼저 아티팩트 안에서 WASM·Worker 로딩이 되는지 시험 페이지로 확인한다. 판단 근거와 선택지는 2026-11-28 대화 기록 참고: ① 설명집 안 실행 칸 중심, ② 가벼운 SQL 연습장, ③ 실무형 환경은 Colab·Codespaces 같은 외부 도구.
+
+## 8-2. Interactive Knowledge Engine M0~M2 (2026-12-07)
+
+- 사용자 지시: 첨부 패키지(`docs/ike/`) 기준으로 기존 구조를 유지하며 엔진을 증분 구현, M0~M2 실제 구현·검증, 작성 규칙 확장, 모든 결정 문서화.
+- 결과 요약: Registry(8 기반·48 유형 카탈로그), JSON Schema(Ajv)+의미 검증+검산, 순수 모델 7개, enabled 유형 7개, 레거시 5종 어댑터, 새 글 3편(ME 기계공학 신설) + MATH-LA-002 적용. 단위 38/38, E2E 56/56. 상세: `docs/IKE_STATUS.md`, 결정: `docs/decisions/ADR-001~005`.
+- 새 devDependency: ajv 8.20.0(빌드 검증), axe-core 4.14.1(E2E 접근성). 런타임 번들에는 둘 다 들어가지 않음.
+- 작업 브랜치 `feature/interactive-knowledge-engine`. main 병합·Artifact 게시·예약 작업 프롬프트 변경은 사용자 확인 대상(작업 지시서).
+- 중요 위험: 단일 HTML 13.87 MB(Artifact 한도 16 MB). 크기 대책이 필요(`docs/IKE_STATUS.md` 5절).
+- 메모: 저장소는 현재 GitHub에서 public으로 표시된다(이 문서 앞부분과 예약 작업 프롬프트의 "비공개" 표기와 다름).
 
 ## 9. 다음 우선순위 제안
 

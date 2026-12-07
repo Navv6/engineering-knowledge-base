@@ -10,7 +10,12 @@ npm run validate     # 콘텐츠 검증 게이트
 npm run build        # 검증 + dist/index.html, dist/artifact.html 생성
 npm run test         # 빌드 + 단위 + 브라우저 E2E
 npm run new -- CS-ALG-001 algorithms-data-structures foundations   # 초안 생성(중복이면 거부)
+npm run catalog      # 시각화 카탈로그 문서(docs/VISUALIZATION_CATALOG.md) 갱신
 ```
+
+## 인터랙티브 시각화 엔진
+
+설명집 안의 ```` ```viz ```` JSON 블록을 등록된 순수 계산 모델과 SVG 렌더러로 그린다(변수 슬라이더, 계산 결과, 그래프, 가정·한계, 정적 대체). 작성 규칙은 [AUTOMATION.md](AUTOMATION.md) §3-3, 구현 현황은 [docs/IKE_STATUS.md](docs/IKE_STATUS.md), 결정 기록은 `docs/decisions/`.
 
 ## 배포
 
