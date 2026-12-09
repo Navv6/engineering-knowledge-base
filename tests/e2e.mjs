@@ -560,7 +560,7 @@ await check('Gemini: 설정에서 키 저장(입력란 비움·내보내기에 �
   assert((await b.page.textContent('#ai-msg')).includes('형식'), '잘못된 키 거부');
   await b.page.fill('#ai-key', 'AIzaTEST-KEY_123');
   await b.page.click('#ai-save');
-  assert((await b.page.textContent('#ai-status')).includes('키 저장됨 · 모델 gemini-flash-latest'), '저장 상태');
+  assert((await b.page.textContent('#ai-status')).includes('키 저장됨 · 모델 gemini-3.5-flash'), '저장 상태');
   assert((await b.page.inputValue('#ai-key')) === '', '저장 후 입력란에 키가 남음');
   await b.page.click('#ex-btn');
   assert(!(await b.page.inputValue('#ex-text')).includes('AIzaTEST'), '내보내기에 키 포함');
@@ -576,7 +576,7 @@ await check('Gemini: 설명집에서 스트리밍 피드백 → 기록 저장, �
   const b = await newPage(browser);
   let body = null;
   await b.ctx.route(GEMINI_URL, (r) => { body = JSON.parse(r.request().postData()); r.fulfill({ status: 200, contentType: 'text/event-stream', headers: { 'access-control-allow-origin': '*' }, body: sse('1) 잘 설명한 점: ', '응력과 변형률을 구분했다.') }); });
-  await b.page.addInitScript(() => localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-flash-latest' })));
+  await b.page.addInitScript(() => localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-3.5-flash' })));
   await b.page.goto(`${BASE}#a-ME-SOLID-001`);
   await b.page.waitForSelector('#explain-fb', { state: 'visible' });
   assert((await b.page.textContent('#explain-fb')).includes('Gemini'), '버튼 문구');
@@ -602,7 +602,7 @@ await check('Gemini: 한도(429)·잘못된 키(400)는 안내 문구, 화면은
   const b = await newPage(browser);
   let status = 429;
   await b.ctx.route(GEMINI_URL, (r) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: { code: status, status: status === 400 ? 'INVALID_ARGUMENT' : 'RESOURCE_EXHAUSTED', details: status === 400 ? [{ reason: 'API_KEY_INVALID' }] : [] } }) }));
-  await b.page.addInitScript(() => localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-flash-latest' })));
+  await b.page.addInitScript(() => localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-3.5-flash' })));
   await b.page.goto(`${BASE}#a-CS-ALG-002`);
   await b.page.waitForSelector('#explain-fb', { state: 'visible' });
   await b.page.fill('#explain', 'Big-O는 입력이 커질 때 비용 증가율을 상수배를 빼고 비교하는 상한 표기다.');
@@ -621,7 +621,7 @@ await check('아티팩트 안(Claude sample)에서는 Gemini 키가 있어도 Cl
   let gemini = 0;
   await b.ctx.route(GEMINI_URL, (r) => { gemini++; r.abort(); });
   await b.page.addInitScript(claudeMock);
-  await b.page.addInitScript(() => localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-flash-latest' })));
+  await b.page.addInitScript(() => localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-3.5-flash' })));
   await b.page.goto(`${BASE}#a-ME-SOLID-001`);
   await b.page.waitForSelector('#explain-fb', { state: 'visible' });
   assert((await b.page.textContent('#explain-fb')).includes('Claude'), '버튼 문구');
@@ -635,7 +635,7 @@ await check('아티팩트 안(Claude sample)에서는 Gemini 키가 있어도 Cl
 
 await check('Gemini: 키 삭제 후 설정 안내로 돌아감, 설정 화면 모바일 320px 넘침 없음', async () => {
   const b = await newPage(browser, { viewport: { width: 320, height: 700 }, isMobile: true, hasTouch: true });
-  await b.page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-flash-latest' })); } });
+  await b.page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-3.5-flash' })); } });
   await b.page.goto(`${BASE}#prefs`);
   await b.page.waitForSelector('#ai-clear');
   const { sw, iw } = await b.page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));

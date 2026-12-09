@@ -25,7 +25,7 @@
 - 프롬프트는 두 엔진이 같은 문장을 쓴다(`src/feedback-prompt.js`). 핵심 요약은 빌드 때 평문으로 뽑고 수식은 TeX 원문(`$…$`)으로 둔다(`scripts/lib.mjs#summaryTextOf`). 기존에는 KaTeX의 HTML·MathML 텍스트가 섞여 들어갔다.
 - 호출: SDK 없이 REST `POST /v1beta/models/{model}:streamGenerateContent?alt=sse`(`src/gemini.js`). **새 의존성·CDN 없음.**
   - 키는 `x-goog-api-key` 헤더로만 보내고 URL에 넣지 않는다. `referrerPolicy: no-referrer`.
-  - 모델 기본값 `gemini-flash-latest`(Google의 최신 Flash 별칭). 모델 이름은 자주 바뀌므로 설정에서 바꿀 수 있다.
+  - 모델 기본값 `gemini-3.5-flash`(아래 실측). 모델 이름은 자주 바뀌므로 설정에서 바꿀 수 있다.
   - `thought` 부분은 출력에서 제외. 안전 차단·빈 응답·HTTP 400/401/403/404/429/5xx를 한국어 안내로 바꾼다.
 - 키 저장: 학습 기록과 **다른** localStorage 키 `ekb.gemini.v1`. 학습 기록 스키마(`ekb.state.v1`)는 바꾸지 않았고, 내보내기·아티팩트 db·저장소에 키가 들어가지 않는다(E2E로 확인).
 
@@ -33,10 +33,15 @@
 
 - CORS: 2026-12-09 이 컨테이너에서 `OPTIONS …/models/gemini-flash-latest:streamGenerateContent?alt=sse`에 `Origin: https://navv6.github.io`, `Access-Control-Request-Headers: content-type,x-goog-api-key`로 보냄 → **HTTP 200**, `access-control-allow-origin: https://navv6.github.io`, `access-control-allow-headers: content-type,x-goog-api-key`. 브라우저 직접 호출이 허용된다.
 - 키 없는 GET은 Google이 403 `PERMISSION_DENIED`로 응답(프록시 차단이 아니라 실제 서버 응답).
+- 실제 키 시험(2026-12-09, 사용자 키, 이 컨테이너에서 curl. 키는 파일·저장소에 남기지 않음):
+  - 모델 목록 조회 성공(키 유효). generateContent 가능한 Flash 계열에 `gemini-flash-latest`, `gemini-2.5-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite` 등이 있었다.
+  - `gemini-flash-latest`: **503** "high demand"(일시 과부하, 두 번 연속).
+  - `gemini-2.5-flash`: **404** "no longer available to new users".
+  - `gemini-3.5-flash`: **200**, 12.6초. ME-SOLID-001 프롬프트로 형식(1~3번)을 지킨 피드백을 받았고, 일부러 넣은 오류("항상 비례한다")를 후크 법칙 성립 조건 근거로 지적했다. → 기본값으로 채택, 503·404 안내 문구에 모델 변경을 안내.
 
 ## 미검증·위험
 
-- **실제 키로 한 호출은 하지 않았다**(키 없음). 모델 별칭 `gemini-flash-latest`가 지금 사용자 키로 호출되는지는 첫 사용 때 "연결 시험"으로 확인해야 한다. 안 되면 설정에서 모델 이름을 바꾼다.
+- 실제 브라우저(Pages 출처)에서의 호출은 병합 전이라 아직 하지 않았다. 서버 호출과 CORS는 각각 확인했다. 모델 공급 상황은 바뀔 수 있으므로 첫 사용 때 "연결 시험"으로 확인한다.
 - 무료 등급 약관(입력·응답의 제품 개선 이용, 사람 검토 가능)과 한도는 기억에 근거한 서술이다. ai.google.dev가 이 환경에서 열리지 않아 원문 대조를 못 했다. 설정 화면에 "개인정보를 쓰지 말 것"을 적었다.
 - 키는 브라우저 저장소에 평문으로 남는다. 같은 출처(navv6.github.io)의 다른 페이지 스크립트가 읽을 수 있다. 사용자 본인의 다른 Pages 저장소가 같은 출처를 쓰므로, 그 저장소들에 신뢰할 수 없는 스크립트를 두지 않는 것이 전제다. AI Studio에서 키에 API 제한(Generative Language API만)을 걸 것을 권장한다.
 - Pages의 학습 기록은 기기마다 따로다. 기존 아티팩트 기록은 아티팩트 학습 설정에서 내보낸 뒤 Pages에서 가져오기로 옮긴다.
