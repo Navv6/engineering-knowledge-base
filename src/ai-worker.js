@@ -1,15 +1,5 @@
-// 피드백 Worker(Cloudflare Workers AI) 클라이언트(ADR-007). 키 없이 Worker 주소만 부른다.
+// 학습 노트 서버의 /api/feedback(Cloudflare Workers AI) 클라이언트(ADR-007·008). 같은 주소라 키·CORS가 필요 없다.
 // Worker 응답 형식: data: {"t":"…"} … data: {"done":true} | data: {"error":"…"}
-
-const WORKER_OVERRIDE_KEY = 'ekb.feedback.worker_url'; // 배포 확인·테스트용 주소 덮어쓰기(https만)
-
-/** 사용할 Worker 주소: localStorage 덮어쓰기 → 빌드 설정(content/feedback.json). 없으면 null */
-export function feedbackWorkerUrl(configured) {
-  let o = null;
-  try { o = localStorage.getItem(WORKER_OVERRIDE_KEY); } catch { /* 저장소 차단 */ }
-  const u = o || configured || '';
-  return /^https:\/\/[\w.-]+(\/[\w./-]*)?$/.test(u) ? u.replace(/\/+$/, '') : null;
-}
 
 /** 조각 버퍼 → { texts, done, error, rest } */
 export function parseWorkerSSE(buffer) {
@@ -35,7 +25,7 @@ export async function workerGenerate(base, a, text, { onText, signal } = {}) {
   let res;
   try {
     res = await fetch(`${base}/feedback`, {
-      method: 'POST', signal, referrerPolicy: 'no-referrer',
+      method: 'POST', signal, credentials: 'same-origin',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ title: a.title, objectives: a.objectives, summaryText: a.summaryText, text }),
     });

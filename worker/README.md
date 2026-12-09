@@ -1,58 +1,94 @@
-# 피드백 Worker 배포 안내 (Cloudflare Workers AI)
+# 학습 노트 서버 배포 안내 (Cloudflare 무료 플랜)
 
-학습 페이지(GitHub Pages)의 "30초 설명"을 **키 입력 없이** AI가 평가하도록, 이 Worker를 Cloudflare 무료 플랜에 한 번 배포합니다. Workers AI를 바인딩으로 부르므로 **API 키나 비밀값이 필요 없습니다.** 결정 근거는 `docs/decisions/ADR-007-workers-ai-feedback.md`.
+이 Worker 하나가 **학습 페이지(정적 `dist/`)와 API를 함께** 제공합니다. 결정 근거는 `docs/decisions/ADR-008-learning-note-hosting.md`, AI 피드백은 `ADR-007`.
+
+| 단계 | 내용 | 누가 |
+|---|---|---|
+| 1 | 학습 페이지 + `/api/feedback`(Workers AI, 키 없음)를 한 주소에서 제공 | 코드 완료 |
+| 2 | GitHub에 푸시하면 자동 배포(Workers Builds) | 사용자: 대시보드에서 연결 |
+| 3 | Cloudflare Access 로그인(본인만 접속) | 사용자: 대시보드에서 설정 |
+| 4 | 기기 간 학습 기록 동기화(D1, `/api/state`, 로그인 계정별) | 코드 완료 |
+
+API는 Access 로그인 없이는 401을 돌려줍니다. 3단계를 마치기 전에는 페이지는 보이지만 AI 피드백·동기화는 꺼진 상태(이 브라우저 저장)로 동작합니다. AI 사용량이 남에게 소진되지 않도록 일부러 이렇게 만들었습니다.
 
 ## 준비물
 
-- Cloudflare 계정(무료 플랜). Workers AI 무료 한도(하루 10,000 Neurons) 안에서 쓴다.
+- Cloudflare 계정(무료 플랜), GitHub 저장소 접근 권한
 - PC에 Node.js 22.12 이상, 이 저장소 clone
 
-## 배포 (PC에서, 처음 한 번)
+## 1. 첫 배포 (PC에서 한 번)
+
+첫 배포는 PC에서 합니다. D1 데이터베이스가 자동으로 만들어지고 그 ID가 `wrangler.jsonc`에 기록되기 때문입니다(대시보드·GitHub 배포에서는 ID가 저장소에 기록되지 않는다고 문서에 적혀 있음).
 
 ```bash
-cd worker
+npm ci && npm run build
 ```
 
 ```bash
-npm ci
+cd worker && npm ci
 ```
 
 ```bash
 npx wrangler login
 ```
 
-브라우저가 열리면 Cloudflare에 로그인하고 권한을 허용합니다.
-
 ```bash
 npm run deploy
 ```
 
-처음 배포하면 `workers.dev` 하위 도메인을 정하라고 물을 수 있습니다. 끝나면 `https://ekb-feedback.<하위도메인>.workers.dev` 주소가 출력됩니다.
+- 처음이면 `workers.dev` 하위 도메인을 정하라고 물을 수 있습니다. 끝나면 `https://ekb.<하위도메인>.workers.dev`가 출력됩니다.
+- `wrangler.jsonc`의 `d1_databases`에 `database_id`가 추가됐는지 확인하고 **커밋·푸시**합니다(비밀값 아님).
 
-## 사이트에 연결
+## 2. 자동 배포 연결 (Workers Builds)
 
-1. 저장소의 `content/feedback.json`에서 `worker_url`에 위 주소를 넣습니다(비밀값이 아니므로 커밋해도 됩니다).
-2. 커밋·푸시하면 GitHub Pages가 다시 빌드되고, 설명집의 "30초 설명"에 **AI 피드백 받기 (Gemma 4)** 버튼이 나타납니다.
-3. 커밋 전에 먼저 확인하려면, 배포된 학습 페이지에서 브라우저 개발자 도구 콘솔에 아래를 입력하고 새로고침합니다(이 브라우저에만 적용).
+Cloudflare 대시보드 → **Workers & Pages** → `ekb` → **Settings** → **Build**에서 GitHub 저장소를 연결하고 아래처럼 지정합니다.
 
-```js
-localStorage.setItem('ekb.feedback.worker_url', 'https://ekb-feedback.<하위도메인>.workers.dev')
+| 항목 | 값 |
+|---|---|
+| Production branch | `main` (병합 전 시험은 작업 브랜치) |
+| Root directory | `worker` |
+| Build command | `cd .. && npm ci && npm run build` |
+| Deploy command | `npx wrangler deploy` (기본값) |
+
+- 루트 디렉터리(`worker/`)의 의존성은 Workers Builds가 자동 설치하고, 빌드 명령이 상위 폴더에서 학습 페이지를 만듭니다.
+- 무료 플랜 빌드 시간은 월 3,000분입니다. 매일 설명집 1편이 추가되어도 충분합니다.
+- 이후 매일 예약 작업이 `main`에 푸시하면 자동으로 다시 배포되어 **상시 가동 학습 노트**가 됩니다.
+
+## 3. Access 로그인
+
+1. Zero Trust가 꺼져 있으면 대시보드에서 먼저 켭니다(무료 플랜, 안내에 따라 팀 이름을 정함 → 팀 도메인 `https://<팀이름>.cloudflareaccess.com`).
+2. **Workers & Pages** → `ekb` → **Access** 탭 → **Protect this Worker behind Access** → **All traffic** → 정책에서 본인 이메일만 허용 → **Apply Access**.
+3. **Zero Trust** → **Access controls** → **Applications** → 방금 생긴 앱 **Edit** → **Additional settings**에서 **Application Audience (AUD) Tag**를 복사합니다.
+4. `worker/wrangler.jsonc`의 `vars`에 넣고 커밋·푸시합니다(둘 다 비밀값 아님, 자동 배포가 반영).
+
+```jsonc
+"ACCESS_TEAM_DOMAIN": "https://<팀이름>.cloudflareaccess.com",
+"ACCESS_AUD": "<복사한 AUD 태그>"
 ```
 
-## 설정 바꾸기 (`wrangler.jsonc`)
+- 대시보드에서 변수를 직접 넣으면 다음 자동 배포 때 `wrangler.jsonc` 값으로 덮어써집니다. 반드시 파일에 넣으세요.
+- 정적 자산이 있는 Worker는 `ctx.access`를 받지 못하므로(문서 명시), Worker가 `Cf-Access-Jwt-Assertion` 토큰을 팀 공개키로 직접 검증합니다(서명·`iss`·`aud`·만료).
+
+## 4. 기기 간 동기화 확인
+
+1. 배포 주소에 로그인해 열면 상단 배지가 **저장: 계정(동기화)**로 바뀝니다.
+2. 다른 기기에서 같은 계정으로 로그인하면 같은 기록이 보입니다(더 최근 저장이 이깁니다).
+3. 기존 아티팩트·GitHub Pages 기록 옮기기: 예전 화면의 **학습 설정 → 내보내기**로 JSON을 받고, 새 주소의 **학습 설정 → 가져오기**로 넣습니다.
+4. 서버 저장이 실패하면(로그인 만료 등) 배지가 **동기화 실패**로 바뀌고 이 브라우저에는 계속 저장됩니다. 새로고침해 다시 로그인하면 됩니다.
+
+## 설정 (`wrangler.jsonc`)
 
 | 값 | 기본 | 설명 |
 |---|---|---|
-| `vars.MODEL` | `@cf/google/gemma-4-26b-a4b-it` | 무료 플랜 모델. 품질이 부족하면 `@cf/openai/gpt-oss-120b` 등으로 바꾸고 다시 `npm run deploy` |
-| `vars.ALLOWED_ORIGINS` | `https://navv6.github.io` | 호출을 허용할 사이트 출처(쉼표 구분) |
-| `vars.MAX_TOKENS` | `3000` | 응답 최대 토큰(추론 토큰 포함) |
-| `ratelimits[0].simple` | 60초에 5회 | IP별 호출 제한(Cloudflare 위치마다 대략적으로 적용) |
+| `vars.MODEL` | `@cf/google/gemma-4-26b-a4b-it` | 무료 플랜 모델 |
+| `vars.MODEL_LABEL` | `Gemma 4` | 버튼에 보이는 이름 |
+| `vars.MAX_TOKENS` | `3000` | 응답 최대 토큰 |
+| `ratelimits[0].simple` | 60초에 5회 | 로그인 계정별 피드백 호출 제한(위치마다 대략 적용) |
+| `assets.run_worker_first` | `["/api/*"]` | API만 Worker 코드가 처리, 나머지는 정적 파일 |
 
-`content/feedback.json`의 `model_label`은 버튼에 보이는 이름입니다.
+## 무료 한도와 운영 메모
 
-## 운영 메모
-
-- 무료 플랜에서 하루 10,000 Neurons를 넘으면 그날은 요청이 실패하고 사이트에 "오늘의 무료 AI 사용량을 다 썼습니다"가 보입니다. 요금은 생기지 않습니다(UTC 0시 = 한국 시간 오전 9시 초기화).
-- 사용량은 Cloudflare 대시보드 → AI → Workers AI에서 봅니다. 로그는 Workers & Pages → ekb-feedback → Logs(observability 켜짐).
-- Workers AI는 입력·출력을 저장하지 않고 모델 학습에 쓰지 않는다고 문서에 적혀 있습니다(data-usage).
-- 로컬 검사: `npm run check`(로그인 없이 묶음·바인딩 확인). 실제 모델 호출은 계정이 필요합니다.
+- 요청: 하루 100,000회. 정적 파일은 무료·무제한. Workers AI: 하루 10,000 Neurons(초과 시 그날 실패, 요금 없음, UTC 0시 = 한국 오전 9시 초기화).
+- D1: 하루 읽기 500만 행·쓰기 10만 행, DB당 500 MB. 학습 기록은 계정당 1행이고, 연속 편집은 2.5초 단위로 묶어 씁니다.
+- 로그: **Workers & Pages** → `ekb` → **Logs**(observability 켜짐). AI 사용량: **AI** → **Workers AI**.
+- 로컬 검사: `npm run check`(로그인 없이 묶음·바인딩 확인). `npm run dev`는 `.dev.vars`에 `DEV_USER=본인이메일`을 넣으면 localhost에서만 로그인 없이 API를 시험할 수 있습니다(배포 주소에서는 무시).

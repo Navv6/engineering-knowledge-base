@@ -6,7 +6,8 @@ import { mountPlay } from './play.js';
 import { mountIvz } from './visualization/runtime.js';
 import { feedbackPrompt, feedbackError, EXPLAIN_MIN, EXPLAIN_MAX } from './feedback-prompt.js';
 import { loadGeminiConfig, saveGeminiConfig, clearGeminiConfig, geminiGenerate, GEMINI_DEFAULT_MODEL } from './gemini.js';
-import { feedbackWorkerUrl, workerGenerate } from './ai-worker.js';
+import { workerGenerate } from './ai-worker.js';
+import { detectServer, serverStateDoc, apiUrl } from './server.js';
 
 const KB = JSON.parse(document.getElementById('kb-data').textContent);
 const ARTICLES = KB.articles.filter((a) => a.status === 'published');
@@ -41,6 +42,10 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const main = $('#main');
 
 const store = createStore(() => { renderStorageBadge(); });
+// 학습 노트 서버(Cloudflare Worker, ADR-008) 감지: 같은 주소의 api/me. 아티팩트 안에서는 확인하지 않는다.
+const SERVER = window.claude?.use ? Promise.resolve({ ok: false, status: 0 }) : detectServer();
+let SERVER_INFO = null;
+SERVER.then((x) => { SERVER_INFO = x; });
 let disposers = [];
 let routeToken = 0;
 const cleanup = () => {
@@ -252,7 +257,7 @@ function viewArticle(id) {
     <p class="muted small">면접관에게 30초 안에 설명한다고 생각하고 자기 말로 써 보세요. 학습 목표를 다 덮었는지가 기준입니다.</p>
     <textarea id="explain" rows="4" placeholder="예: Big-O는 입력이 커질 때 비용이 어떤 속도로 늘어나는지를 상수배를 빼고 비교하는 표기다. …"></textarea>
     <div class="row"><button type="button" class="btn" id="explain-fb" hidden>Claude에게 피드백 받기</button><span class="muted small" id="explain-state" aria-live="polite"></span></div>
-    <p class="muted small" id="explain-setup" hidden>AI 피드백 서버가 아직 연결되지 않았습니다. <a href="#prefs">학습 설정</a>에서 Gemini API 키를 넣으면 지금 바로 받을 수 있습니다(키는 이 브라우저에만 저장).</p>
+    <p class="muted small" id="explain-setup" hidden>이 주소에서는 AI 피드백 서버를 쓸 수 없습니다(학습 노트 서버에서 열면 키 없이 사용). <a href="#prefs">학습 설정</a>에서 Gemini API 키를 넣으면 여기서도 받을 수 있습니다(키는 이 브라우저에만 저장).</p>
     <div id="explain-out" class="feedback" aria-live="polite" hidden></div></section>
   <section class="notes"><h2><label for="notes">내 메모</label></h2><textarea id="notes" rows="4" placeholder="내 언어로 요약하거나, 면접에서 말할 문장을 적어 두세요."></textarea><p class="muted small" id="notes-state" aria-live="polite"></p></section>
   <nav class="pager" aria-label="이전·다음 학습">${prev ? `<a href="#a-${prev.id}" class="prev">← ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#a-${next.id}" class="next">${esc(next.title)} →</a>` : '<span></span>'}</nav>
@@ -293,19 +298,20 @@ function wireExplain(id) {
   // 피드백 엔진(ADR-006·007), 먼저 맞는 것을 쓴다:
   //  1) Claude 아티팩트 안: sample(아티팩트는 외부 호출을 막는다)
   //  2) 이 브라우저에 Gemini 키가 있으면 Gemini(BYOK, 선택)
-  //  3) 피드백 Worker(Cloudflare Workers AI, 키 없음, 기본)
+  //  3) 학습 노트 서버(같은 주소의 /api/feedback, Cloudflare Workers AI, 키 없음, 기본)
   //  4) 셋 다 없으면 설정 안내
   const tok = routeToken;
-  (window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null)).then((sample) => {
+  const samplePromise = window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
+  Promise.all([samplePromise, SERVER]).then(([sample, srv]) => {
     if (tok !== routeToken) return;
     const gem = sample ? null : loadGeminiConfig();
-    const wurl = sample || gem ? null : feedbackWorkerUrl(KB.feedback?.worker_url);
-    if (!sample && !gem && !wurl) { $('#explain-setup').hidden = false; return; }
+    const useServer = !sample && !gem && srv.ok && srv.feedback;
+    if (!sample && !gem && !useServer) { $('#explain-setup').hidden = false; return; }
     const engine = sample
       ? (prompt, onText) => sample(prompt, { onText: ({ text: tx }) => onText(tx), cache: false })
       : gem ? (prompt, onText) => geminiGenerate(gem, prompt, { onText })
-        : (prompt, onText, text) => workerGenerate(wurl, a, text, { onText });
-    btn.textContent = sample ? 'Claude에게 피드백 받기' : gem ? 'Gemini에게 피드백 받기' : `AI 피드백 받기${KB.feedback?.model_label ? ` (${KB.feedback.model_label})` : ''}`;
+        : (prompt, onText, text) => workerGenerate(apiUrl('').replace(/\/$/, ''), a, text, { onText });
+    btn.textContent = sample ? 'Claude에게 피드백 받기' : gem ? 'Gemini에게 피드백 받기' : `AI 피드백 받기${srv.model ? ` (${srv.model})` : ''}`;
     btn.hidden = false;
     btn.addEventListener('click', async () => {
       const text = ta.value.trim();
@@ -535,7 +541,7 @@ function wireInterview() {
 /* ---------- 화면: 설정 ---------- */
 function viewPrefs() {
   const s = store.state.settings; const mode = store.mode;
-  const modeText = { cloud: 'Claude 아티팩트 저장소(로그인 계정 전용, 기기 간 유지)', local: '이 브라우저(localStorage). 다른 기기·브라우저와 공유되지 않습니다', memory: '저장되지 않음(브라우저 저장소 차단). 새로고침하면 사라집니다. 아래 내보내기로 백업하세요' }[mode];
+  const modeText = { cloud: 'Claude 아티팩트 저장소(로그인 계정 전용, 기기 간 유지)', server: `학습 노트 서버(Cloudflare 로그인 계정${SERVER_INFO?.email ? ` ${esc(SERVER_INFO.email)}` : ''}, 기기 간 동기화)${store.syncError ? ' — 최근 동기화 실패, 이 브라우저에는 저장됨' : ''}`, local: '이 브라우저(localStorage). 다른 기기·브라우저와 공유되지 않습니다', memory: '저장되지 않음(브라우저 저장소 차단). 새로고침하면 사라집니다. 아래 내보내기로 백업하세요' }[mode];
   const counts = { progress: Object.keys(store.state.progress).length, evidence: store.state.evidence.length, reads: store.state.readLog.length };
   const drafts = KB.draftCount ?? 0;
   return `<header class="page-head"><h1>학습 설정</h1><p class="lede">학습 분량과 복습 요일, 저장·백업을 관리합니다.</p></header>
@@ -556,7 +562,7 @@ function viewPrefs() {
     <p class="muted small" id="pf-msg" aria-live="polite"></p>
   </form>
   <section class="prefs" id="prefs-ai"><h2>AI 피드백</h2>
-    <p class="small">기본: ${feedbackWorkerUrl(KB.feedback?.worker_url) ? `<b>키 없이 사용 가능</b>(피드백 서버, Cloudflare Workers AI${KB.feedback?.model_label ? ` · ${esc(KB.feedback.model_label)}` : ''}). 입력·응답은 저장·학습에 쓰이지 않으며 하루 무료 사용량이 있습니다.` : '피드백 서버가 아직 연결되지 않았습니다.'}</p>
+    <p class="small" id="ai-default">기본 엔진 확인 중…</p>
     <h3>선택: 내 Gemini API 키</h3>
     <p class="small">키를 넣으면 이 브라우저에서는 기본 서버 대신 Google Gemini가 평가합니다. Google AI Studio에서 발급한 본인 키를 넣으세요.</p>
     <ul class="small muted">
@@ -585,6 +591,14 @@ function viewPrefs() {
   </section>`;
 }
 function wirePrefs() {
+  const tokP = routeToken;
+  SERVER.then((srv) => {
+    if (tokP !== routeToken) return;
+    const el = $('#ai-default'); if (!el) return;
+    el.innerHTML = srv.ok && srv.feedback
+      ? `기본: <b>키 없이 사용 가능</b>(학습 노트 서버, Cloudflare Workers AI${srv.model ? ` · ${esc(srv.model)}` : ''}). 입력·응답은 저장·학습에 쓰이지 않으며 하루 무료 사용량이 있습니다.`
+      : '기본: 이 주소(GitHub Pages 등)에서는 키 없는 AI 피드백 서버를 쓸 수 없습니다. 학습 노트 서버 주소에서 열거나 아래에 Gemini 키를 넣으세요.';
+  });
   const aiMsg = $('#ai-msg');
   const aiStatus = () => { const c = loadGeminiConfig(); $('#ai-status').textContent = c ? `키 저장됨 · 모델 ${c.model}` : '키 없음'; $('#ai-key').placeholder = c ? '저장됨(바꾸려면 새 키 입력)' : 'AIza…'; };
   $('#ai-save').addEventListener('click', () => {
@@ -665,8 +679,10 @@ function renderStorageBadge() {
   const el = $('#store-badge'); if (!el) return;
   const m = store.mode;
   el.className = `store-badge ${m}`;
-  el.textContent = { cloud: '저장: 계정(아티팩트)', local: '저장: 이 브라우저', memory: '저장 안 됨' }[m];
-  el.title = m === 'memory' ? '브라우저 저장소를 사용할 수 없어 새로고침하면 기록이 사라집니다. 설정에서 내보내기로 백업하세요.' : '';
+  el.textContent = { cloud: '저장: 계정(아티팩트)', server: store.syncError ? '저장: 동기화 실패(이 브라우저에는 저장)' : '저장: 계정(동기화)', local: '저장: 이 브라우저', memory: '저장 안 됨' }[m];
+  if (m === 'server' && store.syncError) el.className = 'store-badge memory';
+  el.title = m === 'memory' ? '브라우저 저장소를 사용할 수 없어 새로고침하면 기록이 사라집니다. 설정에서 내보내기로 백업하세요.'
+    : m === 'server' && store.syncError ? `서버 저장 실패(${store.syncError}). 로그인이 만료되었으면 새로고침하세요.` : '';
 }
 
 window.addEventListener('hashchange', route);
@@ -679,5 +695,8 @@ document.querySelectorAll('.nav a[data-count]').forEach((a) => { const k = a.dat
 $('#skip-link').addEventListener('click', () => main.focus());
 renderStorageBadge();
 route();
-store.connectRemote().then((r) => { renderStorageBadge(); if (r?.replaced) route(); });
+store.connectRemote({ server: SERVER, serverDoc: serverStateDoc }).then((r) => { renderStorageBadge(); if (r?.replaced) route(); });
+// 페이지를 떠날 때 기다리던 저장을 바로 보낸다(서버 모드는 쓰기를 2.5초 묶음)
+window.addEventListener('pagehide', () => store.flush());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') store.flush(); });
 window.__ekb = { store, KB }; // 테스트·디버깅용

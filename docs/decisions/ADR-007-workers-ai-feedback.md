@@ -1,6 +1,6 @@
 # ADR-007: 30초 설명 기본 피드백 엔진 — Cloudflare Worker + Workers AI(키 없음)
 
-- 날짜: 2026-12-09 · 상태: 채택(코드·테스트 완료, **배포 전**) · 브랜치 `feature/feedback-artifact`
+- 날짜: 2026-12-09 · 상태: 채택, **배포 구성은 ADR-008로 대체**(Workers AI·프롬프트·스트림 처리는 유지, 별도 Worker·출처 허용 목록·`content/feedback.json`은 폐기) · 브랜치 `feature/feedback-artifact`
 - 결정자: 사용자("클라우드플레어 무료 플랜에서 제공되는 무료 LLM을 이용하는 건 어때" → "응", Cloudflare 계정 생성)
 - 관련: ADR-006(Gemini BYOK)은 **선택 엔진**으로 유지
 

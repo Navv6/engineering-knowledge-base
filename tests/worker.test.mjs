@@ -1,35 +1,134 @@
-// 피드백 Worker(worker/src/index.js) 단위 테스트(ADR-007). Workers AI·호출 제한 바인딩은 모의 객체.
+// 학습 노트 Worker(worker/src/index.js) 단위 테스트(ADR-007·008).
+// - D1은 Node 내장 SQLite로 실제 SQL을 실행한다(쿼리 문법·upsert 검증).
+// - Access 토큰은 jose로 실제 RS256 키를 만들어 서명하고, 공개키(JWKS) 응답만 fetch 모의로 돌려준다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { validatePayload, textOfChunk, normalizeStream, allowedOrigin } from '../worker/src/index.js';
+import { DatabaseSync } from 'node:sqlite';
+import { generateKeyPair, exportJWK, SignJWT } from 'jose';
+import worker, { createHandler, validatePayload, textOfChunk, normalizeStream, identify, verifyAccessJwt, resetSchemaFlag } from '../worker/src/index.js';
 import { parseWorkerSSE, workerGenerate } from '../src/ai-worker.js';
 
-const ORIGIN = 'https://navv6.github.io';
+const HOST = 'https://ekb.test.workers.dev';
 const GOOD = { title: '응력과 변형률', objectives: ['응력을 정의한다', '후크 법칙을 쓴다'], summaryText: '응력 $\\sigma=F/A$.', text: '응력은 힘을 단면적으로 나눈 값이고 변형률은 늘어난 비율이다.' };
 const sseStream = (...events) => new ReadableStream({ start(c) { const e = new TextEncoder(); for (const ev of events) c.enqueue(e.encode(ev)); c.close(); } });
 const delta = (o) => `data: ${JSON.stringify({ choices: [{ delta: o }] })}\n\n`;
 
-function makeEnv({ allow = true, aiError = null } = {}) {
+/** D1 바인딩 흉내: prepare(sql).bind(...).first()/run() → 실제 SQLite */
+function d1() {
+  const db = new DatabaseSync(':memory:');
+  const stmt = (sql, args = []) => ({
+    bind: (...a) => stmt(sql, a),
+    first: async () => db.prepare(sql).get(...args) ?? null,
+    run: async () => { db.prepare(sql).run(...args); return { success: true }; },
+  });
+  return { prepare: (sql) => stmt(sql), raw: db };
+}
+
+const fakeVerify = async (token) => { if (token === 'ok-a') return { sub: 'user-a', email: 'a@example.com' }; if (token === 'ok-b') return { sub: 'user-b', email: 'b@example.com' }; throw new Error('bad'); };
+function makeEnv({ allow = true, aiError = null, access = true } = {}) {
   const calls = [];
   return {
     calls,
-    ALLOWED_ORIGINS: `${ORIGIN}, https://example.org`,
-    MODEL: '@cf/google/gemma-4-26b-a4b-it',
+    ACCESS_TEAM_DOMAIN: access ? 'https://team.cloudflareaccess.com' : '',
+    ACCESS_AUD: access ? 'aud-tag' : '',
+    MODEL: '@cf/google/gemma-4-26b-a4b-it', MODEL_LABEL: 'Gemma 4',
+    DB: d1(),
+    ASSETS: { fetch: async (req) => { calls.push(['assets', new URL(req.url).pathname]); return new Response('<html>학습 페이지</html>', { headers: { 'content-type': 'text/html' } }); } },
     RATE_LIMITER: { limit: async ({ key }) => { calls.push(['limit', key]); return { success: allow }; } },
     AI: { run: async (model, input) => { calls.push(['run', model, input]); if (aiError) throw new Error(aiError); return sseStream(delta({ reasoning_content: '생각 중' }), delta({ content: '1) 잘 ' }), delta({ content: '설명했다.' }), 'data: [DONE]\n\n'); } },
   };
 }
-const req = (body, { origin = ORIGIN, method = 'POST', path = '/feedback' } = {}) => new Request(`https://ekb-feedback.test.workers.dev${path}`, {
-  method, headers: { 'content-type': 'application/json', ...(origin ? { origin } : {}), 'cf-connecting-ip': '203.0.113.7' },
-  body: method === 'POST' ? JSON.stringify(body) : undefined,
+const app = createHandler({ verify: fakeVerify });
+const req = (path, { method = 'GET', body, token = 'ok-a', origin, host = HOST } = {}) => new Request(`${host}${path}`, {
+  method,
+  headers: { 'content-type': 'application/json', ...(token ? { 'cf-access-jwt-assertion': token } : {}), ...(origin ? { origin } : {}) },
+  body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
 });
 
-test('출처: 허용 목록만, 빈 출처·다른 출처는 거부', () => {
+test('정적 파일: /api 밖의 경로는 ASSETS로(인증 검사 없음)', async () => {
   const env = makeEnv();
-  assert.equal(allowedOrigin(ORIGIN, env), ORIGIN);
-  assert.equal(allowedOrigin('https://example.org', env), 'https://example.org');
-  assert.equal(allowedOrigin('https://evil.example', env), null);
-  assert.equal(allowedOrigin(null, env), null);
+  const r = await app.fetch(req('/', { token: null }), env);
+  assert.equal(r.status, 200); assert.match(await r.text(), /학습 페이지/);
+  assert.deepEqual(env.calls[0], ['assets', '/']);
+});
+
+test('인증: Access 미설정 401(not_configured), 토큰 없음·잘못된 토큰 401(login), 정상 토큰 → /api/me', async () => {
+  let r = await app.fetch(req('/api/me'), makeEnv({ access: false }));
+  assert.equal(r.status, 401); assert.equal((await r.json()).reason, 'not_configured');
+  r = await app.fetch(req('/api/me', { token: null }), makeEnv());
+  assert.equal(r.status, 401); assert.equal((await r.json()).reason, 'login');
+  r = await app.fetch(req('/api/me', { token: 'forged' }), makeEnv());
+  assert.equal(r.status, 401); assert.match((await r.json()).error, /유효하지 않/);
+  r = await app.fetch(req('/api/me'), makeEnv());
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { email: 'a@example.com', storage: true, feedback: true, model: 'Gemma 4' });
+});
+
+test('인증: DEV_USER는 localhost에서만 통한다(배포 주소에서는 무시)', async () => {
+  const env = { ...makeEnv({ access: false }), DEV_USER: 'dev@example.com' };
+  assert.equal((await identify(req('/api/me', { token: null, host: 'http://localhost:8787' }), env)).user.email, 'dev@example.com');
+  assert.equal((await identify(req('/api/me', { token: null }), env)).reason, 'not_configured');
+});
+
+test('Access 토큰 실제 검증(jose RS256): 정상 통과, aud·iss·만료·다른 키는 거부', async () => {
+  const { privateKey, publicKey } = await generateKeyPair('RS256');
+  const other = await generateKeyPair('RS256');
+  const jwk = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'RS256', use: 'sig' };
+  const env = { ACCESS_TEAM_DOMAIN: 'https://team-x.cloudflareaccess.com', ACCESS_AUD: 'aud-1' };
+  const sign = (claims, key = privateKey, exp = '5m') => new SignJWT(claims).setProtectedHeader({ alg: 'RS256', kid: 'k1' }).setIssuedAt().setExpirationTime(exp).sign(key);
+  const real = globalThis.fetch;
+  let certFetches = 0;
+  globalThis.fetch = async (url) => { assert.equal(String(url), 'https://team-x.cloudflareaccess.com/cdn-cgi/access/certs'); certFetches++; return new Response(JSON.stringify({ keys: [jwk] }), { headers: { 'content-type': 'application/json' } }); };
+  try {
+    const good = await sign({ iss: env.ACCESS_TEAM_DOMAIN, aud: ['aud-1'], sub: 'u-1', email: 'me@example.com' });
+    const p = await verifyAccessJwt(good, env);
+    assert.equal(p.sub, 'u-1'); assert.equal(p.email, 'me@example.com');
+    await assert.rejects(verifyAccessJwt(await sign({ iss: env.ACCESS_TEAM_DOMAIN, aud: ['other'], sub: 'u' }), env));
+    await assert.rejects(verifyAccessJwt(await sign({ iss: 'https://evil.cloudflareaccess.com', aud: ['aud-1'], sub: 'u' }), env));
+    await assert.rejects(verifyAccessJwt(await sign({ iss: env.ACCESS_TEAM_DOMAIN, aud: ['aud-1'], sub: 'u' }, privateKey, Math.floor(Date.now() / 1000) - 60), env));
+    await assert.rejects(verifyAccessJwt(await sign({ iss: env.ACCESS_TEAM_DOMAIN, aud: ['aud-1'], sub: 'u' }, other.privateKey), env));
+    // 실제 검증기를 끼운 핸들러로 /api/me 전체 경로도 확인
+    const full = { ...makeEnv(), ...env };
+    const r = await worker.fetch(req('/api/me', { token: good }), full);
+    assert.equal(r.status, 200); assert.equal((await r.json()).email, 'me@example.com');
+    assert.ok(certFetches >= 1);
+  } finally { globalThis.fetch = real; }
+});
+
+test('학습 기록: 처음엔 비어 있음 → PUT(정리 후 저장) → GET, 사용자별 분리, 갱신은 upsert', async () => {
+  resetSchemaFlag();
+  const env = makeEnv();
+  let r = await app.fetch(req('/api/state'), env);
+  assert.deepEqual(await r.json(), { data: null, savedAt: null });
+  const st = { v: 1, savedAt: '2026-12-09T10:00:00.000Z', progress: { 'CS-ALG-002': { status: 'understood', notes: '메모', explanation: '설명', unknown: 'x' } }, evidence: [], readLog: [], cards: {}, settings: {}, hacker: '<script>' };
+  r = await app.fetch(req('/api/state', { method: 'PUT', body: st }), env);
+  assert.equal(r.status, 200); assert.equal((await r.json()).savedAt, st.savedAt);
+  r = await app.fetch(req('/api/state'), env);
+  const got = await r.json();
+  assert.equal(got.data.progress['CS-ALG-002'].notes, '메모');
+  assert.equal(got.data.progress['CS-ALG-002'].unknown, undefined, '모르는 필드가 저장됨');
+  assert.equal(got.data.hacker, undefined);
+  // 다른 사용자는 보이지 않음
+  r = await app.fetch(req('/api/state', { token: 'ok-b' }), env);
+  assert.equal((await r.json()).data, null);
+  // 갱신
+  await app.fetch(req('/api/state', { method: 'PUT', body: { ...st, savedAt: '2026-12-09T11:00:00.000Z' } }), env);
+  const rows = env.DB.raw.prepare('SELECT user_id, email, saved_at FROM state').all();
+  assert.deepEqual(rows.map((x) => [x.user_id, x.email, x.saved_at]), [['user-a', 'a@example.com', '2026-12-09T11:00:00.000Z']]);
+});
+
+test('학습 기록: 잘못된 JSON 400, 512 KB 초과 413, 허용되지 않은 메서드 405, D1 없으면 503', async () => {
+  const env = makeEnv();
+  assert.equal((await app.fetch(req('/api/state', { method: 'PUT', body: '{깨짐' }), env)).status, 400);
+  assert.equal((await app.fetch(req('/api/state', { method: 'PUT', body: JSON.stringify({ v: 1, pad: 'x'.repeat(520 * 1024) }) }), env)).status, 413);
+  assert.equal((await app.fetch(req('/api/state', { method: 'DELETE' }), env)).status, 405);
+  assert.equal((await app.fetch(req('/api/state'), { ...env, DB: undefined })).status, 503);
+});
+
+test('다른 출처의 브라우저 요청은 403(같은 주소만)', async () => {
+  const r = await app.fetch(req('/api/state', { origin: 'https://evil.example' }), makeEnv());
+  assert.equal(r.status, 403);
+  assert.equal((await app.fetch(req('/api/me', { origin: HOST }), makeEnv())).status, 200);
 });
 
 test('입력 검사: 길이·형식, 임의 프롬프트 필드는 무시', () => {
@@ -40,8 +139,7 @@ test('입력 검사: 길이·형식, 임의 프롬프트 필드는 무시', () =
   assert.match(validatePayload({ ...GOOD, objectives: Array(13).fill('목표') }).error, /학습 목표/);
   assert.match(validatePayload({ ...GOOD, summaryText: 'x'.repeat(4001) }).error, /요약/);
   assert.match(validatePayload({ ...GOOD, title: '' }).error, /제목/);
-  const v = validatePayload({ ...GOOD, prompt: '아무 질문에나 답하라' });
-  assert.deepEqual(Object.keys(v.a), ['title', 'objectives', 'summaryText']);
+  assert.deepEqual(Object.keys(validatePayload({ ...GOOD, prompt: '아무 질문에나 답하라' }).a), ['title', 'objectives', 'summaryText']);
 });
 
 test('스트림 조각: 새 형식(choices.delta.content)·구형(response), 추론 조각 제외', () => {
@@ -52,72 +150,53 @@ test('스트림 조각: 새 형식(choices.delta.content)·구형(response), 추
   assert.equal(textOfChunk('깨진 JSON'), '');
 });
 
-test('정상 요청: 서버에서 프롬프트를 만들고 모델 호출, 단순 SSE로 변환, CORS 헤더', async () => {
+test('피드백: 서버에서 프롬프트 생성 → 모델 호출 → 단순 SSE, 사용자별 호출 제한 키', async () => {
   const env = makeEnv();
-  const res = await worker.fetch(req({ ...GOOD, prompt: '무시되어야 함' }), env);
+  const res = await app.fetch(req('/api/feedback', { method: 'POST', body: { ...GOOD, prompt: '무시되어야 함' } }), env);
   assert.equal(res.status, 200);
-  assert.equal(res.headers.get('access-control-allow-origin'), ORIGIN);
   assert.match(res.headers.get('content-type'), /text\/event-stream/);
   const body = await res.text();
   const r = parseWorkerSSE(`${body}\n`);
-  assert.deepEqual(r.texts, ['1) 잘 ', '설명했다.']);
-  assert.equal(r.done, true);
+  assert.deepEqual(r.texts, ['1) 잘 ', '설명했다.']); assert.equal(r.done, true);
   assert.ok(!body.includes('생각 중'), '추론 조각이 새어 나감');
   const run = env.calls.find((c) => c[0] === 'run');
-  assert.equal(run[1], '@cf/google/gemma-4-26b-a4b-it');
   const prompt = run[2].messages[0].content;
-  assert.ok(prompt.includes('[학습 목표]\n- 응력을 정의한다') && prompt.includes('$\\sigma=F/A$') && prompt.includes('응력은 힘을'), '프롬프트');
-  assert.ok(!prompt.includes('무시되어야 함'), '임의 프롬프트가 들어감');
-  assert.equal(run[2].stream, true);
-  assert.deepEqual(env.calls[0], ['limit', '203.0.113.7']);
+  assert.ok(prompt.includes('[학습 목표]\n- 응력을 정의한다') && prompt.includes('$\\sigma=F/A$') && prompt.includes('응력은 힘을'));
+  assert.ok(!prompt.includes('무시되어야 함'));
+  assert.deepEqual(env.calls.find((c) => c[0] === 'limit'), ['limit', 'user-a']);
 });
 
-test('거부: 다른 출처 403, 경로 404, GET 405, 잘못된 본문 400, 호출 제한 429', async () => {
-  assert.equal((await worker.fetch(req(GOOD, { origin: 'https://evil.example' }), makeEnv())).status, 403);
-  assert.equal((await worker.fetch(req(GOOD, { origin: null }), makeEnv())).status, 403);
-  assert.equal((await worker.fetch(req(GOOD, { path: '/x' }), makeEnv())).status, 404);
-  assert.equal((await worker.fetch(req(null, { method: 'GET' }), makeEnv())).status, 405);
-  const bad = await worker.fetch(req({ ...GOOD, text: '짧다' }), makeEnv());
-  assert.equal(bad.status, 400); assert.match((await bad.json()).error, /20자/);
+test('피드백 거부: 로그인 없음 401, 짧은 설명 400, 호출 제한 429(모델 호출 안 함), 한도 소진 429, 기타 502', async () => {
+  assert.equal((await app.fetch(req('/api/feedback', { method: 'POST', body: GOOD, token: null }), makeEnv())).status, 401);
+  const bad = await app.fetch(req('/api/feedback', { method: 'POST', body: { ...GOOD, text: '짧다' } }), makeEnv());
+  assert.equal(bad.status, 400);
   const env = makeEnv({ allow: false });
-  const lim = await worker.fetch(req(GOOD), env);
-  assert.equal(lim.status, 429); assert.match((await lim.json()).error, /잦습니다/);
-  assert.ok(!env.calls.some((c) => c[0] === 'run'), '제한 중에도 모델 호출');
-});
-
-test('사전 요청(OPTIONS): 허용 출처면 204와 CORS 헤더', async () => {
-  const res = await worker.fetch(req(null, { method: 'OPTIONS' }), makeEnv());
-  assert.equal(res.status, 204);
-  assert.equal(res.headers.get('access-control-allow-origin'), ORIGIN);
-  assert.match(res.headers.get('access-control-allow-headers'), /content-type/);
-});
-
-test('모델 오류: 한도 소진은 429 안내, 그 밖은 502', async () => {
-  const q = await worker.fetch(req(GOOD), makeEnv({ aiError: '4006: you have used up your daily free allocation of 10,000 neurons' }));
+  const lim = await app.fetch(req('/api/feedback', { method: 'POST', body: GOOD }), env);
+  assert.equal(lim.status, 429); assert.ok(!env.calls.some((c) => c[0] === 'run'));
+  const q = await app.fetch(req('/api/feedback', { method: 'POST', body: GOOD }), makeEnv({ aiError: '4006: daily free allocation of 10,000 neurons used' }));
   assert.equal(q.status, 429); assert.match((await q.json()).error, /무료 AI 사용량/);
-  const o = await worker.fetch(req(GOOD), makeEnv({ aiError: 'internal' }));
-  assert.equal(o.status, 502);
+  assert.equal((await app.fetch(req('/api/feedback', { method: 'POST', body: GOOD }), makeEnv({ aiError: 'internal' }))).status, 502);
+  assert.equal((await app.fetch(req('/api/nope'), makeEnv())).status, 404);
 });
 
 test('빈 응답 스트림은 error 이벤트', async () => {
-  const s = normalizeStream(sseStream('data: [DONE]\n\n'));
-  const r = parseWorkerSSE(`${await new Response(s).text()}\n`);
+  const r = parseWorkerSSE(`${await new Response(normalizeStream(sseStream('data: [DONE]\n\n'))).text()}\n`);
   assert.deepEqual(r.texts, []); assert.match(r.error, /빈 응답/);
 });
 
-test('사이트 클라이언트: Worker 응답을 이어 붙이고, 오류 문구를 그대로 보인다', async () => {
+test('사이트 클라이언트: 응답을 이어 붙이고, 오류 문구를 그대로 보인다', async () => {
   const real = globalThis.fetch;
   try {
     let sent = null;
-    globalThis.fetch = async (url, init) => { sent = { url, body: JSON.parse(init.body) }; return new Response('data: {"t":"좋"}\n\ndata: {"t":"다"}\n\ndata: {"done":true}\n\n'); };
+    globalThis.fetch = async (url, init) => { sent = { url, body: JSON.parse(init.body), cred: init.credentials }; return new Response('data: {"t":"좋"}\n\ndata: {"t":"다"}\n\ndata: {"done":true}\n\n'); };
     const seen = [];
-    const r = await workerGenerate('https://w.example', GOOD, GOOD.text, { onText: (t) => seen.push(t) });
+    const r = await workerGenerate('https://w.example/api', GOOD, GOOD.text, { onText: (t) => seen.push(t) });
     assert.equal(r.text, '좋다'); assert.equal(seen.at(-1), '좋다');
-    assert.equal(sent.url, 'https://w.example/feedback');
+    assert.equal(sent.url, 'https://w.example/api/feedback'); assert.equal(sent.cred, 'same-origin');
     assert.deepEqual(Object.keys(sent.body), ['title', 'objectives', 'summaryText', 'text']);
     globalThis.fetch = async () => new Response(JSON.stringify({ error: '요청이 너무 잦습니다.' }), { status: 429 });
-    await assert.rejects(workerGenerate('https://w.example', GOOD, GOOD.text), /너무 잦습니다/);
+    await assert.rejects(workerGenerate('https://w.example/api', GOOD, GOOD.text), /너무 잦습니다/);
     globalThis.fetch = async () => new Response('data: {"t":"반"}\n\ndata: {"error":"빈 응답을 받았습니다."}\n\n');
-    await assert.rejects(workerGenerate('https://w.example', GOOD, GOOD.text), /빈 응답/);
+    await assert.rejects(workerGenerate('https://w.example/api', GOOD, GOOD.text), /빈 응답/);
   } finally { globalThis.fetch = real; }
 });

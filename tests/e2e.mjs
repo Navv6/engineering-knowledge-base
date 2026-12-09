@@ -40,7 +40,8 @@ async function newPage(browser, opts = {}) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_FAILED|net::/.test(m.text())) errors.push(`console: ${m.text()}`); });
+  // /api/* 4xx(정적 호스팅에는 서버 없음·로그인 안 됨)는 서버 감지의 정상 결과라 콘솔 오류로 세지 않는다.
+  page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_FAILED|net::/.test(m.text()) && !/\/api\//.test(m.location()?.url || '')) errors.push(`console: ${m.text()}`); });
   return { ctx, page, errors };
 }
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: false }); };
@@ -649,40 +650,52 @@ await check('Gemini: 키 삭제 후 설정 안내로 돌아감, 설정 화면 �
   await b.ctx.close();
 });
 
-// ---- 피드백 Worker(Cloudflare Workers AI, ADR-007): 키 없이 기본 엔진 ----
-const WORKER = 'https://ekb-feedback.example.workers.dev';
+// ---- 학습 노트 서버(Cloudflare Worker, ADR-007·008): 같은 주소의 /api/* ----
+// 로컬 정적 서버에는 /api가 없으므로(404 → 서버 없음) Playwright route로 Worker 응답을 흉내 낸다.
+const API = `${BASE}api/`;
 const workerSSE = (...t) => t.map((x) => `data: ${JSON.stringify({ t: x })}\n\n`).join('') + 'data: {"done":true}\n\n';
-const useWorker = (u) => localStorage.setItem('ekb.feedback.worker_url', u);
+const json = (r, status, obj) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(obj) });
+/** 서버 흉내: me·state(메모리 저장)·feedback. 호출 기록을 돌려준다. */
+async function mockServer(ctx, { me = { email: 'me@example.com', storage: true, feedback: true, model: 'Gemma 4' }, meStatus = 200, stored = null, putStatus = 200, feedback = null } = {}) {
+  const log = { puts: [], feedback: [], db: stored };
+  await ctx.route(`${API}**`, async (r) => {
+    const u = new URL(r.request().url()); const m = r.request().method();
+    if (u.pathname === '/api/me') return meStatus === 200 ? json(r, 200, me) : json(r, meStatus, { error: '로그인이 필요합니다.', reason: 'login' });
+    if (u.pathname === '/api/state' && m === 'GET') return json(r, 200, log.db ? { data: log.db, savedAt: log.db.savedAt } : { data: null, savedAt: null });
+    if (u.pathname === '/api/state' && m === 'PUT') { const d = JSON.parse(r.request().postData()); log.puts.push(d); if (putStatus !== 200) return json(r, putStatus, { error: '실패' }); log.db = d; return json(r, 200, { ok: true, savedAt: d.savedAt }); }
+    if (u.pathname === '/api/feedback') { log.feedback.push(JSON.parse(r.request().postData())); return feedback ? feedback(r) : r.fulfill({ status: 200, contentType: 'text/event-stream', body: workerSSE('1) 잘 설명한 점: ', '정의가 정확하다.') }); }
+    return json(r, 404, { error: 'not found' });
+  });
+  return log;
+}
 
-await check('Worker: 키 없이 피드백(버튼·스트리밍·전송 필드), 설정 화면 표시', async () => {
+await check('서버: 키 없이 피드백(같은 주소 /api/feedback, 버튼·스트리밍·전송 필드), 설정 화면 표시', async () => {
   const b = await newPage(browser);
-  let body = null;
-  await b.ctx.route(`${WORKER}/feedback`, (r) => { body = JSON.parse(r.request().postData()); r.fulfill({ status: 200, contentType: 'text/event-stream', headers: { 'access-control-allow-origin': '*' }, body: workerSSE('1) 잘 설명한 점: ', '정의가 정확하다.') }); });
-  await b.page.addInitScript(useWorker, WORKER);
+  const log = await mockServer(b.ctx);
   await b.page.goto(`${BASE}#a-ME-SOLID-001`);
   await b.page.waitForSelector('#explain-fb', { state: 'visible' });
-  assert((await b.page.textContent('#explain-fb')).startsWith('AI 피드백 받기'), await b.page.textContent('#explain-fb'));
+  assert((await b.page.textContent('#explain-fb')) === 'AI 피드백 받기 (Gemma 4)', await b.page.textContent('#explain-fb'));
   assert(await b.page.isHidden('#explain-setup'), '설정 안내가 보임');
   await b.page.fill('#explain', '응력은 힘을 단면적으로 나눈 값이고 변형률은 늘어난 길이의 비율이며 탄성 구간에서 비례한다.');
   await b.page.click('#explain-fb');
   await b.page.waitForFunction(() => document.getElementById('explain-state').textContent.startsWith('마지막 피드백'));
   assert((await b.page.textContent('#explain-out')) === '1) 잘 설명한 점: 정의가 정확하다.', '스트리밍');
+  const body = log.feedback[0];
   assert(JSON.stringify(Object.keys(body)) === '["title","objectives","summaryText","text"]', `필드 ${Object.keys(body)}`);
-  assert(body.summaryText.includes('$\\sigma = F/A$') && body.objectives.length >= 2 && !('prompt' in body), '전송 내용');
+  assert(body.summaryText.includes('$\\sigma = F/A$') && body.objectives.length >= 2, '전송 내용');
   await b.page.goto(`${BASE}#prefs`);
-  await b.page.waitForSelector('#prefs-ai');
-  assert((await b.page.textContent('#prefs-ai')).includes('키 없이 사용 가능'), '설정 화면 표시');
+  await b.page.waitForFunction(() => document.getElementById('ai-default')?.textContent.includes('키 없이 사용 가능'));
+  assert((await b.page.textContent('main')).includes('me@example.com'), '로그인 계정 표시');
   assert(b.errors.length === 0, b.errors.join(' | '));
   await b.ctx.close();
 });
 
-await check('Worker: 호출 제한(429)·스트림 중 오류는 Worker 문구 그대로', async () => {
+await check('서버: 호출 제한(429)·스트림 중 오류는 서버 문구 그대로', async () => {
   const b = await newPage(browser);
   let mode = 'limit';
-  await b.ctx.route(`${WORKER}/feedback`, (r) => (mode === 'limit'
-    ? r.fulfill({ status: 429, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: '요청이 너무 잦습니다. 1분 뒤 다시 시도하세요.' }) })
-    : r.fulfill({ status: 200, contentType: 'text/event-stream', headers: { 'access-control-allow-origin': '*' }, body: 'data: {"error":"빈 응답을 받았습니다. 다시 시도하세요."}\n\n' })));
-  await b.page.addInitScript(useWorker, WORKER);
+  await mockServer(b.ctx, { feedback: (r) => (mode === 'limit'
+    ? json(r, 429, { error: '요청이 너무 잦습니다. 1분 뒤 다시 시도하세요.' })
+    : r.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: {"error":"빈 응답을 받았습니다. 다시 시도하세요."}\n\n' })) });
   await b.page.goto(`${BASE}#a-CS-ALG-002`);
   await b.page.waitForSelector('#explain-fb', { state: 'visible' });
   await b.page.fill('#explain', 'Big-O는 입력이 커질 때 비용 증가율을 상수배를 빼고 비교하는 상한 표기다.');
@@ -695,12 +708,10 @@ await check('Worker: 호출 제한(429)·스트림 중 오류는 Worker 문구 �
   await b.ctx.close();
 });
 
-await check('Gemini 키가 있으면 Worker 대신 Gemini(선택 엔진 우선)', async () => {
+await check('Gemini 키가 있으면 서버 대신 Gemini(선택 엔진 우선)', async () => {
   const b = await newPage(browser);
-  let w = 0;
-  await b.ctx.route(`${WORKER}/**`, (r) => { w++; r.abort(); });
+  const log = await mockServer(b.ctx);
   await b.ctx.route(GEMINI_URL, (r) => r.fulfill({ status: 200, contentType: 'text/event-stream', headers: { 'access-control-allow-origin': '*' }, body: sse('제미나이 답') }));
-  await b.page.addInitScript(useWorker, WORKER);
   await b.page.addInitScript(() => localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-4-hydrogen' })));
   await b.page.goto(`${BASE}#a-CS-ALG-002`);
   await b.page.waitForSelector('#explain-fb', { state: 'visible' });
@@ -708,7 +719,49 @@ await check('Gemini 키가 있으면 Worker 대신 Gemini(선택 엔진 우선)'
   await b.page.fill('#explain', 'Big-O는 입력이 커질 때 비용 증가율을 상수배를 빼고 비교하는 상한 표기다.');
   await b.page.click('#explain-fb');
   await b.page.waitForFunction(() => document.getElementById('explain-out').textContent === '제미나이 답');
-  assert(w === 0, `Worker 호출 ${w}회`);
+  assert(log.feedback.length === 0, `서버 피드백 호출 ${log.feedback.length}회`);
+  await b.ctx.close();
+});
+
+await check('서버 동기화: 서버 기록이 더 새로우면 가져오고, 편집은 /api/state로 저장(배지 "계정(동기화)")', async () => {
+  const b = await newPage(browser);
+  const remote = { v: 1, savedAt: '2099-01-01T00:00:00.000Z', progress: { 'CS-ALG-002': { status: 'understood', notes: '다른 기기 메모', explanation: '' } }, evidence: [], readLog: [], cards: {}, settings: {} };
+  const log = await mockServer(b.ctx, { stored: remote });
+  await b.page.goto(`${BASE}#a-CS-ALG-002`);
+  await b.page.waitForFunction(() => document.getElementById('store-badge')?.textContent === '저장: 계정(동기화)');
+  await b.page.waitForFunction(() => document.getElementById('notes')?.value === '다른 기기 메모', null, { timeout: 5000 });
+  await b.page.fill('#notes', '이 기기에서 고친 메모');
+  await b.page.waitForFunction(() => document.getElementById('notes-state').textContent === '저장됨');
+  await b.page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  const t0 = Date.now();
+  while (!log.puts.some((p) => p.progress?.['CS-ALG-002']?.notes === '이 기기에서 고친 메모') && Date.now() - t0 < 6000) await new Promise((r) => setTimeout(r, 100));
+  assert(log.puts.some((p) => p.progress?.['CS-ALG-002']?.notes === '이 기기에서 고친 메모'), `PUT ${log.puts.length}회, 편집 미반영`);
+  assert(b.errors.length === 0, b.errors.join(' | '));
+  await b.ctx.close();
+});
+
+await check('서버 동기화 실패(PUT 401)는 배지로 알리고 이 브라우저에는 저장', async () => {
+  const b = await newPage(browser);
+  await mockServer(b.ctx, { putStatus: 401 });
+  await b.page.goto(`${BASE}#a-CS-ALG-002`);
+  await b.page.waitForFunction(() => document.getElementById('store-badge')?.textContent.startsWith('저장: '));
+  await b.page.fill('#notes', '실패해도 남아야 하는 메모');
+  await b.page.waitForFunction(() => document.getElementById('notes-state').textContent === '저장됨');
+  await b.page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await b.page.waitForFunction(() => document.getElementById('store-badge')?.textContent.includes('동기화 실패'), null, { timeout: 6000 });
+  const local = await b.page.evaluate(() => Object.keys(localStorage).map((k) => localStorage.getItem(k)).join('\n'));
+  assert(local.includes('실패해도 남아야 하는 메모'), 'localStorage에 없음');
+  await b.ctx.close();
+});
+
+await check('로그인 안 됨(/api/me 401)이면 서버 기능 없이 이 브라우저 저장·설정 안내', async () => {
+  const b = await newPage(browser);
+  const log = await mockServer(b.ctx, { meStatus: 401 });
+  await b.page.goto(`${BASE}#a-CS-ALG-002`);
+  await b.page.waitForSelector('#explain-setup', { state: 'visible' });
+  assert((await b.page.textContent('#store-badge')) === '저장: 이 브라우저', await b.page.textContent('#store-badge'));
+  assert(log.puts.length === 0 && log.feedback.length === 0, '서버 호출됨');
+  assert(b.errors.length === 0, b.errors.join(' | '));
   await b.ctx.close();
 });
 

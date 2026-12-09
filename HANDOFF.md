@@ -256,12 +256,19 @@ dist/               빌드 결과(index.html, artifact.html)
 - 사용자 할 일: Google AI Studio에서 키 발급 → Pages 학습 설정에 입력 → "연결 시험". 기존 아티팩트 기록은 내보내기 → Pages 가져오기.
 - main 병합, 예약 작업에서 아티팩트 게시 제거는 사용자 확인 대상.
 
-### 8-4. 기본 피드백 엔진: Cloudflare Worker + Workers AI (2026-12-09, ADR-007)
+### 8-4. 기본 피드백 엔진: Workers AI (2026-12-09, ADR-007)
 
 - 사용자 결정: 키 입력 없이 사이트에서 피드백. Cloudflare 무료 플랜의 Workers AI(`@cf/google/gemma-4-26b-a4b-it`, 하루 10,000 Neurons, 요금 위험 없음).
-- 코드: `worker/`(배포 안내 `worker/README.md`), 사이트 클라이언트 `src/ai-worker.js`, 주소 설정 `content/feedback.json`.
-- 엔진 순서: 아티팩트 Claude → (있으면) Gemini 키 → Worker → 안내.
-- **남은 일(사용자)**: PC에서 `worker/`를 배포(`npx wrangler login` → `npm run deploy`)하고 나온 주소를 `content/feedback.json`에 넣기. 배포 후 한국어 품질 비교.
+- 배포 구성은 8-5(ADR-008)로 바뀜: 별도 Worker·`content/feedback.json` 폐기, 같은 주소의 `/api/feedback`.
+
+### 8-5. 학습 노트 서버: Worker 하나로 페이지 + API + 로그인 + 동기화 (2026-12-09, ADR-008)
+
+- 사용자 요청: "한 번 만들어 놓으면 배포도 자동인 상시 가동 학습 노트, 4단계까지 준비".
+- 코드: `worker/src/index.js`(정적 자산 + `/api/me`·`/api/state`·`/api/feedback`, Access JWT 검증, D1), `worker/wrangler.jsonc`, 사이트 `src/server.js`·`src/store.js`(`connectRemote`)·`src/ai-worker.js`.
+- 엔진 순서: 아티팩트 Claude → (있으면) Gemini 키 → 서버(로그인 시) → 안내. 저장: 아티팩트 db → 서버 D1(로그인 시) → localStorage.
+- 테스트: `tests/worker.test.mjs`(Node 내장 SQLite로 D1, jose로 실제 RS256 토큰), E2E 서버 흉내 6건.
+- **남은 일(사용자, `worker/README.md` 순서대로)**: ① PC에서 첫 배포 → D1 ID 커밋 ② Workers Builds 연결 ③ Access 설정 → 팀 도메인·AUD를 `wrangler.jsonc`에 커밋 ④ 기존 기록 내보내기→가져오기. 배포 후 한국어 피드백 품질 확인.
+- **사용자 확인 대상**: main 병합, 예약 작업에서 아티팩트 게시 단계 제거, GitHub Pages 유지 여부(페이지를 공개로 둘지).
 
 ## 9. 다음 우선순위 제안
 
