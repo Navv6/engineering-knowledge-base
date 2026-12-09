@@ -31,7 +31,7 @@ test('핵심 요약 평문: 모든 공개 설명집에서 비어 있지 않고 2
 
 test('Gemini 요청: 키는 헤더로만, 스트리밍 SSE 엔드포인트, 프롬프트 본문', () => {
   const { url, init } = geminiRequest({ key: 'AIzaTEST', model: GEMINI_DEFAULT_MODEL }, '안녕');
-  assert.equal(url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse');
+  assert.equal(url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse');
   assert.ok(!url.includes('AIzaTEST'), '키가 URL에 있음');
   assert.equal(init.headers['x-goog-api-key'], 'AIzaTEST');
   assert.equal(init.referrerPolicy, 'no-referrer');

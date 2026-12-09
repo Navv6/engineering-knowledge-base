@@ -25,7 +25,7 @@
 - 프롬프트는 두 엔진이 같은 문장을 쓴다(`src/feedback-prompt.js`). 핵심 요약은 빌드 때 평문으로 뽑고 수식은 TeX 원문(`$…$`)으로 둔다(`scripts/lib.mjs#summaryTextOf`). 기존에는 KaTeX의 HTML·MathML 텍스트가 섞여 들어갔다.
 - 호출: SDK 없이 REST `POST /v1beta/models/{model}:streamGenerateContent?alt=sse`(`src/gemini.js`). **새 의존성·CDN 없음.**
   - 키는 `x-goog-api-key` 헤더로만 보내고 URL에 넣지 않는다. `referrerPolicy: no-referrer`.
-  - 모델 기본값 `gemini-3.5-flash`(아래 실측). 모델 이름은 자주 바뀌므로 설정에서 바꿀 수 있다.
+  - 모델 기본값 `gemini-4-hydrogen`(사용자 지정, 아래 실측). 모델 이름은 자주 바뀌므로 설정에서 바꿀 수 있다. 빠른 대안은 `gemini-3.5-flash`.
   - `thought` 부분은 출력에서 제외. 안전 차단·빈 응답·HTTP 400/401/403/404/429/5xx를 한국어 안내로 바꾼다.
 - 키 저장: 학습 기록과 **다른** localStorage 키 `ekb.gemini.v1`. 학습 기록 스키마(`ekb.state.v1`)는 바꾸지 않았고, 내보내기·아티팩트 db·저장소에 키가 들어가지 않는다(E2E로 확인).
 
@@ -37,7 +37,8 @@
   - 모델 목록 조회 성공(키 유효). generateContent 가능한 Flash 계열에 `gemini-flash-latest`, `gemini-2.5-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite` 등이 있었다.
   - `gemini-flash-latest`: **503** "high demand"(일시 과부하, 두 번 연속).
   - `gemini-2.5-flash`: **404** "no longer available to new users".
-  - `gemini-3.5-flash`: **200**, 12.6초. ME-SOLID-001 프롬프트로 형식(1~3번)을 지킨 피드백을 받았고, 일부러 넣은 오류("항상 비례한다")를 후크 법칙 성립 조건 근거로 지적했다. → 기본값으로 채택, 503·404 안내 문구에 모델 변경을 안내.
+  - `gemini-3.5-flash`: **200**, 12.6초. ME-SOLID-001 프롬프트로 형식(1~3번)을 지킨 피드백을 받았고, 일부러 넣은 오류("항상 비례한다")를 후크 법칙 성립 조건 근거로 지적했다. → 처음 기본값으로 채택, 503·404 안내 문구에 모델 변경을 안내.
+  - `gemini-4-hydrogen`(사용자 지정으로 기본값 변경): 모델 정보상 지원 방식은 generateContent·countTokens·batchGenerateContent, `thinking: true`. 실제 `streamGenerateContent?alt=sse`는 **200, 28.9초**, 생각 토큰 4,001개(응답 토큰보다 훨씬 많음). 같은 시점 non-stream 호출은 503. 느리고 무료 한도를 더 쓰는 대신 사용자가 선택했다.
 
 ## 미검증·위험
 

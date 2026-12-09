@@ -560,7 +560,7 @@ await check('Gemini: 설정에서 키 저장(입력란 비움·내보내기에 �
   assert((await b.page.textContent('#ai-msg')).includes('형식'), '잘못된 키 거부');
   await b.page.fill('#ai-key', 'AIzaTEST-KEY_123');
   await b.page.click('#ai-save');
-  assert((await b.page.textContent('#ai-status')).includes('키 저장됨 · 모델 gemini-3.5-flash'), '저장 상태');
+  assert((await b.page.textContent('#ai-status')).includes('키 저장됨 · 모델 gemini-4-hydrogen'), '저장 상태');
   assert((await b.page.inputValue('#ai-key')) === '', '저장 후 입력란에 키가 남음');
   await b.page.click('#ex-btn');
   assert(!(await b.page.inputValue('#ex-text')).includes('AIzaTEST'), '내보내기에 키 포함');

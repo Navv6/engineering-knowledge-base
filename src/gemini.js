@@ -5,9 +5,9 @@
 
 const GEMINI_LS_KEY = 'ekb.gemini.v1';
 export const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-// 모델 이름은 자주 바뀌므로 설정에서 바꿀 수 있다. 기본값은 2026-12-09 실제 키로 호출해 응답을 확인한 모델.
-// (같은 날 gemini-flash-latest는 503 과부하, gemini-2.5-flash는 신규 사용자에게 404였다. ADR-006)
-export const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash';
+// 모델 이름은 자주 바뀌므로 설정에서 바꿀 수 있다. 기본값은 사용자 지정(2026-12-09) gemini-4-hydrogen.
+// 실측: 스트리밍 200·약 29초(생각 토큰 약 4천). 빠른 대안은 gemini-3.5-flash(약 9~13초). ADR-006
+export const GEMINI_DEFAULT_MODEL = 'gemini-4-hydrogen';
 const MODEL_RE = /^[a-z0-9][a-z0-9.-]{1,63}$/;
 
 export function loadGeminiConfig() {
@@ -23,7 +23,7 @@ export function saveGeminiConfig({ key, model }) {
   const m = String(model || '').trim() || GEMINI_DEFAULT_MODEL;
   if (!k) throw new Error('API 키를 입력하세요.');
   if (/\s/.test(k) || k.length > 200) throw new Error('API 키 형식이 올바르지 않습니다.');
-  if (!MODEL_RE.test(m)) throw new Error('모델 이름 형식이 올바르지 않습니다(예: gemini-3.5-flash).');
+  if (!MODEL_RE.test(m)) throw new Error('모델 이름 형식이 올바르지 않습니다(예: gemini-4-hydrogen).');
   try { localStorage.setItem(GEMINI_LS_KEY, JSON.stringify({ key: k, model: m })); return true; } catch { return false; }
 }
 export function clearGeminiConfig() { try { localStorage.removeItem(GEMINI_LS_KEY); } catch { /* 무시 */ } }
