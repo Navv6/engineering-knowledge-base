@@ -649,6 +649,69 @@ await check('Gemini: 키 삭제 후 설정 안내로 돌아감, 설정 화면 �
   await b.ctx.close();
 });
 
+// ---- 피드백 Worker(Cloudflare Workers AI, ADR-007): 키 없이 기본 엔진 ----
+const WORKER = 'https://ekb-feedback.example.workers.dev';
+const workerSSE = (...t) => t.map((x) => `data: ${JSON.stringify({ t: x })}\n\n`).join('') + 'data: {"done":true}\n\n';
+const useWorker = (u) => localStorage.setItem('ekb.feedback.worker_url', u);
+
+await check('Worker: 키 없이 피드백(버튼·스트리밍·전송 필드), 설정 화면 표시', async () => {
+  const b = await newPage(browser);
+  let body = null;
+  await b.ctx.route(`${WORKER}/feedback`, (r) => { body = JSON.parse(r.request().postData()); r.fulfill({ status: 200, contentType: 'text/event-stream', headers: { 'access-control-allow-origin': '*' }, body: workerSSE('1) 잘 설명한 점: ', '정의가 정확하다.') }); });
+  await b.page.addInitScript(useWorker, WORKER);
+  await b.page.goto(`${BASE}#a-ME-SOLID-001`);
+  await b.page.waitForSelector('#explain-fb', { state: 'visible' });
+  assert((await b.page.textContent('#explain-fb')).startsWith('AI 피드백 받기'), await b.page.textContent('#explain-fb'));
+  assert(await b.page.isHidden('#explain-setup'), '설정 안내가 보임');
+  await b.page.fill('#explain', '응력은 힘을 단면적으로 나눈 값이고 변형률은 늘어난 길이의 비율이며 탄성 구간에서 비례한다.');
+  await b.page.click('#explain-fb');
+  await b.page.waitForFunction(() => document.getElementById('explain-state').textContent.startsWith('마지막 피드백'));
+  assert((await b.page.textContent('#explain-out')) === '1) 잘 설명한 점: 정의가 정확하다.', '스트리밍');
+  assert(JSON.stringify(Object.keys(body)) === '["title","objectives","summaryText","text"]', `필드 ${Object.keys(body)}`);
+  assert(body.summaryText.includes('$\\sigma = F/A$') && body.objectives.length >= 2 && !('prompt' in body), '전송 내용');
+  await b.page.goto(`${BASE}#prefs`);
+  await b.page.waitForSelector('#prefs-ai');
+  assert((await b.page.textContent('#prefs-ai')).includes('키 없이 사용 가능'), '설정 화면 표시');
+  assert(b.errors.length === 0, b.errors.join(' | '));
+  await b.ctx.close();
+});
+
+await check('Worker: 호출 제한(429)·스트림 중 오류는 Worker 문구 그대로', async () => {
+  const b = await newPage(browser);
+  let mode = 'limit';
+  await b.ctx.route(`${WORKER}/feedback`, (r) => (mode === 'limit'
+    ? r.fulfill({ status: 429, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: '요청이 너무 잦습니다. 1분 뒤 다시 시도하세요.' }) })
+    : r.fulfill({ status: 200, contentType: 'text/event-stream', headers: { 'access-control-allow-origin': '*' }, body: 'data: {"error":"빈 응답을 받았습니다. 다시 시도하세요."}\n\n' })));
+  await b.page.addInitScript(useWorker, WORKER);
+  await b.page.goto(`${BASE}#a-CS-ALG-002`);
+  await b.page.waitForSelector('#explain-fb', { state: 'visible' });
+  await b.page.fill('#explain', 'Big-O는 입력이 커질 때 비용 증가율을 상수배를 빼고 비교하는 상한 표기다.');
+  await b.page.click('#explain-fb');
+  await b.page.waitForFunction(() => document.getElementById('explain-state').textContent.includes('너무 잦습니다'));
+  mode = 'stream';
+  await b.page.click('#explain-fb');
+  await b.page.waitForFunction(() => document.getElementById('explain-state').textContent.includes('빈 응답'));
+  assert(await b.page.isHidden('#explain-out'), '빈 피드백 칸이 보임');
+  await b.ctx.close();
+});
+
+await check('Gemini 키가 있으면 Worker 대신 Gemini(선택 엔진 우선)', async () => {
+  const b = await newPage(browser);
+  let w = 0;
+  await b.ctx.route(`${WORKER}/**`, (r) => { w++; r.abort(); });
+  await b.ctx.route(GEMINI_URL, (r) => r.fulfill({ status: 200, contentType: 'text/event-stream', headers: { 'access-control-allow-origin': '*' }, body: sse('제미나이 답') }));
+  await b.page.addInitScript(useWorker, WORKER);
+  await b.page.addInitScript(() => localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-4-hydrogen' })));
+  await b.page.goto(`${BASE}#a-CS-ALG-002`);
+  await b.page.waitForSelector('#explain-fb', { state: 'visible' });
+  assert((await b.page.textContent('#explain-fb')).includes('Gemini'), '버튼 문구');
+  await b.page.fill('#explain', 'Big-O는 입력이 커질 때 비용 증가율을 상수배를 빼고 비교하는 상한 표기다.');
+  await b.page.click('#explain-fb');
+  await b.page.waitForFunction(() => document.getElementById('explain-out').textContent === '제미나이 답');
+  assert(w === 0, `Worker 호출 ${w}회`);
+  await b.ctx.close();
+});
+
 await browser.close();
 server.close();
 console.log(failed ? `E2E 실패 ${failed}건` : `E2E 전체 통과 (${results.length}건)`);

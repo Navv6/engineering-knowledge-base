@@ -17,6 +17,9 @@ const draftCount = content.articles.length - pub.length;
 const runsDir = path.join(CONTENT, 'runs');
 const runs = fs.existsSync(runsDir) ? fs.readdirSync(runsDir).filter((f) => f.endsWith('.json')).sort().reverse().slice(0, 30).map((f) => JSON.parse(fs.readFileSync(path.join(runsDir, f), 'utf8'))) : [];
 const automation = JSON.parse(fs.readFileSync(path.join(CONTENT, 'automation.json'), 'utf8'));
+const fbPath = path.join(CONTENT, 'feedback.json');
+const fbCfg = fs.existsSync(fbPath) ? JSON.parse(fs.readFileSync(fbPath, 'utf8')) : {};
+if (fbCfg.worker_url && !/^https:\/\/[\w.-]+(\/[\w./-]*)?$/.test(fbCfg.worker_url)) throw new Error('content/feedback.json: worker_url은 https 주소여야 합니다');
 const articles = pub.map(({ meta }) => {
   const r = rendered.get(meta.id);
   return { ...meta, html: r.html, toc: r.toc, summaryHtml: r.summaryHtml, summaryText: r.summaryText, plain: r.plain };
@@ -26,6 +29,7 @@ const KB = {
   generatedAt: new Date().toISOString(),
   disciplines: content.graph.disciplines, concepts: content.graph.concepts, relations: content.graph.relations,
   roles: content.roles.roles, articles, questions, sourceChecks, draftCount, runs, automation, profile: profileSummary(content.profile),
+  feedback: { worker_url: fbCfg.worker_url || '', model_label: fbCfg.model_label || '' },
 };
 const json = JSON.stringify(KB).replace(/</g, '\\u003c');
 
@@ -40,7 +44,7 @@ if (/url\(fonts\//.test(katexCss)) throw new Error('KaTeX 폰트 인라인 실�
 
 // JS 번들: 로컬 import 제거, export 키워드 제거 → 하나의 모듈 스크립트(ADR-001: 현 방식 유지 + 이름 충돌 검사)
 // 순서 = 의존 순서. src/visualization/*는 viz.js 다음, app.js 앞.
-const BUNDLE_FILES = ['core.js', 'store.js', 'viz.js', 'play.js', 'visualization/models.js', 'visualization/catalog.js', 'visualization/svg.js', 'visualization/types.js', 'visualization/runtime.js', 'feedback-prompt.js', 'gemini.js', 'app.js'];
+const BUNDLE_FILES = ['core.js', 'store.js', 'viz.js', 'play.js', 'visualization/models.js', 'visualization/catalog.js', 'visualization/svg.js', 'visualization/types.js', 'visualization/runtime.js', 'feedback-prompt.js', 'gemini.js', 'ai-worker.js', 'app.js'];
 const strip = (f) => fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')
   .replace(/^import\s+\{[^}]*\}\s+from\s+'\.\.?\/[\w./-]+';\s*$/gm, '')
   .replace(/^export\s+(?=(async\s+)?function|const|let|class)/gm, '');

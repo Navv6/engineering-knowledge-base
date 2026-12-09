@@ -1,0 +1,23 @@
+// EKB 피드백 Worker 설정(ADR-007). 비밀값은 없다(Workers AI는 바인딩으로 호출).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ekb-feedback",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-24",
+  "workers_dev": true,
+  // Wrangler 사용 통계 전송 끔
+  "send_metrics": false,
+  "ai": { "binding": "AI" },
+  // IP별 호출 제한: 60초에 5회(Cloudflare 위치마다 대략적으로 적용). namespace_id는 계정 안에서 고유한 정수 문자열.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "4301", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "vars": {
+    // 사이트 출처. 여러 개면 쉼표로 구분(개발 확인용 로컬 주소는 넣지 않는다).
+    "ALLOWED_ORIGINS": "https://navv6.github.io",
+    // 무료 플랜에서 쓸 수 있는 모델(유료 전용 모델은 require_workers_paid 표시가 있다).
+    "MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "MAX_TOKENS": "3000"
+  },
+  "observability": { "enabled": true }
+}

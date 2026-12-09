@@ -6,6 +6,7 @@ import { mountPlay } from './play.js';
 import { mountIvz } from './visualization/runtime.js';
 import { feedbackPrompt, feedbackError, EXPLAIN_MIN, EXPLAIN_MAX } from './feedback-prompt.js';
 import { loadGeminiConfig, saveGeminiConfig, clearGeminiConfig, geminiGenerate, GEMINI_DEFAULT_MODEL } from './gemini.js';
+import { feedbackWorkerUrl, workerGenerate } from './ai-worker.js';
 
 const KB = JSON.parse(document.getElementById('kb-data').textContent);
 const ARTICLES = KB.articles.filter((a) => a.status === 'published');
@@ -251,7 +252,7 @@ function viewArticle(id) {
     <p class="muted small">면접관에게 30초 안에 설명한다고 생각하고 자기 말로 써 보세요. 학습 목표를 다 덮었는지가 기준입니다.</p>
     <textarea id="explain" rows="4" placeholder="예: Big-O는 입력이 커질 때 비용이 어떤 속도로 늘어나는지를 상수배를 빼고 비교하는 표기다. …"></textarea>
     <div class="row"><button type="button" class="btn" id="explain-fb" hidden>Claude에게 피드백 받기</button><span class="muted small" id="explain-state" aria-live="polite"></span></div>
-    <p class="muted small" id="explain-setup" hidden>AI 피드백을 받으려면 <a href="#prefs">학습 설정</a>에서 Gemini API 키를 입력하세요(키는 이 브라우저에만 저장).</p>
+    <p class="muted small" id="explain-setup" hidden>AI 피드백 서버가 아직 연결되지 않았습니다. <a href="#prefs">학습 설정</a>에서 Gemini API 키를 넣으면 지금 바로 받을 수 있습니다(키는 이 브라우저에만 저장).</p>
     <div id="explain-out" class="feedback" aria-live="polite" hidden></div></section>
   <section class="notes"><h2><label for="notes">내 메모</label></h2><textarea id="notes" rows="4" placeholder="내 언어로 요약하거나, 면접에서 말할 문장을 적어 두세요."></textarea><p class="muted small" id="notes-state" aria-live="polite"></p></section>
   <nav class="pager" aria-label="이전·다음 학습">${prev ? `<a href="#a-${prev.id}" class="prev">← ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#a-${next.id}" class="next">${esc(next.title)} →</a>` : '<span></span>'}</nav>
@@ -289,17 +290,22 @@ function wireExplain(id) {
   const showFb = (fb) => { if (!fb) return; out.hidden = false; out.textContent = fb.text; st.textContent = `마지막 피드백 ${new Date(fb.at).toLocaleString('ko-KR')}`; };
   showFb(p.feedback);
   let t; ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => setProgress(id, { explanation: ta.value.slice(0, EXPLAIN_MAX) }), 600); });
-  // 피드백 엔진(ADR-006): Claude 아티팩트 안이면 sample 기능, 그 밖(GitHub Pages)이면 사용자가 넣은 Gemini 키.
-  // 아티팩트는 외부 호출을 막으므로 sample을 먼저 본다. 둘 다 없으면 설정 안내만 보인다.
+  // 피드백 엔진(ADR-006·007), 먼저 맞는 것을 쓴다:
+  //  1) Claude 아티팩트 안: sample(아티팩트는 외부 호출을 막는다)
+  //  2) 이 브라우저에 Gemini 키가 있으면 Gemini(BYOK, 선택)
+  //  3) 피드백 Worker(Cloudflare Workers AI, 키 없음, 기본)
+  //  4) 셋 다 없으면 설정 안내
   const tok = routeToken;
   (window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null)).then((sample) => {
     if (tok !== routeToken) return;
     const gem = sample ? null : loadGeminiConfig();
-    if (!sample && !gem) { $('#explain-setup').hidden = false; return; }
+    const wurl = sample || gem ? null : feedbackWorkerUrl(KB.feedback?.worker_url);
+    if (!sample && !gem && !wurl) { $('#explain-setup').hidden = false; return; }
     const engine = sample
       ? (prompt, onText) => sample(prompt, { onText: ({ text: tx }) => onText(tx), cache: false })
-      : (prompt, onText) => geminiGenerate(gem, prompt, { onText });
-    btn.textContent = sample ? 'Claude에게 피드백 받기' : 'Gemini에게 피드백 받기';
+      : gem ? (prompt, onText) => geminiGenerate(gem, prompt, { onText })
+        : (prompt, onText, text) => workerGenerate(wurl, a, text, { onText });
+    btn.textContent = sample ? 'Claude에게 피드백 받기' : gem ? 'Gemini에게 피드백 받기' : `AI 피드백 받기${KB.feedback?.model_label ? ` (${KB.feedback.model_label})` : ''}`;
     btn.hidden = false;
     btn.addEventListener('click', async () => {
       const text = ta.value.trim();
@@ -307,7 +313,7 @@ function wireExplain(id) {
       setProgress(id, { explanation: text.slice(0, EXPLAIN_MAX) });
       btn.disabled = true; st.textContent = '피드백을 받는 중…'; out.hidden = false; out.textContent = '';
       try {
-        const res = await engine(feedbackPrompt(a, text), (tx) => { if (tok === routeToken) out.textContent = tx; });
+        const res = await engine(feedbackPrompt(a, text), (tx) => { if (tok === routeToken) out.textContent = tx; }, text);
         const fb = { text: res.text, at: new Date().toISOString() };
         setProgress(id, { feedback: fb });
         if (tok === routeToken) showFb(fb);
@@ -549,8 +555,10 @@ function viewPrefs() {
     </fieldset>
     <p class="muted small" id="pf-msg" aria-live="polite"></p>
   </form>
-  <section class="prefs" id="prefs-ai"><h2>AI 피드백(Gemini API)</h2>
-    <p class="small">설명집의 "30초 설명"을 Google Gemini가 학습 목표·핵심 요약에 비추어 평가합니다. Google AI Studio에서 발급한 본인 API 키를 넣으세요.</p>
+  <section class="prefs" id="prefs-ai"><h2>AI 피드백</h2>
+    <p class="small">기본: ${feedbackWorkerUrl(KB.feedback?.worker_url) ? `<b>키 없이 사용 가능</b>(피드백 서버, Cloudflare Workers AI${KB.feedback?.model_label ? ` · ${esc(KB.feedback.model_label)}` : ''}). 입력·응답은 저장·학습에 쓰이지 않으며 하루 무료 사용량이 있습니다.` : '피드백 서버가 아직 연결되지 않았습니다.'}</p>
+    <h3>선택: 내 Gemini API 키</h3>
+    <p class="small">키를 넣으면 이 브라우저에서는 기본 서버 대신 Google Gemini가 평가합니다. Google AI Studio에서 발급한 본인 키를 넣으세요.</p>
     <ul class="small muted">
       <li>키는 <b>이 브라우저(localStorage)에만</b> 저장됩니다. 저장소·사이트·학습 기록 내보내기에는 들어가지 않으며, 다른 기기에서는 다시 입력해야 합니다.</li>
       <li>피드백을 누를 때만 학습 목표, 핵심 요약, 내가 쓴 설명을 Google에 보냅니다. 무료 등급에서는 Google이 입력·응답을 제품 개선에 쓸 수 있으니 개인정보는 쓰지 마세요.</li>

@@ -1,0 +1,14 @@
+{
+  "name": "ekb-feedback-worker",
+  "private": true,
+  "type": "module",
+  "description": "EKB 30초 설명 피드백 중계 Worker (Cloudflare Workers AI, ADR-007)",
+  "scripts": {
+    "check": "wrangler deploy --dry-run --outdir .wrangler/dry",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.168.0"
+  }
+}

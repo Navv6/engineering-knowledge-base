@@ -1,0 +1,5 @@
+{
+  "_comment": "30초 설명 AI 피드백 Worker 주소(ADR-007). worker/를 배포한 뒤 나온 https://ekb-feedback.<계정>.workers.dev 주소를 넣는다. 비밀값이 아니다. 비어 있으면 Worker 피드백을 쓰지 않는다.",
+  "worker_url": "",
+  "model_label": "Gemma 4"
+}

@@ -20,7 +20,7 @@ npm run catalog      # 시각화 카탈로그 문서(docs/VISUALIZATION_CATALOG.
 ## 배포
 
 - **GitHub Pages**: 저장소에 푸시하고 Settings → Pages → Source를 "GitHub Actions"로 지정하면 `.github/workflows/pages.yml`이 `dist/`를 배포한다.
-- **GitHub Pages의 AI 피드백**: 학습 설정 → "AI 피드백(Gemini API)"에 본인 Gemini API 키를 넣으면 "30초 설명"을 Gemini가 평가한다. 키는 그 브라우저에만 저장된다(ADR-006).
+- **GitHub Pages의 AI 피드백**: 기본은 키 없는 피드백 Worker(Cloudflare Workers AI, `worker/README.md`로 배포 후 `content/feedback.json`에 주소 입력, ADR-007). 선택으로 학습 설정에 본인 Gemini API 키를 넣으면 그 브라우저에서는 Gemini가 평가한다(ADR-006).
 - **Claude 아티팩트**: `dist/artifact.html`을 `db`, `user` 기능과 함께 게시한다(학습 상태가 계정에 저장됨). 아티팩트 안에서는 Claude가 피드백한다.
 
 자세한 결정 사항·검증 결과·미완료 항목은 [HANDOFF.md](HANDOFF.md) 참고.

@@ -256,6 +256,13 @@ dist/               빌드 결과(index.html, artifact.html)
 - 사용자 할 일: Google AI Studio에서 키 발급 → Pages 학습 설정에 입력 → "연결 시험". 기존 아티팩트 기록은 내보내기 → Pages 가져오기.
 - main 병합, 예약 작업에서 아티팩트 게시 제거는 사용자 확인 대상.
 
+### 8-4. 기본 피드백 엔진: Cloudflare Worker + Workers AI (2026-12-09, ADR-007)
+
+- 사용자 결정: 키 입력 없이 사이트에서 피드백. Cloudflare 무료 플랜의 Workers AI(`@cf/google/gemma-4-26b-a4b-it`, 하루 10,000 Neurons, 요금 위험 없음).
+- 코드: `worker/`(배포 안내 `worker/README.md`), 사이트 클라이언트 `src/ai-worker.js`, 주소 설정 `content/feedback.json`.
+- 엔진 순서: 아티팩트 Claude → (있으면) Gemini 키 → Worker → 안내.
+- **남은 일(사용자)**: PC에서 `worker/`를 배포(`npx wrangler login` → `npm run deploy`)하고 나온 주소를 `content/feedback.json`에 넣기. 배포 후 한국어 품질 비교.
+
 ## 9. 다음 우선순위 제안
 
 1. 출처 링크 확인(§5) — 정확성 기준 충족에 필요
