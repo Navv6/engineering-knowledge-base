@@ -146,7 +146,7 @@ npm run test:e2e   → 35/35 통과 (Chromium, 데스크톱 1360px + 모바일 3
 1. 후보 선정 규칙: 공개된 설명집의 빠진 선행 개념을 최우선으로 채운다(`scripts/next-candidates.mjs`의 `pick`). 다음 순서: CS-ALG-001 → STAT-PROB-001 → 관계형 모델링 → ANN·HNSW.
 2. 간격 복습: 모든 이해 확인 문항에 "맞힘·헷갈림·틀림" 자가 채점. 1·3·7·21·60일 간격(Leitner). 오늘의 읽기 상단에 복습 카드, `#review`(오늘의 복습) 화면, 설명집별 채점 통계. "이해 완료"를 눌렀는데 안 맞힌 문항이 있으면 알려 줌(강제하지 않음).
 3. 분량: 하루 1편(사용자 지시: 목차가 쌓일 때까지).
-4. 30초 설명: 설명집마다 자기 말로 쓰는 칸 + Claude 피드백 버튼. 아티팩트의 `sample` 기능을 쓰며, 그 기능이 없는 곳(GitHub Pages 등)에서는 버튼을 숨기고 글만 저장. 피드백은 학습 목표·핵심 요약에 근거하도록 지시. 호출마다 사용량 발생.
+4. 30초 설명: 설명집마다 자기 말로 쓰는 칸 + Claude 피드백 버튼. 아티팩트의 `sample` 기능을 쓰며, 그 기능이 없는 곳(GitHub Pages 등)에서는 버튼을 숨기고 글만 저장. 피드백은 학습 목표·핵심 요약에 근거하도록 지시. 호출마다 사용량 발생. → **2026-12-09 변경(ADR-006, `feature/feedback-artifact`)**: GitHub Pages에서는 사용자가 학습 설정에 넣은 Gemini API 키(브라우저 localStorage `ekb.gemini.v1`에만 저장)로 피드백. 아티팩트 안에서는 계속 Claude `sample`.
 5. 프로젝트 프로필: `content/profile.json`. 사용자가 직접 사실을 적고 `verified_by_user`를 true로 바꾼 프로젝트만 설명집에서 사실로 인용. 현재 비어 있음.
 6. 주간 검수: 일요일 실행은 새 글 대신 그 주 글의 계산 예제 재검산·사실 점검·링크 확인(AUTOMATION.md §8). 링크 확인은 환경 네트워크에 문서 사이트가 허용되어야 동작.
 - 발견해 고친 결함: `.btn`의 display 규칙이 `hidden` 속성을 덮어써 GitHub Pages 판에서 숨긴 요소가 보이던 문제 → `[hidden]{display:none!important}` 추가.
@@ -247,6 +247,14 @@ dist/               빌드 결과(index.html, artifact.html)
 - 작업 브랜치 `feature/interactive-knowledge-engine`. main 병합·Artifact 게시·예약 작업 프롬프트 변경은 사용자 확인 대상(작업 지시서).
 - 중요 위험: 단일 HTML 13.87 MB(Artifact 한도 16 MB). 크기 대책이 필요(`docs/IKE_STATUS.md` 5절).
 - 메모: 저장소는 현재 GitHub에서 public으로 표시된다(이 문서 앞부분과 예약 작업 프롬프트의 "비공개" 표기와 다름).
+
+### 8-3. 30초 설명 피드백 엔진 변경 (2026-12-09, 브랜치 `feature/feedback-artifact`)
+
+- 배경: 단일 HTML 크기(Artifact 16 MB 한도), 사용자 결정 "학습 내용은 공개되어도 괜찮다", "Gemini 무료 API로".
+- 결과: Pages = 학습 + Gemini 피드백(BYOK), 아티팩트 = Claude 피드백(기존). 공통 프롬프트 `src/feedback-prompt.js`, REST 클라이언트 `src/gemini.js`(의존성 추가 없음), 학습 설정에 "AI 피드백(Gemini API)" 절. 결정·근거·미검증: `docs/decisions/ADR-006-feedback-engine.md`.
+- 중간 시안(피드백 전용 아티팩트)은 기록이 두 곳으로 나뉘어 폐기했다(커밋 기록에만 남음).
+- 사용자 할 일: Google AI Studio에서 키 발급 → Pages 학습 설정에 입력 → "연결 시험". 기존 아티팩트 기록은 내보내기 → Pages 가져오기.
+- main 병합, 예약 작업에서 아티팩트 게시 제거는 사용자 확인 대상.
 
 ## 9. 다음 우선순위 제안
 

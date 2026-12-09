@@ -5,6 +5,7 @@ import { mountViz, mountKnowledgeMap, DISCIPLINE_COLOR } from './viz.js';
 import { mountPlay } from './play.js';
 import { mountIvz } from './visualization/runtime.js';
 import { feedbackPrompt, feedbackError, EXPLAIN_MIN, EXPLAIN_MAX } from './feedback-prompt.js';
+import { loadGeminiConfig, saveGeminiConfig, clearGeminiConfig, geminiGenerate, GEMINI_DEFAULT_MODEL } from './gemini.js';
 
 const KB = JSON.parse(document.getElementById('kb-data').textContent);
 const ARTICLES = KB.articles.filter((a) => a.status === 'published');
@@ -249,7 +250,8 @@ function viewArticle(id) {
   <section class="explain"><h2><label for="explain">30초 설명</label></h2>
     <p class="muted small">면접관에게 30초 안에 설명한다고 생각하고 자기 말로 써 보세요. 학습 목표를 다 덮었는지가 기준입니다.</p>
     <textarea id="explain" rows="4" placeholder="예: Big-O는 입력이 커질 때 비용이 어떤 속도로 늘어나는지를 상수배를 빼고 비교하는 표기다. …"></textarea>
-    <div class="row"><button type="button" class="btn" id="explain-fb" hidden>Claude에게 피드백 받기</button>${KB.links?.feedback ? `<a class="btn" id="explain-go" href="${esc(KB.links.feedback)}#fb-${esc(a.id)}" target="_blank" rel="noopener noreferrer" hidden>피드백 페이지에서 받기 ↗</a>` : ''}<span class="muted small" id="explain-state" aria-live="polite"></span></div>
+    <div class="row"><button type="button" class="btn" id="explain-fb" hidden>Claude에게 피드백 받기</button><span class="muted small" id="explain-state" aria-live="polite"></span></div>
+    <p class="muted small" id="explain-setup" hidden>AI 피드백을 받으려면 <a href="#prefs">학습 설정</a>에서 Gemini API 키를 입력하세요(키는 이 브라우저에만 저장).</p>
     <div id="explain-out" class="feedback" aria-live="polite" hidden></div></section>
   <section class="notes"><h2><label for="notes">내 메모</label></h2><textarea id="notes" rows="4" placeholder="내 언어로 요약하거나, 면접에서 말할 문장을 적어 두세요."></textarea><p class="muted small" id="notes-state" aria-live="polite"></p></section>
   <nav class="pager" aria-label="이전·다음 학습">${prev ? `<a href="#a-${prev.id}" class="prev">← ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#a-${next.id}" class="next">${esc(next.title)} →</a>` : '<span></span>'}</nav>
@@ -287,22 +289,17 @@ function wireExplain(id) {
   const showFb = (fb) => { if (!fb) return; out.hidden = false; out.textContent = fb.text; st.textContent = `마지막 피드백 ${new Date(fb.at).toLocaleString('ko-KR')}`; };
   showFb(p.feedback);
   let t; ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => setProgress(id, { explanation: ta.value.slice(0, EXPLAIN_MAX) }), 600); });
-  // 피드백은 Claude 아티팩트의 sample 기능으로만 받는다. 학습 페이지(GitHub Pages 등)에서는
-  // 피드백 전용 아티팩트로 가는 링크를 보이고, 누르면 쓴 설명을 클립보드에 복사한다(기록 저장소가 서로 달라서).
+  // 피드백 엔진(ADR-006): Claude 아티팩트 안이면 sample 기능, 그 밖(GitHub Pages)이면 사용자가 넣은 Gemini 키.
+  // 아티팩트는 외부 호출을 막으므로 sample을 먼저 본다. 둘 다 없으면 설정 안내만 보인다.
   const tok = routeToken;
-  const go = $('#explain-go');
-  (window.claude?.use ? window.claude.use('sample') : Promise.resolve(null)).then((sample) => {
+  (window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null)).then((sample) => {
     if (tok !== routeToken) return;
-    if (!sample) {
-      if (!go) return;
-      go.hidden = false;
-      go.addEventListener('click', async () => {
-        const text = ta.value.trim();
-        if (!text) return;
-        try { await navigator.clipboard.writeText(text); st.textContent = '설명을 복사했습니다. 피드백 페이지에 붙여넣으세요.'; } catch { st.textContent = '복사하지 못했습니다. 피드백 페이지에서 다시 써 주세요.'; }
-      });
-      return;
-    }
+    const gem = sample ? null : loadGeminiConfig();
+    if (!sample && !gem) { $('#explain-setup').hidden = false; return; }
+    const engine = sample
+      ? (prompt, onText) => sample(prompt, { onText: ({ text: tx }) => onText(tx), cache: false })
+      : (prompt, onText) => geminiGenerate(gem, prompt, { onText });
+    btn.textContent = sample ? 'Claude에게 피드백 받기' : 'Gemini에게 피드백 받기';
     btn.hidden = false;
     btn.addEventListener('click', async () => {
       const text = ta.value.trim();
@@ -310,13 +307,15 @@ function wireExplain(id) {
       setProgress(id, { explanation: text.slice(0, EXPLAIN_MAX) });
       btn.disabled = true; st.textContent = '피드백을 받는 중…'; out.hidden = false; out.textContent = '';
       try {
-        const res = await sample(feedbackPrompt(a, text), { onText: ({ text: tx }) => { out.textContent = tx; }, cache: false });
+        const res = await engine(feedbackPrompt(a, text), (tx) => { if (tok === routeToken) out.textContent = tx; });
         const fb = { text: res.text, at: new Date().toISOString() };
-        setProgress(id, { feedback: fb }); showFb(fb);
+        setProgress(id, { feedback: fb });
+        if (tok === routeToken) showFb(fb);
       } catch (e) {
+        if (tok !== routeToken) return;
         out.textContent = '';
         out.hidden = true;
-        st.textContent = feedbackError(e);
+        st.textContent = sample ? feedbackError(e) : e.message;
         if (e?.code === 'not_granted') btn.hidden = true;
       } finally { btn.disabled = false; }
     });
@@ -550,6 +549,21 @@ function viewPrefs() {
     </fieldset>
     <p class="muted small" id="pf-msg" aria-live="polite"></p>
   </form>
+  <section class="prefs" id="prefs-ai"><h2>AI 피드백(Gemini API)</h2>
+    <p class="small">설명집의 "30초 설명"을 Google Gemini가 학습 목표·핵심 요약에 비추어 평가합니다. Google AI Studio에서 발급한 본인 API 키를 넣으세요.</p>
+    <ul class="small muted">
+      <li>키는 <b>이 브라우저(localStorage)에만</b> 저장됩니다. 저장소·사이트·학습 기록 내보내기에는 들어가지 않으며, 다른 기기에서는 다시 입력해야 합니다.</li>
+      <li>피드백을 누를 때만 학습 목표, 핵심 요약, 내가 쓴 설명을 Google에 보냅니다. 무료 등급에서는 Google이 입력·응답을 제품 개선에 쓸 수 있으니 개인정보는 쓰지 마세요.</li>
+      <li>Claude 아티팩트에서 열면 이 설정 대신 Claude가 피드백합니다.</li>
+    </ul>
+    <p class="small">현재: <b id="ai-status">${loadGeminiConfig() ? `키 저장됨 · 모델 ${esc(loadGeminiConfig().model)}` : '키 없음'}</b></p>
+    <div class="ai-grid">
+      <label for="ai-key">API 키<input id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="${loadGeminiConfig() ? '저장됨(바꾸려면 새 키 입력)' : 'AIza…'}"></label>
+      <label for="ai-model">모델<input id="ai-model" type="text" autocomplete="off" spellcheck="false" value="${esc(loadGeminiConfig()?.model || GEMINI_DEFAULT_MODEL)}"></label>
+    </div>
+    <div class="row"><button type="button" class="btn" id="ai-save">저장</button><button type="button" class="btn ghost" id="ai-test">연결 시험</button><button type="button" class="btn ghost" id="ai-clear">키 삭제</button></div>
+    <p class="muted small" id="ai-msg" aria-live="polite"></p>
+  </section>
   <section class="prefs"><h2>저장과 백업</h2>
     <p>현재 저장 위치: <b>${modeText}</b></p>
     <p class="muted small">학습 상태 ${counts.progress}건 · 공고 근거 ${counts.evidence}건 · 읽기 기록 ${counts.reads}건. 콘텐츠가 갱신되어도 학습 상태는 문서 ID로 연결되어 유지됩니다.</p>
@@ -563,6 +577,27 @@ function viewPrefs() {
   </section>`;
 }
 function wirePrefs() {
+  const aiMsg = $('#ai-msg');
+  const aiStatus = () => { const c = loadGeminiConfig(); $('#ai-status').textContent = c ? `키 저장됨 · 모델 ${c.model}` : '키 없음'; $('#ai-key').placeholder = c ? '저장됨(바꾸려면 새 키 입력)' : 'AIza…'; };
+  $('#ai-save').addEventListener('click', () => {
+    const cur = loadGeminiConfig();
+    const key = $('#ai-key').value.trim() || cur?.key || '';
+    try {
+      const ok = saveGeminiConfig({ key, model: $('#ai-model').value });
+      $('#ai-key').value = '';
+      aiMsg.textContent = ok ? '저장했습니다. "연결 시험"으로 확인하세요.' : '브라우저 저장소가 막혀 키를 저장하지 못했습니다.';
+    } catch (e) { aiMsg.textContent = e.message; }
+    aiStatus();
+  });
+  $('#ai-test').addEventListener('click', async (e) => {
+    const c = loadGeminiConfig();
+    if (!c) { aiMsg.textContent = '먼저 키를 저장하세요.'; return; }
+    e.target.disabled = true; aiMsg.textContent = '시험 중…';
+    try { await geminiGenerate(c, '연결 시험이다. "확인"이라고만 답하라.'); aiMsg.textContent = `연결됨(${c.model}).`; }
+    catch (err) { aiMsg.textContent = err.message; }
+    finally { e.target.disabled = false; }
+  });
+  $('#ai-clear').addEventListener('click', () => { clearGeminiConfig(); $('#ai-key').value = ''; aiMsg.textContent = '이 브라우저에서 키를 지웠습니다.'; aiStatus(); });
   const form = $('#prefs-form');
   form.addEventListener('change', () => {
     store.update((s) => {
