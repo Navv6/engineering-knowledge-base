@@ -381,7 +381,7 @@ await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설�
     assert((await card.locator('.note-shelf-badge').textContent()) === '제조', `${name} 카드 제조 배지 누락`);
   }
   const finance = industry.locator('.domain-shelf[data-shelf="금융"]');
-  await finance.getByText('지급결제', { exact: false }).click();
+  await finance.locator('summary').filter({ hasText: '지급결제' }).click();
   const cardPayment = finance.locator('.note-card').filter({ hasText: 'IND-PAY-001' });
   await cardPayment.waitFor();
   assert((await cardPayment.locator('.note-shelf-badge').textContent()) === '금융', '카드 지급결제 금융 배지 누락');
