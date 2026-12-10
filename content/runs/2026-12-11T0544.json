@@ -1,0 +1,19 @@
+{
+  "run_id": "2026-12-11T0544",
+  "kind": "daily",
+  "trigger": "schedule",
+  "started_at": "2026-12-10T20:44:00Z",
+  "finished_at": "2026-12-10T21:25:00Z",
+  "status": "success",
+  "created": [
+    "DE-ORCH-001"
+  ],
+  "updated": [],
+  "drafts": [],
+  "skipped": [],
+  "errors": [],
+  "created_count": 1,
+  "updated_count": 0,
+  "skipped_count": 0,
+  "notes": "pick: workflow-orchestration(DE-ORCH-001) — 선행 구멍 없음, 마지막 남은 후보(engineering). 선행 DE-PIPE-001·MATH-GRAPH-001 공개됨. 계산값 node로 재확인: 예제 1 칸 알고리즘 순서 A,B,C,D,E,F,G; ES/EF A0/10 B0/15 C10/30 D15/20 E30/40 F40/45 G45/50, 병렬 T=50·차례 70, 임계 경로 A→C→E→F→G, B→D 여유 10분; dC=5→40, dB=25→50, dB=30→55; G→A 간선 추가 시 정렬 2개(B,D)만 → 순환 판정. 예제 2 p=0.2: n=0 0.8, n=1 0.96, n=3 0.9984; 백오프 대기 1·2·4 합 7=b(2^3−1); C부터 재실행 40분 vs 전체 50분. 예제 3 백필 N=7,t=50: k=1 350, k=3 150, k=7 50분. 12절 Q2 E=4→44, C=12→42. runjs @expect 4개(dB=15,dC=20→50 / dC=5→40 / dB=25→50 / dB=30→55) 검증 통과. 출처 확인: https://www.postgresql.org/docs/current/explicit-locking.html HTTP 200, 제목 'PostgreSQL: Documentation: 19: 13.3. Explicit Locking', 13.3.5 Advisory Locks 본문에서 애플리케이션 정의 의미의 잠금·시스템이 강제하지 않음·세션/트랜잭션 수준 두 방식·세션 수준 잠금은 명시적 해제나 세션 종료까지 유지·세션 종료 시 자동 정리·테이블 플래그보다 빠르고 bloat 없음 확인. airflow.apache.org(DNS 차단), docs.dagster.io·docs.prefect.io·docs.github.com·docs.python.org·man7.org(403)은 이 세션 네트워크 정책에서 접속 불가 → 트리거 규칙 이름, 데이터 구간·logical date 정의, catchup 기본값 등 제품·버전 세부는 본문에 '확인 필요' 표시. 교재·논문은 서지 정보만(Kleppmann 2017 10장, Beyer 외 2016 SRE 24장, Kahn 1962 CACM 5(11), Kelley·Walker 1959, Harenslak·de Ruiter 2021). 프로젝트 연결: 오케스트레이터 사용 기록 없음 명시; Preflight 동기화 일렬 DAG·지문 확인 단계 중단·재업로드 멱등성·업로드 단위 되돌리기·배포 스크립트 거부 규칙; DeepVi 매일 뉴스 수집(실행 도구·백필 기록 없음 → 점검 질문); STT 평가 파이프라인(실패 지점 재개 기록 없음 → 점검 질문). 생성 스크립트가 UTC 날짜(12-10)를 넣어 KST 12-11로 고침. KaTeX 경고(구간 표기 $[$…$)$) 제거. 푸시 직전 main에 커리큘럼 32개 확장 커밋(1ce9bbd)이 들어와 rebase 후 재검증. open_reviews 없음. 다음 후보: INT-API-001(engineering 남은 32개)."
+}
