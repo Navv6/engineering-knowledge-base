@@ -362,6 +362,7 @@ await check('기술 동향: 기준일·유효기간 표시, 설명집 연결, �
 await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설명집과 양방향 연결, Library 필터', async () => {
   await page.goto(`${BASE}#domain`);
   const industry = page.locator('.domain-field[data-disc="IND"]');
+  assert(await industry.locator('h2 .chip').count() === 0, '산업 도메인 제목에 업종 배지가 표시됨');
   const common = industry.locator('.domain-shelf[data-shelf="공통"]');
   const manufacturing = industry.locator('.domain-shelf[data-shelf="제조"]');
   await common.getByText('시스템과 데이터', { exact: false }).click();

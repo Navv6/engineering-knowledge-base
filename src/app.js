@@ -80,7 +80,8 @@ function viewDomain() {
     const notes = NOTES.filter((a) => CON[a.concept].discipline === d);
     const planned = KB.concepts.filter((c) => c.discipline === d && !ART_BY_CONCEPT[c.id]);
     if (!notes.length && !planned.length) return '';
-    return `<section class="domain-field" data-disc="${d}"><h2>${discChip(d)} <small class="muted">노트 ${notes.length}편</small></h2>
+    const fieldTitle = d === 'IND' ? esc(KB.disciplines[d].ko) : discChip(d);
+    return `<section class="domain-field" data-disc="${d}"><h2>${fieldTitle} <small class="muted">노트 ${notes.length}편</small></h2>
       ${d === 'IND' ? renderDomainShelves(notes) : notes.length ? `<div class="cards">${notes.map(noteCard).join('')}</div>` : ''}
       ${planned.length ? `<p class="small muted">준비 중: ${planned.map((c) => esc(c.title_ko)).join(', ')}</p>` : ''}</section>`;
   }).join('');
