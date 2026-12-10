@@ -77,6 +77,8 @@ const body = `${fs.readFileSync(path.join(ROOT, 'src/body.html'), 'utf8')}
 ${bundle}
 </script>`;
 
+// 파비콘: SVG는 페이지에 직접 넣고(요청 0회), iOS 홈 화면용 PNG는 파일로 둔다. 아티팩트는 게시 도구가 아이콘을 따로 정한다.
+const faviconUri = `data:image/svg+xml,${encodeURIComponent(fs.readFileSync(path.join(ROOT, 'src/assets/favicon.svg'), 'utf8').trim())}`;
 const dist = path.join(ROOT, 'dist');
 fs.mkdirSync(dist, { recursive: true });
 fs.writeFileSync(path.join(dist, 'artifact.html'), `${head}\n${body}\n`);
@@ -85,6 +87,9 @@ fs.writeFileSync(path.join(dist, 'index.html'), `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="${faviconUri}">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b6a8c">
 ${head}
 </head>
 <body>
@@ -93,6 +98,7 @@ ${body}
 </html>
 `);
 fs.writeFileSync(path.join(dist, '.nojekyll'), '');
+fs.copyFileSync(path.join(ROOT, 'src/assets/apple-touch-icon.png'), path.join(dist, 'apple-touch-icon.png'));
 // Cloudflare Worker 정적 파일 업로드에서 제외(아티팩트 전용판·GitHub Pages 전용 파일). ADR-008
 fs.writeFileSync(path.join(dist, '.assetsignore'), 'artifact.html\n.nojekyll\nsource-manifest.json\n');
 

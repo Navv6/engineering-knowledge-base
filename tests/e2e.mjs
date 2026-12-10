@@ -60,6 +60,10 @@ const { ctx, page, errors } = await newPage(browser);
 
 await check('첫 화면(오늘의 읽기) 렌더링, 두 트랙 추천 표시', async () => {
   await page.goto(BASE);
+  const icon = await page.getAttribute('link[rel="icon"]', 'href');
+  assert(icon?.startsWith('data:image/svg+xml,') && decodeURIComponent(icon).includes('<svg'), '파비콘 없음');
+  const touch = await page.evaluate(async () => { const r = await fetch(document.querySelector('link[rel="apple-touch-icon"]').href); return [r.status, r.headers.get('content-type')]; });
+  assert(touch[0] === 200, `apple-touch-icon ${touch}`);
   await page.evaluate(() => window.__ekb.store.update((st) => { st.settings.reading_level = 3; })); // 아래 상세 검사는 심화 단계(전체 절) 기준
   await page.waitForSelector('h1:has-text("오늘의 읽기")');
   const lanes = await page.$$eval('.lane .card h3', (els) => els.map((e) => e.textContent));
