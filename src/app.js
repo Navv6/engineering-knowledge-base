@@ -37,7 +37,7 @@ function briefCard(a) {
 function notePlacement(a) {
   const tags = [...(a.tags || []), ...(CON[a.concept]?.tags || [])];
   const read = (prefix) => tags.find((tag) => tag.startsWith(prefix) && tag.slice(prefix.length).trim())?.slice(prefix.length).trim();
-  return { shelf: read('서재:'), chapter: read('목차:') };
+  return { shelf: read('서재:'), sector: read('업종:'), chapter: read('목차:') };
 }
 
 function noteShelfBadge(shelf) {
@@ -45,8 +45,9 @@ function noteShelfBadge(shelf) {
 }
 
 function articleDisciplineChip(a) {
-  const shelf = a.track === 'domain' ? notePlacement(a).shelf : null;
-  return shelf ? noteShelfBadge(shelf) : discChip(CON[a.concept].discipline);
+  const { shelf, sector } = a.track === 'domain' ? notePlacement(a) : {};
+  if (!shelf) return discChip(CON[a.concept].discipline);
+  return noteShelfBadge(shelf) + (sector ? `<span class="chip">${esc(sector)}</span>` : '');
 }
 
 function noteCard(a) {
@@ -57,20 +58,26 @@ function renderDomainShelves(notes) {
   const shelves = new Map();
   const unplaced = [];
   for (const note of notes) {
-    const { shelf, chapter } = notePlacement(note);
+    const { shelf, sector, chapter } = notePlacement(note);
     if (!shelf) { unplaced.push(note); continue; }
     if (!shelves.has(shelf)) shelves.set(shelf, new Map());
-    const chapters = shelves.get(shelf);
+    const sectors = shelves.get(shelf);
+    const sectorLabel = sector || '';
+    if (!sectors.has(sectorLabel)) sectors.set(sectorLabel, new Map());
+    const chapters = sectors.get(sectorLabel);
     const label = chapter || '기타 노트';
     if (!chapters.has(label)) chapters.set(label, []);
     chapters.get(label).push(note);
   }
   const names = [...shelves.keys()].sort((a, b) => Number(b === '공통') - Number(a === '공통') || a.localeCompare(b, 'ko'));
   const groups = names.map((shelf) => {
-    const chapters = [...shelves.get(shelf)];
-    const count = chapters.reduce((sum, [, group]) => sum + group.length, 0);
-    return `<section class="domain-shelf" data-shelf="${esc(shelf)}"><h3>${noteShelfBadge(shelf)} <small class="muted">노트 ${count}편</small></h3>
-      ${chapters.map(([chapter, group]) => `<details class="domain-chapter"><summary>${esc(chapter)} <small class="muted">${group.length}편</small></summary><div class="cards">${group.map(noteCard).join('')}</div></details>`).join('')}</section>`;
+    const sectors = [...shelves.get(shelf)].sort(([a], [b]) => a.localeCompare(b, 'ko'));
+    const count = sectors.reduce((sum, [, chapters]) => sum + [...chapters.values()].reduce((n, group) => n + group.length, 0), 0);
+    const sections = sectors.map(([sector, chapters]) => {
+      const contents = [...chapters].map(([chapter, group]) => `<details class="domain-chapter"><summary>${esc(chapter)} <small class="muted">${group.length}편</small></summary><div class="cards">${group.map(noteCard).join('')}</div></details>`).join('');
+      return sector ? `<section class="domain-sector" data-sector="${esc(sector)}"><h4>${esc(sector)}</h4>${contents}</section>` : contents;
+    }).join('');
+    return `<section class="domain-shelf" data-shelf="${esc(shelf)}"><h3>${noteShelfBadge(shelf)} <small class="muted">노트 ${count}편</small></h3>${sections}</section>`;
   }).join('');
   return groups + (unplaced.length ? `<div class="cards">${unplaced.map(noteCard).join('')}</div>` : '');
 }
