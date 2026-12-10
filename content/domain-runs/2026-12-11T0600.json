@@ -1,0 +1,16 @@
+{
+  "run_id": "2026-12-11T0600",
+  "agent": "gpt",
+  "started_at": "2026-12-10T20:58:17Z",
+  "finished_at": "2026-12-10T21:01:30Z",
+  "status": "success",
+  "created": [
+    "ECON-ACC-001"
+  ],
+  "drafts": [],
+  "concepts_added": [],
+  "reviews_opened": [],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "--domain pick: accounting-basics. 열린 검수 요청 0건. SEC와 IFRS Foundation 공식 출처 2건 및 가상 거래 계산 확인. 필수 검증 통과(단위 테스트 59건). 선택 E2E는 실행 가능한 Chromium 바이너리가 없어 시작하지 못함."
+}
