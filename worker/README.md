@@ -36,12 +36,12 @@ npx wrangler login
 npm run deploy
 ```
 
-- 처음이면 `workers.dev` 하위 도메인을 정하라고 물을 수 있습니다. 끝나면 `https://ekb.<하위도메인>.workers.dev`가 출력됩니다.
+- 처음이면 `workers.dev` 하위 도메인을 정하라고 물을 수 있습니다. 끝나면 `https://curio.<하위도메인>.workers.dev`가 출력됩니다.
 - `wrangler.jsonc`의 `d1_databases`에 `database_id`가 추가됐는지 확인하고 **커밋·푸시**합니다(비밀값 아님).
 
 ## 2. 자동 배포 연결 (Workers Builds)
 
-Cloudflare 대시보드 → **Workers & Pages** → `ekb` → **Settings** → **Build**에서 GitHub 저장소를 연결하고 아래처럼 지정합니다.
+Cloudflare 대시보드 → **Workers & Pages** → `curio` → **Settings** → **Build**에서 GitHub 저장소를 연결하고 아래처럼 지정합니다.
 
 | 항목 | 값 |
 |---|---|
@@ -49,6 +49,8 @@ Cloudflare 대시보드 → **Workers & Pages** → `ekb` → **Settings** → *
 | Root directory | `worker` |
 | Build command | `cd .. && npm ci && npm run build` |
 | Deploy command | `npx wrangler deploy` (기본값) |
+| 미리보기 빌드 | 끔(`preview_urls: false`) |
+| API 토큰 | 비워 두면 빌드용 토큰을 새로 만듦 |
 
 - 루트 디렉터리(`worker/`)의 의존성은 Workers Builds가 자동 설치하고, 빌드 명령이 상위 폴더에서 학습 페이지를 만듭니다.
 - 무료 플랜 빌드 시간은 월 3,000분입니다. 매일 설명집 1편이 추가되어도 충분합니다.
@@ -57,7 +59,7 @@ Cloudflare 대시보드 → **Workers & Pages** → `ekb` → **Settings** → *
 ## 3. Access 로그인
 
 1. Zero Trust가 꺼져 있으면 대시보드에서 먼저 켭니다(무료 플랜, 안내에 따라 팀 이름을 정함 → 팀 도메인 `https://<팀이름>.cloudflareaccess.com`).
-2. **Workers & Pages** → `ekb` → **Access** 탭 → **Protect this Worker behind Access** → **All traffic** → 정책에서 본인 이메일만 허용 → **Apply Access**.
+2. **Workers & Pages** → `curio` → **Access** 탭 → **Protect this Worker behind Access** → **All traffic** → 정책에서 본인 이메일만 허용 → **Apply Access**.
 3. **Zero Trust** → **Access controls** → **Applications** → 방금 생긴 앱 **Edit** → **Additional settings**에서 **Application Audience (AUD) Tag**를 복사합니다.
 4. `worker/wrangler.jsonc`의 `vars`에 넣고 커밋·푸시합니다(둘 다 비밀값 아님, 자동 배포가 반영).
 
@@ -90,5 +92,5 @@ Cloudflare 대시보드 → **Workers & Pages** → `ekb` → **Settings** → *
 
 - 요청: 하루 100,000회. 정적 파일은 무료·무제한. Workers AI: 하루 10,000 Neurons(초과 시 그날 실패, 요금 없음, UTC 0시 = 한국 오전 9시 초기화).
 - D1: 하루 읽기 500만 행·쓰기 10만 행, DB당 500 MB. 학습 기록은 계정당 1행이고, 연속 편집은 2.5초 단위로 묶어 씁니다.
-- 로그: **Workers & Pages** → `ekb` → **Logs**(observability 켜짐). AI 사용량: **AI** → **Workers AI**.
+- 로그: **Workers & Pages** → `curio` → **Logs**(observability 켜짐). AI 사용량: **AI** → **Workers AI**.
 - 로컬 검사: `npm run check`(로그인 없이 묶음·바인딩 확인). `npm run dev`는 `.dev.vars`에 `DEV_USER=본인이메일`을 넣으면 localhost에서만 로그인 없이 API를 시험할 수 있습니다(배포 주소에서는 무시).
