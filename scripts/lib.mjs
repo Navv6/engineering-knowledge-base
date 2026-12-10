@@ -13,21 +13,27 @@ import { TYPE_BY_ID } from '../src/visualization/catalog.js';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT = path.join(ROOT, 'content');
 
-export const TRACKS = ['foundations', 'engineering', 'trends'];
+export const TRACKS = ['foundations', 'engineering', 'trends', 'domain'];
 export const DIFFICULTIES = ['입문', '중급', '심화'];
 export const DEPTHS = ['L1', 'L2', 'L3', 'L4'];
 export const STATUSES = ['draft', 'review', 'published'];
 export const RELATION_TYPES = ['prerequisite', 'related', 'application'];
 export const VIZ_NAMES = ['bigo', 'vector3d', 'ci', 'btree3d', 'embed3d'];
-export const READING_RANGE = { foundations: [15, 30], engineering: [5, 15], trends: [5, 15] };
+export const READING_RANGE = { foundations: [15, 30], engineering: [5, 15], trends: [5, 15], domain: [8, 20] };
+// 도메인 노트(track: domain, content/domain/): 역사·심리·경제·산업 등 공학 밖 지식. GPT 예약 작업 담당(guides/DOMAIN_AUTOMATION.md)
+export const DOMAIN_DIR = 'domain';
+export const REVIEW_STATUSES = ['open', 'accepted', 'rejected', 'needs-human'];
+export const REVIEW_AUTHORS = ['gpt', 'claude', 'user'];
 // 명세 4장의 구조 중 반드시 있어야 하는 핵심 절(나머지는 해당 시 작성)
 export const REQUIRED_SECTIONS = ['한눈에 보기', '핵심 요약', '개념과 등장 배경', '가정·한계', '이해 확인', '선행·후속'];
 // 기술 동향 브리프(track: trends)의 필수 절: 기준일이 있는 최신 정보 + 기초 설명집 연결
 export const REQUIRED_SECTIONS_TRENDS = ['한눈에 보기', '핵심 요약', '무엇이 바뀌었나', '기초 설명집과의 연결', '한계·확인 필요', '이해 확인', '선행·후속'];
+// 도메인 노트의 필수 절: 사실과 해석을 구분하고, 다른 지식(공학 설명집 포함)으로 이어 준다
+export const REQUIRED_SECTIONS_DOMAIN = ['한눈에 보기', '핵심 요약', '배경과 맥락', '확실한 것과 논쟁 중인 것', '다른 지식과의 연결', '이해 확인'];
 // 절 제목 → 학습 단계. 1 입문(한눈에 보기·선행/후속), 2 기본, 3 심화(그 외)
 export function sectionLevel(title) {
   if (/한눈에 보기|선행·후속/.test(title)) return 1;
-  if (/무엇이 바뀌었나|기초 설명집과의 연결|직접 해보기|한계·확인 필요/.test(title)) return 2;
+  if (/무엇이 바뀌었나|기초 설명집과의 연결|직접 해보기|한계·확인 필요|배경과 맥락|확실한 것과 논쟁|다른 지식과의 연결/.test(title)) return 2;
   if (/핵심 요약|등장 배경|직관|단계별|계산|동작 예제|시각화|실무 사례|프로젝트와의 연결|가정·한계|흔한 오해|관계/.test(title)) return 2;
   return 3;
 }
@@ -199,18 +205,60 @@ export function renderArticleBody(body, articleId) {
   return { html, toc, questions, summaryHtml: sec1 ? sec1[1].trim() : '', summaryText, plain: stripTags(html.replace(/<div class="play-static">[\s\S]*?<\/div><\/div>/g, '</div>')), vizUsed, vizBlocks, mathCount: maths.length, plays };
 }
 
-export function loadContent() {
-  const graph = JSON.parse(fs.readFileSync(path.join(CONTENT, 'concepts.json'), 'utf8'));
-  const roles = JSON.parse(fs.readFileSync(path.join(CONTENT, 'roles.json'), 'utf8'));
-  const dir = path.join(CONTENT, 'articles');
-  const articles = fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => {
-    const src = fs.readFileSync(path.join(dir, f), 'utf8');
-    const { meta, body } = parseArticleSource(src, f);
-    return { file: f, meta, body };
+const readMd = (dirName) => {
+  const dir = path.join(CONTENT, dirName);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => {
+    const { meta, body } = parseArticleSource(fs.readFileSync(path.join(dir, f), 'utf8'), f);
+    return { file: f, dir: dirName, meta, body };
   });
+};
+
+/**
+ * 도메인 개념 파일(content/domain-concepts.json)을 공학 개념 그래프에 합친다.
+ * 두 예약 작업이 같은 파일을 고쳐 충돌하지 않도록 파일을 나눴다(Claude: concepts.json, GPT: domain-concepts.json).
+ * 도메인 학문 분류에는 group: "domain"을 붙여 화면·후보 선정에서 구분한다.
+ */
+export function mergeDomainGraph(graph, domain) {
+  if (!domain) return graph;
+  const disciplines = { ...graph.disciplines };
+  for (const [k, v] of Object.entries(domain.disciplines || {})) disciplines[k] = { ...v, group: 'domain' };
+  return { disciplines, concepts: [...graph.concepts, ...(domain.concepts || [])], relations: [...graph.relations, ...(domain.relations || [])], domainDisciplines: Object.keys(domain.disciplines || {}) };
+}
+
+export function loadContent() {
+  const base = JSON.parse(fs.readFileSync(path.join(CONTENT, 'concepts.json'), 'utf8'));
+  const dfile = path.join(CONTENT, 'domain-concepts.json');
+  const graph = mergeDomainGraph(base, fs.existsSync(dfile) ? JSON.parse(fs.readFileSync(dfile, 'utf8')) : null);
+  const roles = JSON.parse(fs.readFileSync(path.join(CONTENT, 'roles.json'), 'utf8'));
+  const articles = [...readMd('articles'), ...readMd(DOMAIN_DIR)];
   const pfile = path.join(CONTENT, 'profile.json');
   const profile = fs.existsSync(pfile) ? JSON.parse(fs.readFileSync(pfile, 'utf8')) : { projects: [] };
-  return { graph, roles, articles, profile };
+  const rdir = path.join(CONTENT, 'reviews');
+  const reviews = fs.existsSync(rdir) ? fs.readdirSync(rdir).filter((f) => f.endsWith('.json')).sort().map((f) => {
+    try { return { file: f, ...JSON.parse(fs.readFileSync(path.join(rdir, f), 'utf8')) }; } catch (e) { return { file: f, parseError: e.message }; }
+  }) : [];
+  return { graph, roles, articles, profile, reviews };
+}
+
+/** 교차 검수 요청(content/reviews/*.json, guides/REVIEWS.md) 검증 */
+export function validateReviews(reviews, articleIds) {
+  const errors = [];
+  const req = ['id', 'from', 'target', 'location', 'current', 'proposed', 'reason', 'evidence', 'status', 'created_at'];
+  for (const r of reviews) {
+    const tag = `검수 요청 ${r.file}`;
+    if (r.parseError) { errors.push(`${tag}: JSON 오류 — ${r.parseError}`); continue; }
+    for (const k of req) if (typeof r[k] !== 'string' || !r[k].trim()) errors.push(`${tag}: 필드 누락 ${k}`);
+    if (r.id && r.file !== `${r.id}.json`) errors.push(`${tag}: 파일명과 id 불일치`);
+    if (r.id && !/^RV-\d{8}-\d{2}$/.test(r.id)) errors.push(`${tag}: id 형식은 RV-YYYYMMDD-NN`);
+    if (r.status && !REVIEW_STATUSES.includes(r.status)) errors.push(`${tag}: status는 ${REVIEW_STATUSES.join('|')}`);
+    if (r.from && !REVIEW_AUTHORS.includes(r.from)) errors.push(`${tag}: from은 ${REVIEW_AUTHORS.join('|')}`);
+    if (r.target && !articleIds.has(r.target)) errors.push(`${tag}: 대상 문서 ${r.target}가 없음`);
+    if (r.status && r.status !== 'open') {
+      if (!r.resolution || typeof r.resolution.note !== 'string' || !r.resolution.note.trim() || !r.resolution.date) errors.push(`${tag}: 처리된 요청은 resolution { by, date, note } 필요`);
+    }
+  }
+  return errors;
 }
 
 /** 프로젝트 프로필 요약: 사용자가 확인(verified_by_user)한 프로젝트의 사실 수 */
@@ -256,7 +304,7 @@ export function prerequisiteDepth(nodes, edges) {
 }
 
 /** 전체 검증. 반환: { errors: [], warnings: [], rendered: Map(id → render) } */
-export function validateAll({ graph, roles, articles, profile = { projects: [] } }) {
+export function validateAll({ graph, roles, articles, profile = { projects: [] }, reviews = [] }) {
   const errors = [];
   const warnings = [];
   const conceptIds = new Set();
@@ -297,7 +345,9 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
   const scopeKeys = new Set();
   const rendered = new Map();
   const knownIds = new Set([...articles.map((a) => a.meta.id), ...graph.concepts.map((c) => c.planned_article).filter(Boolean)]);
-  for (const { file, meta, body } of articles) {
+  const domainDisc = new Set(graph.domainDisciplines || []);
+  const conceptById = new Map(graph.concepts.map((c) => [c.id, c]));
+  for (const { file, dir = 'articles', meta, body } of articles) {
     const tag = meta.id || file;
     const req = ['id', 'concept', 'track', 'title', 'title_en', 'difficulty', 'depth', 'reading_minutes', 'objectives', 'status', 'version', 'created_at', 'updated_at', 'sources'];
     const isDraft = meta.status !== 'published';
@@ -308,6 +358,11 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
     if (ids.has(meta.id)) errors.push(`${tag}: 문서 id 중복`);
     ids.add(meta.id);
     if (!conceptIds.has(meta.concept)) errors.push(`${tag}: 없는 개념 ${meta.concept}`);
+    // 도메인 노트 ↔ 도메인 개념 ↔ content/domain/ 은 서로 짝이 맞아야 한다(두 예약 작업의 담당 영역 구분)
+    const isDomainConcept = domainDisc.has(conceptById.get(meta.concept)?.discipline);
+    if (meta.track === 'domain' && !isDomainConcept) errors.push(`${tag}: 도메인 노트는 domain-concepts.json의 개념만 다룸`);
+    if (meta.track !== 'domain' && isDomainConcept) errors.push(`${tag}: 도메인 개념은 track "domain"으로만 씀`);
+    if ((meta.track === 'domain') !== (dir === DOMAIN_DIR)) errors.push(`${tag}: 도메인 노트는 content/domain/, 그 외는 content/articles/에 둠`);
     if (!TRACKS.includes(meta.track)) errors.push(`${tag}: 트랙 오류 ${meta.track}`);
     if (!DIFFICULTIES.includes(meta.difficulty)) errors.push(`${tag}: 난이도 오류 ${meta.difficulty}`);
     if (!Array.isArray(meta.depth) || !meta.depth.every((d) => DEPTHS.includes(d))) errors.push(`${tag}: 학습 깊이 오류`);
@@ -329,7 +384,7 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
       }
     }
     // 절 구조(동향 브리프는 별도 규칙)
-    const reqSecs = meta.track === 'trends' ? REQUIRED_SECTIONS_TRENDS : REQUIRED_SECTIONS;
+    const reqSecs = meta.track === 'trends' ? REQUIRED_SECTIONS_TRENDS : meta.track === 'domain' ? REQUIRED_SECTIONS_DOMAIN : REQUIRED_SECTIONS;
     for (const sec of reqSecs) if (!new RegExp(`^## \\d+\\. .*${sec}`, 'm').test(body)) errors.push(`${tag}: 필수 절 누락 "${sec}"`);
     if (meta.track === 'trends') {
       const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
@@ -348,6 +403,14 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
       }
       if (!(meta.sources || []).some((s) => s.url)) errors.push(`${tag}: 동향 브리프는 접속해 확인한 URL 출처가 1개 이상 필요`);
     }
+    if (meta.track === 'domain') {
+      for (const r of meta.related_articles || []) {
+        const target = articles.find((x) => x.meta.id === r);
+        if (!target || target.meta.status !== 'published') errors.push(`${tag}: related_articles의 ${r}는 공개된 문서가 아님`);
+      }
+      // 생활·건강: 개인 판단을 대신하지 않는다는 안내가 본문에 있어야 함(guides/fields/life-health.md)
+      if (conceptById.get(meta.concept)?.discipline === 'LIFE' && !/전문가/.test(body)) errors.push(`${tag}: 생활·건강 노트는 전문가 상담 안내가 필요`);
+    }
     // 본문이 참조하는 문서 ID가 실제로 존재(또는 계획)하는지
     for (const ref of body.matchAll(/\b([A-Z]{2,6}-[A-Z]{2,6}-\d{3})\b/g)) {
       if (!knownIds.has(ref[1])) errors.push(`${tag}: 존재하지 않는 문서 ID 참조 ${ref[1]}`);
@@ -356,7 +419,8 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
     try {
       const r = renderArticleBody(body, meta.id);
       rendered.set(meta.id, r);
-      if (r.questions.filter((q) => q.type !== 'easy').length < 3) errors.push(`${tag}: 이해 확인 문항이 3개 미만`);
+      const minQ = meta.track === 'domain' ? 2 : 3;
+      if (r.questions.filter((q) => q.type !== 'easy').length < minQ) errors.push(`${tag}: 이해 확인 문항이 ${minQ}개 미만`);
       if (r.questions.filter((q) => q.type === 'easy').length < 2) errors.push(`${tag}: 한눈에 보기의 쉬운 확인 질문(data-type="easy")이 2개 미만`);
       for (const q of r.questions) if (!/정답/.test(q.answer) || !/해설/.test(q.answer)) errors.push(`${tag}: 정답·해설이 없는 문항 — ${stripTags(q.question).slice(0, 30)}`);
       for (const v of r.vizUsed) if (!VIZ_NAMES.includes(v)) errors.push(`${tag}: 알 수 없는 시각화 ${v}`);
@@ -389,5 +453,6 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
       errors.push(`${tag}: 렌더링 실패 — ${e.message}`);
     }
   }
+  errors.push(...validateReviews(reviews, ids));
   return { errors, warnings, rendered };
 }

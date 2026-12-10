@@ -79,6 +79,37 @@ test('콘텐츠 전체 검증 통과 + 중복 문서 생성 거부', () => {
   assert.ok(validateAll(dup).errors.some((e) => e.includes('중복 생성 금지')));
 });
 
+test('도메인 노트: 개념·폴더·트랙 짝 검사, 필수 절, 생활·건강 안내 문구', () => {
+  const content = loadContent();
+  const note = content.articles.find((a) => a.meta.id === 'IND-ERP-001');
+  assert.ok(note && note.dir === 'domain' && note.meta.track === 'domain');
+  assert.ok(content.graph.domainDisciplines.includes('IND'));
+  const run = (mut) => { const c = structuredClone(content); mut(c); return validateAll(c).errors; };
+  // 도메인 노트를 공학 폴더에 두면 거부
+  assert.ok(run((c) => { c.articles.find((a) => a.meta.id === 'IND-ERP-001').dir = 'articles'; }).some((e) => e.includes('content/domain/')));
+  // 공학 개념으로 도메인 노트를 쓰면 거부
+  assert.ok(run((c) => { c.articles.find((a) => a.meta.id === 'IND-ERP-001').meta.concept = 'caching'; }).some((e) => e.includes('domain-concepts.json의 개념만')));
+  // 필수 절 누락
+  assert.ok(run((c) => { const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001'); a.body = a.body.replace('## 4. 확실한 것과 논쟁 중인 것', '## 4. 정리'); }).some((e) => e.includes('확실한 것과 논쟁 중인 것')));
+  // 생활·건강 분야는 전문가 상담 안내가 필요
+  assert.ok(run((c) => { const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001'); a.meta.concept = 'sleep-science'; a.body = a.body.replace(/전문가/g, '담당자'); }).some((e) => e.includes('전문가 상담')));
+  // related_articles는 공개 문서만
+  assert.ok(run((c) => { c.articles.find((a) => a.meta.id === 'IND-ERP-001').meta.related_articles = ['INT-FILE-001']; }).some((e) => e.includes('공개된 문서가 아님')));
+});
+
+test('교차 검수 요청: 형식·대상·처리 결과 검사', () => {
+  const content = loadContent();
+  const ok = { file: 'RV-20261212-01.json', id: 'RV-20261212-01', from: 'gpt', target: 'ME-SOLID-001', location: '§6', current: 'a', proposed: 'b', reason: 'r', evidence: 'e', status: 'open', created_at: '2026-12-12' };
+  const run = (reviews) => validateAll({ ...content, reviews }).errors;
+  assert.deepEqual(run([ok]), []);
+  assert.ok(run([{ ...ok, target: 'NO-SUCH-001' }]).some((e) => e.includes('대상 문서')));
+  assert.ok(run([{ ...ok, evidence: '' }]).some((e) => e.includes('evidence')));
+  assert.ok(run([{ ...ok, status: 'done' }]).some((e) => e.includes('status')));
+  assert.ok(run([{ ...ok, status: 'accepted' }]).some((e) => e.includes('resolution')));
+  assert.deepEqual(run([{ ...ok, status: 'accepted', resolution: { by: 'claude', date: '2026-12-13', note: '재계산 확인' } }]), []);
+  assert.ok(run([{ ...ok, file: 'x.json' }]).some((e) => e.includes('파일명')));
+});
+
 test('공고 매칭: 섹션별 필수/우대/미확인, 단어 경계', () => {
   const concepts = loadContent().graph.concepts;
   const jd = '주요 업무\nLLM 기반 서비스 개발\n자격요건\n- PostgreSQL 인덱스 설계 경험\n- RAG 파이프라인 구축 경험\n우대사항\n- 온톨로지 또는 Knowledge Graph 경험\n- MAX 성능 튜닝';

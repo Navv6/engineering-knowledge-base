@@ -21,7 +21,11 @@ const ORDER = curriculumOrder(ARTICLES, DEPTH, DISC_ORDER, CON);
 const INDEX = buildSearchIndex(ARTICLES, CON);
 const FOUNDATION_DISC = ['CS', 'MATH', 'STAT', 'OR'];
 const TYPE_KO = { concept: '개념 설명형', judgment: '선택 근거형', applied: '실무 응용형' };
-const TRACK_KO = { foundations: 'Foundations', engineering: 'Engineering', trends: '기술 동향' };
+const TRACK_KO = { foundations: 'Foundations', engineering: 'Engineering', trends: '기술 동향', domain: '도메인 노트' };
+// 도메인 노트: 공학 밖 지식(산업·경제·심리·역사 등). 학문 분류에 group: 'domain'이 붙는다(scripts/lib.mjs#mergeDomainGraph)
+const DOMAIN_DISC = Object.keys(KB.disciplines).filter((d) => KB.disciplines[d].group === 'domain');
+const NOTES = ARTICLES.filter((a) => a.track === 'domain').sort((a, b) => b.updated_at.localeCompare(a.updated_at) || a.id.localeCompare(b.id));
+const notesLinking = (id) => NOTES.filter((n) => (n.related_articles || []).includes(id));
 // 기술 동향 브리프: 기준일(as_of)·유효기간(valid_until)이 있는 최신 정보. 유효기간이 지나면 '재확인 필요'
 const BRIEFS = ARTICLES.filter((a) => a.track === 'trends').sort((a, b) => (b.as_of || '').localeCompare(a.as_of || ''));
 const todayYMD = () => new Date().toISOString().slice(0, 10);
@@ -29,6 +33,21 @@ const briefStale = (a) => a.valid_until && todayYMD() > a.valid_until;
 const briefBadge = (a) => `<span class="chip mono">기준일 ${esc(a.as_of)}</span>${briefStale(a) ? `<span class="pill warn" title="유효기간 ${esc(a.valid_until)}이 지났습니다. 내용이 바뀌었을 수 있습니다.">재확인 필요</span>` : `<span class="pill ok">유효 ~${esc(a.valid_until)}</span>`}`;
 function briefCard(a) {
   return `<article class="card brief-card"><p class="eyebrow mono">${a.id} · 기술 동향</p><h3><a href="#a-${a.id}">${esc(a.title)}</a></h3><div class="chips">${briefBadge(a)}${minutes(a)}</div><div class="prose small">${a.summaryHtml}</div><p class="small muted">이어지는 설명집: ${(a.related_articles || []).filter((id) => ART[id]).map((id) => `<a href="#a-${id}">${esc(ART[id].title)}</a>`).join(', ')}</p></article>`;
+}
+function noteCard(a) {
+  return `<article class="card note-card"><p class="eyebrow mono">${a.id} · ${esc(KB.disciplines[CON[a.concept].discipline].ko)}</p><h3><a href="#a-${a.id}">${esc(a.title)}</a></h3><div class="chips">${minutes(a)}<span class="chip mono">갱신 ${esc(a.updated_at)}</span>${statusPill(prog(a.id).status)}</div><div class="prose small">${a.summaryHtml}</div></article>`;
+}
+function viewDomain() {
+  const blocks = DOMAIN_DISC.map((d) => {
+    const notes = NOTES.filter((a) => CON[a.concept].discipline === d);
+    const planned = KB.concepts.filter((c) => c.discipline === d && !ART_BY_CONCEPT[c.id]);
+    if (!notes.length && !planned.length) return '';
+    return `<section class="domain-field" data-disc="${d}"><h2>${discChip(d)} <small class="muted">노트 ${notes.length}편</small></h2>
+      ${notes.length ? `<div class="cards">${notes.map(noteCard).join('')}</div>` : ''}
+      ${planned.length ? `<p class="small muted">준비 중: ${planned.map((c) => esc(c.title_ko)).join(', ')}</p>` : ''}</section>`;
+  }).join('');
+  return `<header class="page-head"><h1>도메인 노트</h1><p class="lede">공학 밖의 지식입니다. 산업·경제·심리·역사처럼 현장을 이해하는 데 필요한 배경을 분야별로 모읍니다. 사실과 해석을 나눠 쓰고, 관련된 공학 설명집으로 이어 줍니다.</p></header>
+  ${NOTES.length ? '' : '<p class="empty">아직 공개된 도메인 노트가 없습니다. 아래 준비 중인 주제부터 차례로 추가됩니다.</p>'}${blocks}`;
 }
 function viewTrends() {
   return `<header class="page-head"><h1>기술 동향</h1><p class="lede">지금 쓰이는 기술의 변화를 기준일과 함께 정리하고, 그 원리를 설명하는 기초·실무 설명집으로 연결합니다. 유효기간이 지난 브리프는 내용이 바뀌었을 수 있어 '재확인 필요'로 표시합니다.</p></header>
@@ -169,6 +188,7 @@ function viewToday() {
   ${(() => { const last = RUNS.find((r) => (r.created || []).length); return last ? `<p class="new-banner">최근 추가 <span class="mono">${esc(String(last.started_at).slice(0, 10))}</span> · ${last.created.filter((id) => ART[id]).map((id) => `<a href="#a-${id}">${esc(ART[id].title)}</a>`).join(', ')}</p>` : ''; })()}
   ${reviewCard()}
   ${BRIEFS.length ? `<section class="brief-today" aria-label="최신 기술 동향"><h2>최신 기술 동향 <small><a href="#trends">전체 보기</a></small></h2>${briefCard(BRIEFS[0])}</section>` : ''}
+  ${NOTES.length ? `<section class="brief-today" aria-label="최근 도메인 노트"><h2>최근 도메인 노트 <small><a href="#domain">전체 보기</a></small></h2>${noteCard(NOTES[0])}</section>` : ''}
   <section class="today-grid" aria-label="오늘의 추천">
     <div class="lane"><h2 class="lane-h">Foundations <small>선행 관계 순서</small></h2>${pick.foundations.map((x) => articleCard(x.article, { reason: x.reason })).join('')}${emptyF}</div>
     <div class="lane"><h2 class="lane-h">Engineering <small>직무·공고 우선순위</small></h2>${pick.engineering.map((x) => articleCard(x.article, { reason: x.reason })).join('')}${emptyE}</div>
@@ -203,7 +223,7 @@ function viewFoundations() {
 function viewEngineering() {
   const pr = priorities();
   const roles = store.state.settings.selected_roles;
-  const rows = pr.filter((r) => !FOUNDATION_DISC.includes(CON[r.concept_id].discipline));
+  const rows = pr.filter((r) => !FOUNDATION_DISC.includes(CON[r.concept_id].discipline) && !DOMAIN_DISC.includes(CON[r.concept_id].discipline));
   return `<header class="page-head"><h1>Engineering</h1><p class="lede">실무 기술과 목표 직무 요구 역량입니다. 선택한 직무(${roles.length ? KB.roles.filter((r) => roles.includes(r.id)).map((r) => esc(r.name)).join(', ') : '없음'})의 관련성, 수집한 공고 근거, 학습 상태로 정렬했습니다. 직무 선택은 Skill Gap 화면에서 바꿉니다.</p></header>
   <div class="cards">${ARTICLES.filter((a) => a.track === 'engineering').map((a) => articleCard(a, { reason: `우선순위 ${pr.find((r) => r.concept_id === a.concept)?.final ?? '—'}점` })).join('')}</div>
   <section><h2>전체 실무 개념</h2><div class="table-wrap"><table class="data"><thead><tr><th>개념</th><th>분야</th><th class="num">우선순위</th><th class="num">공고 근거</th><th>설명집</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${conceptLink(r.concept_id)}</td><td>${discChip(CON[r.concept_id].discipline)}</td><td class="num">${r.final}</td><td class="num">${r.frequency === null ? '<span class="muted">미확인</span>' : `${r.evidenceCount}건`}</td><td>${FIRST_ART[r.concept_id] ? statusPill(prog(FIRST_ART[r.concept_id].id).status) : '<span class="muted">준비 중</span>'}</td></tr>`).join('')}</tbody></table></div></section>`;
@@ -226,9 +246,11 @@ function viewArticle(id) {
     <div class="chips">${discChip(c.discipline)}<span class="chip">${a.difficulty}</span><span class="chip mono" title="학습 깊이 L1 개념 · L2 원리 · L3 판단 · L4 응용">${a.depth.join('·')}</span>${minutes(a)}<span class="chip mono">v${a.version} · 검증 ${a.verified_at}</span>${a.track === 'trends' ? briefBadge(a) : ''}</div>
   </header>
   ${a.track === 'trends' ? `<section class="brief-links" aria-label="이어지는 설명집"><h2>이 동향을 이해하는 데 필요한 설명집</h2><ul>${(a.related_articles || []).filter((id) => ART[id]).map((id) => `<li><a href="#a-${id}">${esc(ART[id].title)}</a> <span class="mono muted">${id}</span></li>`).join('')}</ul>${briefStale(a) ? '<p class="small"><span class="pill warn">재확인 필요</span> 유효기간이 지난 브리프입니다. 최신 공식 문서에서 다시 확인하세요.</p>' : ''}</section>` : ''}
+  ${a.track === 'domain' && (a.related_articles || []).some((id) => ART[id]) ? `<section class="brief-links" aria-label="이어지는 설명집"><h2>이어서 읽을 공학 설명집</h2><ul>${a.related_articles.filter((id) => ART[id]).map((id) => `<li><a href="#a-${id}">${esc(ART[id].title)}</a> <span class="mono muted">${id}</span></li>`).join('')}</ul></section>` : ''}
+  ${a.track !== 'domain' && notesLinking(a.id).length ? `<section class="brief-links" aria-label="관련 도메인 노트"><h2>이 주제와 이어지는 도메인 노트</h2><ul>${notesLinking(a.id).map((n) => `<li><a href="#a-${n.id}">${esc(n.title)}</a> <span class="mono muted">${n.id}</span></li>`).join('')}</ul></section>` : ''}
   <section class="learn-card" aria-label="학습 정보">
     <div><h2>학습 목표</h2><ul>${a.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></div>
-    <div><h2>선행 지식</h2><ul>${(a.prerequisites || []).map((o) => `<li>${esc(o)}</li>`).join('')}</ul><h2>관련 직무</h2><p>${(a.roles || []).map(esc).join(', ')}</p></div>
+    <div><h2>선행 지식</h2><ul>${(a.prerequisites || []).map((o) => `<li>${esc(o)}</li>`).join('')}</ul>${(a.roles || []).length ? `<h2>관련 직무</h2><p>${a.roles.map(esc).join(', ')}</p>` : ''}</div>
   </section>
   <section class="progress-bar" aria-label="내 학습 상태">
     <fieldset class="seg"><legend>학습 상태</legend>${STATUS_KEYS.map((k) => `<label><input type="radio" name="st" value="${k}" ${p.status === k ? 'checked' : ''}><span>${STATUS[k].ko}</span></label>`).join('')}</fieldset>
@@ -390,7 +412,7 @@ function viewLibrary() {
   <form class="filters" id="lib-form" role="search">
     <label class="grow" for="lib-q"><span class="sr-only">검색어</span><input id="lib-q" type="search" placeholder="예: 신뢰구간, cosine, B-Tree, 인덱스" value="${esc(libState.q)}" autocomplete="off"></label>
     <select id="lib-disc" aria-label="학문">${opt('', '모든 학문', libState.disc)}${DISC_ORDER.map((d) => opt(d, KB.disciplines[d].ko, libState.disc)).join('')}</select>
-    <select id="lib-track" aria-label="트랙">${opt('', '모든 트랙', libState.track)}${opt('foundations', 'Foundations', libState.track)}${opt('engineering', 'Engineering', libState.track)}${opt('trends', '기술 동향', libState.track)}</select>
+    <select id="lib-track" aria-label="트랙">${opt('', '모든 트랙', libState.track)}${opt('foundations', 'Foundations', libState.track)}${opt('engineering', 'Engineering', libState.track)}${opt('trends', '기술 동향', libState.track)}${opt('domain', '도메인 노트', libState.track)}</select>
     <select id="lib-diff" aria-label="난이도">${opt('', '모든 난이도', libState.diff)}${['입문', '중급', '심화'].map((d) => opt(d, d, libState.diff)).join('')}</select>
     <select id="lib-mins" aria-label="읽기 시간">${opt('', '모든 분량', libState.mins)}${opt('15', '15분 이하', libState.mins)}${opt('30', '30분 이하', libState.mins)}</select>
     <select id="lib-role" aria-label="직무">${opt('', '모든 직무', libState.role)}${roleNames.map((r) => opt(r, r, libState.role)).join('')}</select>
@@ -656,9 +678,9 @@ function wirePrefs() {
 /* ---------- 라우팅 ---------- */
 const ROUTES = {
   today: [viewToday], review: [() => { ivState.due = true; return viewInterview(); }, wireInterview], foundations: [viewFoundations], engineering: [viewEngineering], explore: [viewExplore, wireExplore],
-  gap: [viewGap, wireGap], interview: [viewInterview, wireInterview], library: [viewLibrary, wireLibrary], prefs: [viewPrefs, wirePrefs], trends: [viewTrends],
+  gap: [viewGap, wireGap], interview: [viewInterview, wireInterview], library: [viewLibrary, wireLibrary], prefs: [viewPrefs, wirePrefs], trends: [viewTrends], domain: [viewDomain],
 };
-const TITLES = { review: '오늘의 복습', today: '오늘의 읽기', foundations: 'Foundations', engineering: 'Engineering', explore: '개념 탐색', gap: 'Skill Gap', interview: 'Interview', library: 'Library', prefs: '학습 설정', trends: '기술 동향' };
+const TITLES = { review: '오늘의 복습', today: '오늘의 읽기', foundations: 'Foundations', engineering: 'Engineering', explore: '개념 탐색', gap: 'Skill Gap', interview: 'Interview', library: 'Library', prefs: '학습 설정', trends: '기술 동향', domain: '도메인 노트' };
 function route() {
   cleanup();
   let hash = decodeURIComponent(location.hash.slice(1)) || 'today';
@@ -703,7 +725,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); location.hash = 'library'; setTimeout(() => $('#lib-q')?.focus(), 30); }
 });
 $('#nav-search').addEventListener('submit', (e) => { e.preventDefault(); libState.q = $('#nav-q').value; if (location.hash === '#library') route(); else location.hash = 'library'; });
-document.querySelectorAll('.nav a[data-count]').forEach((a) => { const k = a.dataset.count; const n = k === 'foundations' ? ARTICLES.filter((x) => x.track === 'foundations').length : k === 'engineering' ? ARTICLES.filter((x) => x.track === 'engineering').length : k === 'interview' ? KB.questions.length : k === 'trends' ? BRIEFS.length : ARTICLES.length; a.querySelector('.count').textContent = n; });
+document.querySelectorAll('.nav a[data-count]').forEach((a) => { const k = a.dataset.count; const n = k === 'foundations' ? ARTICLES.filter((x) => x.track === 'foundations').length : k === 'engineering' ? ARTICLES.filter((x) => x.track === 'engineering').length : k === 'interview' ? KB.questions.length : k === 'trends' ? BRIEFS.length : k === 'domain' ? NOTES.length : ARTICLES.length; a.querySelector('.count').textContent = n; });
 $('#skip-link').addEventListener('click', () => main.focus());
 renderStorageBadge();
 route();

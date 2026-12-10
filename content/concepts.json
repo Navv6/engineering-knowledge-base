@@ -43,6 +43,14 @@
     "ME": {
       "ko": "기계공학",
       "en": "Mechanical Engineering"
+    },
+    "INT": {
+      "ko": "시스템 연동",
+      "en": "Systems Integration"
+    },
+    "SEC": {
+      "ko": "보안",
+      "en": "Security"
     }
   },
   "concepts": [
@@ -836,9 +844,7 @@
         "배포",
         "개발 서버",
         "운영 서버",
-        "컨테이너",
-        "Docker",
-        "CI/CD"
+        "컨테이너"
       ],
       "discipline": "OPS",
       "tags": [
@@ -1779,6 +1785,565 @@
         "cad"
       ],
       "planned_article": "ME-PART-001"
+    },
+    {
+      "id": "api-integration-patterns",
+      "title_ko": "API 연동 패턴",
+      "title_en": "API Integration Patterns",
+      "aliases": [
+        "재시도",
+        "타임아웃",
+        "멱등성",
+        "idempotency",
+        "backoff",
+        "지수 백오프"
+      ],
+      "discipline": "INT",
+      "tags": [
+        "연동",
+        "API",
+        "신뢰성"
+      ],
+      "planned_article": "INT-API-001"
+    },
+    {
+      "id": "webhooks-callbacks",
+      "title_ko": "웹훅과 이벤트 수신",
+      "title_en": "Webhooks",
+      "aliases": [
+        "webhook",
+        "콜백",
+        "서명 검증"
+      ],
+      "discipline": "INT",
+      "tags": [
+        "연동",
+        "이벤트"
+      ],
+      "planned_article": "INT-HOOK-001"
+    },
+    {
+      "id": "change-data-capture",
+      "title_ko": "변경 데이터 캡처",
+      "title_en": "Change Data Capture",
+      "aliases": [
+        "CDC",
+        "Debezium",
+        "로그 기반 복제",
+        "outbox 패턴"
+      ],
+      "discipline": "INT",
+      "tags": [
+        "연동",
+        "데이터베이스",
+        "스트리밍"
+      ],
+      "planned_article": "INT-CDC-001"
+    },
+    {
+      "id": "legacy-file-integration",
+      "title_ko": "레거시·파일 기반 연동",
+      "title_en": "Legacy and File-based Integration",
+      "aliases": [
+        "파일 연동",
+        "SFTP",
+        "엑셀 연동",
+        "ERP 연동",
+        "배치 파일"
+      ],
+      "discipline": "INT",
+      "tags": [
+        "연동",
+        "레거시",
+        "ERP"
+      ],
+      "planned_article": "INT-FILE-001"
+    },
+    {
+      "id": "data-sync-reconciliation",
+      "title_ko": "데이터 동기화와 대사",
+      "title_en": "Data Synchronization and Reconciliation",
+      "aliases": [
+        "데이터 동기화",
+        "증분 동기화",
+        "정합성 점검",
+        "원본 대조"
+      ],
+      "discipline": "INT",
+      "tags": [
+        "연동",
+        "정합성"
+      ],
+      "planned_article": "INT-SYNC-001"
+    },
+    {
+      "id": "data-contracts-schema-evolution",
+      "title_ko": "데이터 계약과 스키마 진화",
+      "title_en": "Data Contracts and Schema Evolution",
+      "aliases": [
+        "데이터 계약",
+        "data contract",
+        "스키마 진화",
+        "하위 호환성",
+        "schema registry"
+      ],
+      "discipline": "INT",
+      "tags": [
+        "연동",
+        "스키마"
+      ],
+      "planned_article": "INT-SCHEMA-001"
+    },
+    {
+      "id": "entity-resolution",
+      "title_ko": "엔터티 매칭",
+      "title_en": "Entity Resolution",
+      "aliases": [
+        "레코드 연결",
+        "record linkage",
+        "중복 식별",
+        "deduplication",
+        "마스터 데이터"
+      ],
+      "discipline": "INT",
+      "tags": [
+        "연동",
+        "데이터 품질"
+      ],
+      "planned_article": "INT-ER-001"
+    },
+    {
+      "id": "encryption-basics",
+      "title_ko": "암호화 기초",
+      "title_en": "Encryption Basics",
+      "aliases": [
+        "대칭키",
+        "비대칭키",
+        "공개키",
+        "AES",
+        "RSA",
+        "전송 중 암호화",
+        "저장 시 암호화"
+      ],
+      "discipline": "SEC",
+      "tags": [
+        "보안",
+        "암호"
+      ],
+      "planned_article": "SEC-CRYPTO-001"
+    },
+    {
+      "id": "tls-certificates",
+      "title_ko": "TLS와 인증서",
+      "title_en": "TLS and Certificates",
+      "aliases": [
+        "TLS",
+        "HTTPS 인증서",
+        "인증 기관",
+        "CA",
+        "인증서 체인",
+        "mTLS"
+      ],
+      "discipline": "OPS",
+      "tags": [
+        "네트워크",
+        "인증서"
+      ],
+      "planned_article": "OPS-TLS-001"
+    },
+    {
+      "id": "containers-docker",
+      "title_ko": "컨테이너와 Docker",
+      "title_en": "Containers and Docker",
+      "aliases": [
+        "Docker",
+        "컨테이너 이미지",
+        "Dockerfile"
+      ],
+      "discipline": "OPS",
+      "tags": [
+        "배포",
+        "컨테이너"
+      ],
+      "planned_article": "OPS-CTR-001"
+    },
+    {
+      "id": "kubernetes-basics",
+      "title_ko": "쿠버네티스 기초",
+      "title_en": "Kubernetes Basics",
+      "aliases": [
+        "Kubernetes",
+        "k8s",
+        "파드",
+        "오케스트레이션 플랫폼"
+      ],
+      "discipline": "OPS",
+      "tags": [
+        "배포",
+        "컨테이너"
+      ],
+      "planned_article": "OPS-K8S-001"
+    },
+    {
+      "id": "ci-cd",
+      "title_ko": "CI/CD",
+      "title_en": "Continuous Integration and Delivery",
+      "aliases": [
+        "지속적 통합",
+        "지속적 배포",
+        "GitHub Actions",
+        "빌드 파이프라인"
+      ],
+      "discipline": "OPS",
+      "tags": [
+        "배포",
+        "자동화"
+      ],
+      "planned_article": "OPS-CICD-001"
+    },
+    {
+      "id": "infrastructure-as-code",
+      "title_ko": "코드형 인프라",
+      "title_en": "Infrastructure as Code",
+      "aliases": [
+        "IaC",
+        "Terraform",
+        "선언형 인프라"
+      ],
+      "discipline": "OPS",
+      "tags": [
+        "클라우드",
+        "자동화"
+      ],
+      "planned_article": "OPS-IAC-001"
+    },
+    {
+      "id": "on-prem-airgap-deployment",
+      "title_ko": "온프레미스·폐쇄망 배포",
+      "title_en": "On-premises and Air-gapped Deployment",
+      "aliases": [
+        "온프레미스",
+        "폐쇄망",
+        "에어갭",
+        "air-gapped",
+        "사내 서버 배포"
+      ],
+      "discipline": "OPS",
+      "tags": [
+        "배포",
+        "고객 환경"
+      ],
+      "planned_article": "OPS-ONPREM-001"
+    },
+    {
+      "id": "sre-slo",
+      "title_ko": "SLA·SLO와 오류 예산",
+      "title_en": "SLOs and Error Budgets",
+      "aliases": [
+        "SLA",
+        "SLO",
+        "SLI",
+        "오류 예산",
+        "error budget",
+        "가용성 목표"
+      ],
+      "discipline": "OPS",
+      "tags": [
+        "운영",
+        "신뢰성"
+      ],
+      "planned_article": "OPS-SLO-001"
+    },
+    {
+      "id": "incident-response",
+      "title_ko": "장애 대응과 사후 검토",
+      "title_en": "Incident Response and Postmortems",
+      "aliases": [
+        "장애 대응",
+        "포스트모템",
+        "postmortem",
+        "온콜",
+        "on-call",
+        "RCA"
+      ],
+      "discipline": "OPS",
+      "tags": [
+        "운영",
+        "신뢰성"
+      ],
+      "planned_article": "OPS-INC-001"
+    },
+    {
+      "id": "document-parsing",
+      "title_ko": "문서 파싱",
+      "title_en": "Document Parsing",
+      "aliases": [
+        "OCR",
+        "PDF 파싱",
+        "표 추출",
+        "document AI",
+        "레이아웃 분석"
+      ],
+      "discipline": "AI",
+      "tags": [
+        "AI 적용",
+        "문서"
+      ],
+      "planned_article": "AI-DOC-001"
+    },
+    {
+      "id": "llm-security-guardrails",
+      "title_ko": "LLM 보안과 가드레일",
+      "title_en": "LLM Security and Guardrails",
+      "aliases": [
+        "프롬프트 인젝션",
+        "prompt injection",
+        "가드레일",
+        "jailbreak",
+        "탈옥"
+      ],
+      "discipline": "AI",
+      "tags": [
+        "AI 적용",
+        "보안"
+      ],
+      "planned_article": "AI-GUARD-001"
+    },
+    {
+      "id": "llm-cost-latency",
+      "title_ko": "LLM 비용·지연 관리",
+      "title_en": "LLM Cost and Latency",
+      "aliases": [
+        "토큰 비용",
+        "프롬프트 캐싱",
+        "모델 라우팅",
+        "지연 시간"
+      ],
+      "discipline": "AI",
+      "tags": [
+        "AI 적용",
+        "비용"
+      ],
+      "planned_article": "AI-COST-001"
+    },
+    {
+      "id": "tool-use-mcp",
+      "title_ko": "도구 호출과 MCP",
+      "title_en": "Tool Use and MCP",
+      "aliases": [
+        "Model Context Protocol",
+        "MCP 서버",
+        "도구 설계",
+        "도구 스키마"
+      ],
+      "discipline": "AI",
+      "tags": [
+        "AI 적용",
+        "에이전트"
+      ],
+      "planned_article": "AI-TOOL-001"
+    },
+    {
+      "id": "llm-observability",
+      "title_ko": "LLM 운영 관측",
+      "title_en": "LLM Observability",
+      "aliases": [
+        "LLM 트레이싱",
+        "회귀 평가",
+        "LLMOps",
+        "프롬프트 버전 관리"
+      ],
+      "discipline": "AI",
+      "tags": [
+        "AI 적용",
+        "운영"
+      ],
+      "planned_article": "AI-OPS-001"
+    },
+    {
+      "id": "requirements-discovery",
+      "title_ko": "요구사항 도출과 현장 인터뷰",
+      "title_en": "Requirements Discovery",
+      "aliases": [
+        "요구사항 도출",
+        "현장 인터뷰",
+        "discovery",
+        "업무 흐름 분석"
+      ],
+      "discipline": "PE",
+      "tags": [
+        "고객 대면",
+        "FDE"
+      ],
+      "planned_article": "PE-REQ-001"
+    },
+    {
+      "id": "poc-scoping",
+      "title_ko": "PoC 범위와 성공 기준",
+      "title_en": "PoC Scoping and Success Criteria",
+      "aliases": [
+        "개념 검증",
+        "파일럿",
+        "성공 기준",
+        "proof of concept"
+      ],
+      "discipline": "PE",
+      "tags": [
+        "고객 대면",
+        "FDE"
+      ],
+      "planned_article": "PE-POC-001"
+    },
+    {
+      "id": "adr-technical-decisions",
+      "title_ko": "기술 의사결정 기록",
+      "title_en": "Architecture Decision Records",
+      "aliases": [
+        "ADR",
+        "의사결정 기록",
+        "트레이드오프 분석"
+      ],
+      "discipline": "PE",
+      "tags": [
+        "고객 대면",
+        "설계"
+      ],
+      "planned_article": "PE-ADR-001"
+    },
+    {
+      "id": "technical-communication",
+      "title_ko": "기술 설명과 커뮤니케이션",
+      "title_en": "Technical Communication",
+      "aliases": [
+        "비전문가 설명",
+        "기술 문서",
+        "이해관계자 보고"
+      ],
+      "discipline": "PE",
+      "tags": [
+        "고객 대면",
+        "면접"
+      ],
+      "planned_article": "PE-COMM-001"
+    },
+    {
+      "id": "change-management-rollout",
+      "title_ko": "현장 도입과 변화 관리",
+      "title_en": "Rollout and Change Management",
+      "aliases": [
+        "롤아웃",
+        "사용자 교육",
+        "단계적 도입",
+        "변화 관리"
+      ],
+      "discipline": "PE",
+      "tags": [
+        "고객 대면",
+        "운영"
+      ],
+      "planned_article": "PE-ROLL-001"
+    },
+    {
+      "id": "access-control-rbac",
+      "title_ko": "권한 모델",
+      "title_en": "Access Control Models",
+      "aliases": [
+        "RBAC",
+        "ABAC",
+        "역할 기반 접근 제어",
+        "최소 권한"
+      ],
+      "discipline": "SEC",
+      "tags": [
+        "보안",
+        "권한"
+      ],
+      "planned_article": "SEC-AC-001"
+    },
+    {
+      "id": "multi-tenancy",
+      "title_ko": "멀티테넌시와 데이터 격리",
+      "title_en": "Multi-tenancy and Data Isolation",
+      "aliases": [
+        "멀티테넌시",
+        "multi-tenant",
+        "테넌트 격리",
+        "행 수준 보안"
+      ],
+      "discipline": "SEC",
+      "tags": [
+        "보안",
+        "SaaS"
+      ],
+      "planned_article": "SEC-TEN-001"
+    },
+    {
+      "id": "secrets-management",
+      "title_ko": "비밀 관리",
+      "title_en": "Secrets Management",
+      "aliases": [
+        "비밀 키 관리",
+        "API 키 관리",
+        "키 순환",
+        "vault"
+      ],
+      "discipline": "SEC",
+      "tags": [
+        "보안",
+        "운영"
+      ],
+      "planned_article": "SEC-SECRET-001"
+    },
+    {
+      "id": "privacy-data-governance",
+      "title_ko": "개인정보보호와 데이터 거버넌스",
+      "title_en": "Privacy and Data Governance",
+      "aliases": [
+        "개인정보보호법",
+        "GDPR",
+        "가명처리",
+        "데이터 거버넌스",
+        "보존 기간"
+      ],
+      "discipline": "SEC",
+      "tags": [
+        "보안",
+        "규정"
+      ],
+      "planned_article": "SEC-PRIV-001"
+    },
+    {
+      "id": "threat-modeling",
+      "title_ko": "위협 모델링",
+      "title_en": "Threat Modeling",
+      "aliases": [
+        "STRIDE",
+        "공격 표면",
+        "위협 분석"
+      ],
+      "discipline": "SEC",
+      "tags": [
+        "보안",
+        "설계"
+      ],
+      "planned_article": "SEC-THREAT-001"
+    },
+    {
+      "id": "audit-logging",
+      "title_ko": "감사 로그와 추적성",
+      "title_en": "Audit Logging and Traceability",
+      "aliases": [
+        "감사 로그",
+        "audit log",
+        "추적성",
+        "변경 이력"
+      ],
+      "discipline": "SEC",
+      "tags": [
+        "보안",
+        "운영"
+      ],
+      "planned_article": "SEC-AUDIT-001"
     }
   ],
   "relations": [
@@ -2636,6 +3201,321 @@
       "from": "me-stress-strain",
       "to": "me-part-dimensions",
       "type": "related"
+    },
+    {
+      "from": "rest-api-design",
+      "to": "api-integration-patterns",
+      "type": "prerequisite"
+    },
+    {
+      "from": "networking-http",
+      "to": "api-integration-patterns",
+      "type": "prerequisite"
+    },
+    {
+      "from": "api-integration-patterns",
+      "to": "webhooks-callbacks",
+      "type": "prerequisite"
+    },
+    {
+      "from": "event-driven",
+      "to": "webhooks-callbacks",
+      "type": "prerequisite"
+    },
+    {
+      "from": "transactions-acid",
+      "to": "change-data-capture",
+      "type": "prerequisite"
+    },
+    {
+      "from": "stream-processing",
+      "to": "change-data-capture",
+      "type": "prerequisite"
+    },
+    {
+      "from": "file-formats-encoding",
+      "to": "legacy-file-integration",
+      "type": "prerequisite"
+    },
+    {
+      "from": "data-pipeline-etl",
+      "to": "legacy-file-integration",
+      "type": "prerequisite"
+    },
+    {
+      "from": "data-pipeline-etl",
+      "to": "data-sync-reconciliation",
+      "type": "prerequisite"
+    },
+    {
+      "from": "transactions-acid",
+      "to": "data-sync-reconciliation",
+      "type": "prerequisite"
+    },
+    {
+      "from": "data-sync-reconciliation",
+      "to": "change-data-capture",
+      "type": "related"
+    },
+    {
+      "from": "relational-modeling",
+      "to": "data-contracts-schema-evolution",
+      "type": "prerequisite"
+    },
+    {
+      "from": "data-quality",
+      "to": "data-contracts-schema-evolution",
+      "type": "prerequisite"
+    },
+    {
+      "from": "edit-distance",
+      "to": "entity-resolution",
+      "type": "prerequisite"
+    },
+    {
+      "from": "data-quality",
+      "to": "entity-resolution",
+      "type": "prerequisite"
+    },
+    {
+      "from": "hash-functions",
+      "to": "encryption-basics",
+      "type": "prerequisite"
+    },
+    {
+      "from": "networking-http",
+      "to": "tls-certificates",
+      "type": "prerequisite"
+    },
+    {
+      "from": "encryption-basics",
+      "to": "tls-certificates",
+      "type": "prerequisite"
+    },
+    {
+      "from": "linux-shell",
+      "to": "containers-docker",
+      "type": "prerequisite"
+    },
+    {
+      "from": "process-thread-concurrency",
+      "to": "containers-docker",
+      "type": "prerequisite"
+    },
+    {
+      "from": "containers-docker",
+      "to": "kubernetes-basics",
+      "type": "prerequisite"
+    },
+    {
+      "from": "cloud-basics",
+      "to": "kubernetes-basics",
+      "type": "prerequisite"
+    },
+    {
+      "from": "git-version-control",
+      "to": "ci-cd",
+      "type": "prerequisite"
+    },
+    {
+      "from": "software-testing",
+      "to": "ci-cd",
+      "type": "prerequisite"
+    },
+    {
+      "from": "deployment-environments",
+      "to": "ci-cd",
+      "type": "prerequisite"
+    },
+    {
+      "from": "cloud-basics",
+      "to": "infrastructure-as-code",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ci-cd",
+      "to": "infrastructure-as-code",
+      "type": "prerequisite"
+    },
+    {
+      "from": "containers-docker",
+      "to": "on-prem-airgap-deployment",
+      "type": "prerequisite"
+    },
+    {
+      "from": "deployment-environments",
+      "to": "on-prem-airgap-deployment",
+      "type": "prerequisite"
+    },
+    {
+      "from": "observability",
+      "to": "sre-slo",
+      "type": "prerequisite"
+    },
+    {
+      "from": "stat-descriptive",
+      "to": "sre-slo",
+      "type": "prerequisite"
+    },
+    {
+      "from": "observability",
+      "to": "incident-response",
+      "type": "prerequisite"
+    },
+    {
+      "from": "sre-slo",
+      "to": "incident-response",
+      "type": "prerequisite"
+    },
+    {
+      "from": "file-formats-encoding",
+      "to": "document-parsing",
+      "type": "prerequisite"
+    },
+    {
+      "from": "llm-transformer",
+      "to": "document-parsing",
+      "type": "prerequisite"
+    },
+    {
+      "from": "document-parsing",
+      "to": "rag-retrieval-eval",
+      "type": "related"
+    },
+    {
+      "from": "prompt-structured-output",
+      "to": "llm-security-guardrails",
+      "type": "prerequisite"
+    },
+    {
+      "from": "web-security",
+      "to": "llm-security-guardrails",
+      "type": "prerequisite"
+    },
+    {
+      "from": "llm-transformer",
+      "to": "llm-cost-latency",
+      "type": "prerequisite"
+    },
+    {
+      "from": "caching",
+      "to": "llm-cost-latency",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ai-agent-state",
+      "to": "tool-use-mcp",
+      "type": "prerequisite"
+    },
+    {
+      "from": "rest-api-design",
+      "to": "tool-use-mcp",
+      "type": "prerequisite"
+    },
+    {
+      "from": "llm-evaluation",
+      "to": "llm-observability",
+      "type": "prerequisite"
+    },
+    {
+      "from": "observability",
+      "to": "llm-observability",
+      "type": "prerequisite"
+    },
+    {
+      "from": "requirements-discovery",
+      "to": "fde-solution-design",
+      "type": "related"
+    },
+    {
+      "from": "requirements-discovery",
+      "to": "poc-scoping",
+      "type": "prerequisite"
+    },
+    {
+      "from": "poc-scoping",
+      "to": "fde-solution-design",
+      "type": "related"
+    },
+    {
+      "from": "adr-technical-decisions",
+      "to": "fde-solution-design",
+      "type": "related"
+    },
+    {
+      "from": "technical-communication",
+      "to": "fde-solution-design",
+      "type": "related"
+    },
+    {
+      "from": "poc-scoping",
+      "to": "change-management-rollout",
+      "type": "prerequisite"
+    },
+    {
+      "from": "deployment-environments",
+      "to": "change-management-rollout",
+      "type": "prerequisite"
+    },
+    {
+      "from": "auth-oauth",
+      "to": "access-control-rbac",
+      "type": "prerequisite"
+    },
+    {
+      "from": "sets-logic",
+      "to": "access-control-rbac",
+      "type": "prerequisite"
+    },
+    {
+      "from": "access-control-rbac",
+      "to": "multi-tenancy",
+      "type": "prerequisite"
+    },
+    {
+      "from": "relational-modeling",
+      "to": "multi-tenancy",
+      "type": "prerequisite"
+    },
+    {
+      "from": "auth-oauth",
+      "to": "secrets-management",
+      "type": "prerequisite"
+    },
+    {
+      "from": "deployment-environments",
+      "to": "secrets-management",
+      "type": "prerequisite"
+    },
+    {
+      "from": "access-control-rbac",
+      "to": "privacy-data-governance",
+      "type": "prerequisite"
+    },
+    {
+      "from": "data-quality",
+      "to": "privacy-data-governance",
+      "type": "prerequisite"
+    },
+    {
+      "from": "web-security",
+      "to": "threat-modeling",
+      "type": "prerequisite"
+    },
+    {
+      "from": "access-control-rbac",
+      "to": "threat-modeling",
+      "type": "prerequisite"
+    },
+    {
+      "from": "observability",
+      "to": "audit-logging",
+      "type": "prerequisite"
+    },
+    {
+      "from": "access-control-rbac",
+      "to": "audit-logging",
+      "type": "prerequisite"
     }
   ]
 }

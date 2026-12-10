@@ -5,7 +5,7 @@
   --accent: #0b6a8c; --accent-soft: #c9e3ec; --accent-ink: #ffffff; --pencil: #a2591a; --node: #b9c7d1;
   --ok: #2c7a4b; --warn: #9a6400; --bad: #b2362b;
   --c1: #6b7c89; --c2: #2f86c8; --c3: #2c8a5a; --c4: #c27a1c; --c5: #b8456a; --c6: #6d4fc4;
-  --d-cs: #2f74c0; --d-math: #7b55c7; --d-stat: #c7671c; --d-se: #3f8a4f; --d-de: #138a8a; --d-ai: #c6436a; --d-ke: #8d7330; --d-or: #4a5bd0; --d-ops: #66788a; --d-pe: #a8478b; --d-me: #9c4f2e;
+  --d-cs: #2f74c0; --d-math: #7b55c7; --d-stat: #c7671c; --d-se: #3f8a4f; --d-de: #138a8a; --d-ai: #c6436a; --d-ke: #8d7330; --d-or: #4a5bd0; --d-ops: #66788a; --d-pe: #a8478b; --d-me: #9c4f2e; --d-int: #1d7fa8; --d-sec: #b23b3b; --d-ind: #6f7f1c; --d-econ: #2a7f62; --d-psy: #8559a5; --d-hist: #8a5a2b; --d-gen: #5f6b7a; --d-life: #c0447a;
   --font-ui: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --font-read: "Noto Serif KR", "AppleMyungjo", "Batang", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -17,7 +17,7 @@
     --accent: #56b6dc; --accent-soft: #17394a; --accent-ink: #06222e; --pencil: #e3a463; --node: #3c4f5c;
     --ok: #5cc28a; --warn: #e0b04f; --bad: #f07a6e;
     --c1: #9aaab6; --c2: #5aa9e6; --c3: #5cc28a; --c4: #e8a54a; --c5: #e57a9c; --c6: #a58cf0;
-    --d-cs: #5c9ee6; --d-math: #a688ec; --d-stat: #ec9a52; --d-se: #6fbf7e; --d-de: #3fc1c1; --d-ai: #ee7798; --d-ke: #c8ab62; --d-or: #7e8cf0; --d-ops: #93a4b4; --d-pe: #d77cbc; --d-me: #e08a63;
+    --d-cs: #5c9ee6; --d-math: #a688ec; --d-stat: #ec9a52; --d-se: #6fbf7e; --d-de: #3fc1c1; --d-ai: #ee7798; --d-ke: #c8ab62; --d-or: #7e8cf0; --d-ops: #93a4b4; --d-pe: #d77cbc; --d-me: #e08a63; --d-int: #4fb3dc; --d-sec: #e57373; --d-ind: #a8b84e; --d-econ: #5cc49e; --d-psy: #b58ed6; --d-hist: #d29a62; --d-gen: #9aa6b4; --d-life: #ef7fae;
     color-scheme: dark;
   }
 }
@@ -26,7 +26,7 @@
   --accent: #56b6dc; --accent-soft: #17394a; --accent-ink: #06222e; --pencil: #e3a463; --node: #3c4f5c;
   --ok: #5cc28a; --warn: #e0b04f; --bad: #f07a6e;
   --c1: #9aaab6; --c2: #5aa9e6; --c3: #5cc28a; --c4: #e8a54a; --c5: #e57a9c; --c6: #a58cf0;
-  --d-cs: #5c9ee6; --d-math: #a688ec; --d-stat: #ec9a52; --d-se: #6fbf7e; --d-de: #3fc1c1; --d-ai: #ee7798; --d-ke: #c8ab62; --d-or: #7e8cf0; --d-ops: #93a4b4; --d-pe: #d77cbc; --d-me: #e08a63;
+  --d-cs: #5c9ee6; --d-math: #a688ec; --d-stat: #ec9a52; --d-se: #6fbf7e; --d-de: #3fc1c1; --d-ai: #ee7798; --d-ke: #c8ab62; --d-or: #7e8cf0; --d-ops: #93a4b4; --d-pe: #d77cbc; --d-me: #e08a63; --d-int: #4fb3dc; --d-sec: #e57373; --d-ind: #a8b84e; --d-econ: #5cc49e; --d-psy: #b58ed6; --d-hist: #d29a62; --d-gen: #9aa6b4; --d-life: #ef7fae;
   color-scheme: dark;
 }
 
@@ -394,3 +394,7 @@ table.ivz-static tr.ivz-sep th, table.ivz-static tr.ivz-sep td { border-top: 2px
 .ivz-assume ul { margin: .4rem 0; padding-left: 1.2rem; }
 .ex-detail button.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
 .ex-path li.done > button.linkish { color: var(--muted); }
+/* 도메인 노트 */
+.domain-field { margin: 22px 0; }
+.domain-field h2 { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; margin: 0 0 10px; }
+.domain-field h2 small { font-weight: 400; font-size: .85rem; }

@@ -359,6 +359,32 @@ await check('기술 동향: 기준일·유효기간 표시, 설명집 연결, �
   assert(!errors.length, errors.join(' | '));
 });
 
+await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설명집과 양방향 연결, Library 필터', async () => {
+  await page.goto(`${BASE}#domain`);
+  await page.waitForSelector('.domain-field[data-disc="IND"] .note-card');
+  assert((await page.locator('.domain-field[data-disc="IND"]').textContent()).includes('준비 중'), '준비 중 주제 표시 없음');
+  assert(Number(await page.locator('.nav a[href="#domain"] .count').textContent()) >= 1, '메뉴 개수 없음');
+  await page.goto(`${BASE}#a-IND-ERP-001`);
+  await page.waitForSelector('.art-head');
+  assert((await page.locator('.art-head .eyebrow').textContent()).includes('도메인 노트'), '트랙 표시 없음');
+  const fwd = await page.$$eval('.brief-links li a', (els) => els.map((e) => e.getAttribute('href')));
+  assert(fwd.includes('#a-DE-PIPE-001'), `이어지는 설명집 ${fwd.join(',')}`);
+  await page.goto(`${BASE}#a-DE-PIPE-001`);
+  await page.waitForSelector('.art-head');
+  const back = await page.$$eval('.brief-links li a', (els) => els.map((e) => e.getAttribute('href')));
+  assert(back.includes('#a-IND-ERP-001'), `역방향 연결 ${back.join(',')}`);
+  await page.goto(`${BASE}#library`);
+  await page.reload(); // 앞 테스트의 검색어·북마크 필터(메모리 상태) 초기화
+  await page.waitForSelector('#lib-track');
+  await page.selectOption('#lib-track', 'domain');
+  await page.waitForFunction(() => /^\d+편/.test(document.querySelector('#lib-count')?.textContent || ''));
+  const ids = await page.$$eval('#lib-results .card .id', (els) => els.map((e) => e.textContent));
+  assert(ids.length >= 1 && ids.some((t) => t.includes('IND-ERP-001')), `Library 결과 ${ids.join(',')}`);
+  await page.goto(`${BASE}#engineering`);
+  assert(!(await page.locator('main table').textContent()).includes('회계 기초'), 'Engineering 표에 도메인 개념이 섞임');
+  assert(!errors.length, errors.join(' | '));
+});
+
 await check('Interview: 전체 문항 표시, 유형 필터, 답 접힘', async () => {
   await page.goto(`${BASE}#interview`);
   const nQ = await page.evaluate(() => window.__ekb.KB.questions.length);

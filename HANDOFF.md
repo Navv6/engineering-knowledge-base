@@ -24,7 +24,7 @@
   - 대응 1: 라이브러리는 npm에서 같은 버전을 받아 빌드·테스트에 사용하고, 테스트 시 CDN 요청을 로컬 파일로 대체해 검증.
   - 대응 2: 출처 링크는 확인 가능한 것만 "링크 확인"으로 표시(§5).
 - 스케줄러: Claude Code 예약 작업 **"EKB daily reading"으로 연결함**(매일 05:44 KST, Git 기반, §6).
-- 저장소: https://github.com/Navv6/engineering-knowledge-base (비공개, 사용자가 생성)
+- 저장소: https://github.com/Navv6/engineering-knowledge-base (공개 저장소, 사용자가 생성)
 
 ## 2. 기술적 결정
 
@@ -124,7 +124,7 @@ npm run test:e2e   → 35/35 통과 (Chromium, 데스크톱 1360px + 모바일 3
 ## 6. 자동화(명세 8장) — 연결됨
 
 **구성 (2026-11-24 연결, 같은 날 Git 기반으로 전환)**
-- 원본 소스 단일 기준: GitHub `Navv6/engineering-knowledge-base`(비공개) `main`. 학습 페이지(아티팩트)는 빌드 결과만 게시하고 소스 사본은 두지 않는다(두 곳에 원본을 두면 어긋날 수 있어 제거).
+- 원본 소스 단일 기준: GitHub `Navv6/engineering-knowledge-base`(공개 저장소) `main`. 학습 페이지(아티팩트)는 빌드 결과만 게시하고 소스 사본은 두지 않는다(두 곳에 원본을 두면 어긋날 수 있어 제거).
 - 예약 작업: `EKB daily reading`, `CRON_TZ=Asia/Seoul 44 5 * * *`(매일 05:44 KST, 06시 전 갱신 완료 목표), 실행마다 새 클라우드 세션. 커넥터 없음(필요 없음).
 - 절차(예약 작업 프롬프트에 전체가 들어 있음, `AUTOMATION.md`는 상세 참고본):
   1. `add_repo`로 저장소 연결 → clone → `npm ci` → 빌드·단위 테스트
@@ -271,6 +271,15 @@ dist/               빌드 결과(index.html, artifact.html)
 - **2026-12-10 변경(사용자 "일반 웹처럼, 학습 내용은 공개·AI는 로그인 회원만")**: Access는 `/api`만 보호(self-hosted 앱, 이메일 일회용 코드), 사이트에 "로그인 / 가입"·로그아웃·오늘 사용량 표시, 사용자별 하루 AI 30회(`DAILY_LIMIT`), Gemini BYOK 제거(ADR-006 폐기). 상세는 ADR-008 변경 기록.
 - **남은 일(사용자)**: `worker/README.md` §3대로 Access 앱(`curio.<하위도메인>.workers.dev/api`) 생성 → 팀 도메인·AUD 태그를 `wrangler.jsonc`에 커밋. 기존 기록 내보내기→가져오기. 배포 후 한국어 피드백 품질 확인.
 - **사용자 확인 대상**: 예약 작업에서 아티팩트 게시 단계 제거, GitHub Pages 유지 여부.
+
+### 8-6. 도메인 노트 + 두 에이전트 분담 + 커리큘럼 확장 (2026-12-10)
+- 사용자 결정: 공학 설명집은 Claude 예약 작업, 공학 밖 도메인 노트(산업·경제·심리·역사·교양·생활)는 GPT(ChatGPT Plus 예약 작업, PR 제출). 목적은 Claude 사용량 절약과 지식 범위 확장(FDE 목표).
+- 구조: 도메인 개념 `content/domain-concepts.json`, 노트 `content/domain/`(track `domain`), 실행 기록 `content/domain-runs/`. 두 작업이 같은 파일을 고치지 않도록 분리. 규칙의 단일 기준은 `guides/`(분야별 가이드 = 분야 라우팅), `AGENTS.md`는 그곳을 가리킨다.
+- 검증: 도메인 노트 필수 절(한눈에 보기·핵심 요약·배경과 맥락·확실한 것과 논쟁 중인 것·다른 지식과의 연결·이해 확인), 문항 easy 2 + 일반 2, 폴더·개념·트랙 짝, LIFE 분야 전문가 안내, `related_articles`는 공개 문서만.
+- 교차 검수: `content/reviews/RV-*.json`(guides/REVIEWS.md). 상대 영역은 고치지 않고 근거를 붙인 요청만 남기며, 담당이 직접 검증해 accepted/rejected/needs-human으로 처리. `next-candidates`의 `open_reviews`로 확인.
+- 화면: 메뉴 "도메인 노트"(분야별 목록·준비 중 주제), 오늘의 읽기에 최근 노트, 노트 ↔ 공학 설명집 양방향 링크, Library 트랙 필터.
+- 커리큘럼: INT 7 · OPS 8 · AI 5 · PE 5 · SEC 7 = 32개 개념 추가(FDE 가중치로 우선순위). 겹치던 별칭 정리(DNS는 CS-NET-001 소관이라 새 개념은 TLS와 인증서로, Docker·CI/CD 별칭은 새 개념으로 이동).
+- 예시 노트: IND-ERP-001(GPT가 형식을 맞출 기준). PR 확인용 GitHub Actions `check`(build + unit) 추가.
 
 ## 9. 다음 우선순위 제안
 

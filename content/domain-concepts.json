@@ -1,0 +1,376 @@
+{
+  "_note": "도메인 노트(공학 밖 지식)의 개념 목록. GPT 예약 작업이 관리한다(guides/DOMAIN_AUTOMATION.md). 공학 개념은 concepts.json(Claude 담당)에 있다. 관계는 공학 개념을 가리켜도 된다.",
+  "disciplines": {
+    "IND": {
+      "ko": "산업 도메인",
+      "en": "Industry Domains"
+    },
+    "ECON": {
+      "ko": "경제·경영",
+      "en": "Economics & Business"
+    },
+    "PSY": {
+      "ko": "심리·사회",
+      "en": "Psychology & Society"
+    },
+    "HIST": {
+      "ko": "역사",
+      "en": "History"
+    },
+    "GEN": {
+      "ko": "교양·기타",
+      "en": "General Knowledge"
+    },
+    "LIFE": {
+      "ko": "생활·건강",
+      "en": "Life & Health"
+    }
+  },
+  "concepts": [
+    {
+      "id": "manufacturing-operations",
+      "title_ko": "제조 운영 기초",
+      "title_en": "Manufacturing Operations",
+      "aliases": [
+        "MES",
+        "생산 계획",
+        "생산 관리",
+        "제조 실행 시스템"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "제조",
+        "FDE 도메인"
+      ],
+      "planned_article": "IND-MFG-001"
+    },
+    {
+      "id": "bom-routing",
+      "title_ko": "BOM과 공정 라우팅",
+      "title_en": "Bill of Materials and Routing",
+      "aliases": [
+        "BOM",
+        "자재 명세서",
+        "공정 라우팅",
+        "라우팅"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "제조"
+      ],
+      "planned_article": "IND-BOM-001"
+    },
+    {
+      "id": "oee",
+      "title_ko": "설비종합효율",
+      "title_en": "Overall Equipment Effectiveness",
+      "aliases": [
+        "OEE",
+        "가동률",
+        "성능률",
+        "양품률"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "제조",
+        "지표"
+      ],
+      "planned_article": "IND-OEE-001"
+    },
+    {
+      "id": "quality-management-system",
+      "title_ko": "품질경영 체계",
+      "title_en": "Quality Management Systems",
+      "aliases": [
+        "ISO 9001",
+        "품질 비용",
+        "QMS",
+        "시정 조치"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "제조",
+        "품질"
+      ],
+      "planned_article": "IND-QMS-001"
+    },
+    {
+      "id": "supply-chain-management",
+      "title_ko": "공급망 관리 기초",
+      "title_en": "Supply Chain Management",
+      "aliases": [
+        "SCM",
+        "재고 관리",
+        "리드타임",
+        "채찍 효과"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "물류",
+        "FDE 도메인"
+      ],
+      "planned_article": "IND-SCM-001"
+    },
+    {
+      "id": "erp-business-flow",
+      "title_ko": "ERP의 구조와 업무 흐름",
+      "title_en": "ERP and Business Processes",
+      "aliases": [
+        "ERP",
+        "전사적 자원 관리",
+        "구매-생산-판매 흐름"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "기업 시스템",
+        "FDE 도메인"
+      ],
+      "planned_article": "IND-ERP-001"
+    },
+    {
+      "id": "accounting-basics",
+      "title_ko": "회계 기초",
+      "title_en": "Accounting Basics",
+      "aliases": [
+        "손익계산서",
+        "재무상태표",
+        "현금흐름표",
+        "복식부기"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "회계"
+      ],
+      "planned_article": "ECON-ACC-001"
+    },
+    {
+      "id": "unit-economics",
+      "title_ko": "단위 경제",
+      "title_en": "Unit Economics",
+      "aliases": [
+        "CAC",
+        "LTV",
+        "공헌이익",
+        "마진"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "사업 모델"
+      ],
+      "planned_article": "ECON-UNIT-001"
+    },
+    {
+      "id": "supply-and-demand",
+      "title_ko": "수요와 공급",
+      "title_en": "Supply and Demand",
+      "aliases": [
+        "수요 곡선",
+        "공급 곡선",
+        "가격 탄력성",
+        "균형 가격"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "미시경제"
+      ],
+      "planned_article": "ECON-MICRO-001"
+    },
+    {
+      "id": "saas-business-model",
+      "title_ko": "SaaS 사업 모델",
+      "title_en": "SaaS Business Model",
+      "aliases": [
+        "구독 모델",
+        "ARR",
+        "이탈률",
+        "churn"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "사업 모델",
+        "IT 산업"
+      ],
+      "planned_article": "ECON-SAAS-001"
+    },
+    {
+      "id": "cognitive-biases",
+      "title_ko": "인지 편향",
+      "title_en": "Cognitive Biases",
+      "aliases": [
+        "확증 편향",
+        "앵커링",
+        "가용성 휴리스틱",
+        "휴리스틱과 편향"
+      ],
+      "discipline": "PSY",
+      "tags": [
+        "심리",
+        "의사결정"
+      ],
+      "planned_article": "PSY-BIAS-001"
+    },
+    {
+      "id": "memory-and-learning",
+      "title_ko": "기억과 학습의 심리학",
+      "title_en": "Psychology of Memory and Learning",
+      "aliases": [
+        "망각 곡선",
+        "간격 반복",
+        "인출 연습",
+        "작업 기억"
+      ],
+      "discipline": "PSY",
+      "tags": [
+        "심리",
+        "학습"
+      ],
+      "planned_article": "PSY-MEM-001"
+    },
+    {
+      "id": "industrial-revolution",
+      "title_ko": "산업혁명",
+      "title_en": "Industrial Revolution",
+      "aliases": [
+        "1차 산업혁명",
+        "증기기관",
+        "공장제"
+      ],
+      "discipline": "HIST",
+      "tags": [
+        "근대사",
+        "기술사"
+      ],
+      "planned_article": "HIST-IND-001"
+    },
+    {
+      "id": "history-of-computing",
+      "title_ko": "컴퓨터의 역사",
+      "title_en": "History of Computing",
+      "aliases": [
+        "에니악",
+        "튜링",
+        "폰 노이만",
+        "컴퓨터 발전사"
+      ],
+      "discipline": "HIST",
+      "tags": [
+        "기술사"
+      ],
+      "planned_article": "HIST-COMP-001"
+    },
+    {
+      "id": "scientific-method",
+      "title_ko": "과학적 방법과 증거의 수준",
+      "title_en": "Scientific Method and Levels of Evidence",
+      "aliases": [
+        "반증 가능성",
+        "재현성",
+        "증거 수준",
+        "메타분석"
+      ],
+      "discipline": "GEN",
+      "tags": [
+        "과학 교양"
+      ],
+      "planned_article": "GEN-SCI-001"
+    },
+    {
+      "id": "sleep-science",
+      "title_ko": "수면의 과학",
+      "title_en": "Science of Sleep",
+      "aliases": [
+        "수면 주기",
+        "렘수면",
+        "일주기 리듬",
+        "수면 부족"
+      ],
+      "discipline": "LIFE",
+      "tags": [
+        "건강"
+      ],
+      "planned_article": "LIFE-SLEEP-001"
+    }
+  ],
+  "relations": [
+    {
+      "from": "manufacturing-operations",
+      "to": "bom-routing",
+      "type": "prerequisite"
+    },
+    {
+      "from": "manufacturing-operations",
+      "to": "oee",
+      "type": "prerequisite"
+    },
+    {
+      "from": "manufacturing-operations",
+      "to": "supply-chain-management",
+      "type": "prerequisite"
+    },
+    {
+      "from": "accounting-basics",
+      "to": "unit-economics",
+      "type": "prerequisite"
+    },
+    {
+      "from": "unit-economics",
+      "to": "saas-business-model",
+      "type": "prerequisite"
+    },
+    {
+      "from": "manufacturing-operations",
+      "to": "erp-business-flow",
+      "type": "related"
+    },
+    {
+      "from": "accounting-basics",
+      "to": "erp-business-flow",
+      "type": "related"
+    },
+    {
+      "from": "erp-business-flow",
+      "to": "legacy-file-integration",
+      "type": "related"
+    },
+    {
+      "from": "quality-management-system",
+      "to": "spc",
+      "type": "related"
+    },
+    {
+      "from": "oee",
+      "to": "stat-descriptive",
+      "type": "related"
+    },
+    {
+      "from": "supply-chain-management",
+      "to": "queueing-theory",
+      "type": "related"
+    },
+    {
+      "from": "cognitive-biases",
+      "to": "hypothesis-testing",
+      "type": "related"
+    },
+    {
+      "from": "scientific-method",
+      "to": "hypothesis-testing",
+      "type": "related"
+    },
+    {
+      "from": "scientific-method",
+      "to": "causal-inference",
+      "type": "related"
+    },
+    {
+      "from": "history-of-computing",
+      "to": "number-representation",
+      "type": "related"
+    },
+    {
+      "from": "industrial-revolution",
+      "to": "manufacturing-operations",
+      "type": "related"
+    }
+  ]
+}

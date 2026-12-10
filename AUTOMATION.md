@@ -3,7 +3,8 @@
 이 문서는 예약 실행(Claude Code 예약 작업)이 매번 따르는 절차다. 사람이 수동으로 실행할 때도 같은 순서를 따른다.
 원칙: **검증을 통과한 설명집만 공개한다. 정확성과 설명 깊이가 개수보다 우선이다. 코딩 과제나 프로젝트 제작을 학습 방식으로 넣지 않는다.**
 
-- 원본 소스(단일 기준): GitHub `Navv6/engineering-knowledge-base`의 `main` 브랜치 (비공개)
+- 원본 소스(단일 기준): GitHub `Navv6/engineering-knowledge-base`의 `main` 브랜치 (공개 저장소)
+- **담당 영역(2026-12-10)**: 이 절차(Claude)는 공학 설명집만 쓴다. 도메인 노트(`content/domain/`, `content/domain-concepts.json`)는 GPT 예약 작업이 `guides/DOMAIN_AUTOMATION.md`로 쓰며, 이 절차는 그 파일들을 고치지 않는다. 공통 규칙과 분야 라우팅은 `guides/README.md`.
 - 학습 페이지(아티팩트): https://claude.ai/artifact/9HaTcQsou8fb2sZbwC5F8q — 빌드 결과(`dist/artifact.html`)만 게시한다. 소스는 올리지 않는다.
 
 ## 1. 소스 준비
@@ -16,7 +17,9 @@
 
 - **일요일(KST)은 검수 모드**(§8)로 진행하고 새 설명집은 쓰지 않는다.
 - **토요일(KST)은 기술 동향 브리프 모드**(§3-2): 설명집 대신 브리프 1편을 쓴다. 확인 가능한 1차 출처(공식 공지·릴리스 노트·공식 문서)를 이번 실행에서 직접 열어 확인하지 못하면 브리프를 쓰지 말고 평소처럼 설명집 1편을 쓴다.
-- 그 외 요일은 **하루 1편**만 쓴다. `node scripts/next-candidates.mjs`의 `pick`을 쓴다.
+- **교차 검수 요청 먼저(2026-12-10 추가)**: `node scripts/next-candidates.mjs`의 `open_reviews`(공학 설명집 대상 요청)가 있으면 글을 쓰기 전에 최대 2건 처리한다. 요청을 그대로 믿지 말고 직접 재계산·대조한 뒤 `accepted`/`rejected`/`needs-human`으로 판정하고 `resolution`을 쓴다(`guides/REVIEWS.md` §3). 처리한 ID는 실행 기록 `notes`에 남긴다.
+- 그 외 요일은 **하루 1편**만 쓴다. `node scripts/next-candidates.mjs`의 `pick`을 쓴다. 도메인 개념은 후보에 나오지 않는다.
+  - 2026-12-10 커리큘럼 확장: 시스템 연동(INT), 인프라·운영(OPS), AI 프로덕션(AI), 고객 대면 실무(PE), 보안(SEC) 32개 개념을 `concepts.json`에 추가했다. 우선순위는 `roles.json`의 FDE 가중치(연동 90 > 실무 85 > AI 80 > 운영 70 > 보안 65)를 따른다.
   - 규칙: ① 이미 공개된 설명집의 빠진 선행 개념(커리큘럼 구멍)을 먼저 채운다 → ② 구멍이 없으면 공개 편수가 적은 트랙에서, 선행 개념이 이미 공개된 후보를 먼저 고른다(2026-11-25 추가).
   - `pick.has_draft`가 true면 새로 만들지 말고 그 초안을 이어서 완성한다.
 - 후보가 비면 명세 3.2절의 학문 분류에서 아직 없는 개념을 `content/concepts.json`에 추가한다(별칭 중복·일반적 단어 금지).
@@ -146,5 +149,6 @@ E2E는 2~4분 걸린다. 모두 통과해야 게시한다.
 2. 틀린 곳은 고치고 `version`을 1 올리며 `updated_at`을 오늘로 바꾼다. 확신할 수 없는 서술은 삭제하거나 "확인 필요"로 표시한다.
 3. 출처 URL이 열리면(네트워크 허용 시) 제목·내용이 본문 서술과 맞는지 확인해 `content/source-checks.json`에 `{ "ok": true, "date": "...", "note": "..." }`로 기록한다. 열리지 않거나 다르면 기록하지 않고 실행 기록 `notes`에 남긴다.
 4. viz 블록(§3-3)이 있는 글은 `checks` 기대값을 공식으로 다시 손계산하고, 본문 예제·`fallback` 문장과 숫자가 같은지, `assumptions`가 본문 한계 절과 어긋나지 않는지 본다. 시각화에 대한 개선 제안(새 유형·모델이 필요했던 글)을 `notes`에 모은다.
-5. 이미 공개된 글 중 빠진 선행 개념 목록(`next-candidates.mjs`의 `gaps`)을 실행 기록 `notes`에 요약한다.
-6. 실행 기록은 `"kind": "review"`로 쓰고, `updated`에 수정한 ID를 넣는다. 이후 빌드·테스트·커밋·게시는 §5와 같다. 고칠 것이 없어도 기록은 남긴다.
+5. **도메인 노트 교차 점검(최대 2편)**: 지난 7일 동안 공개된 도메인 노트(`content/domain/`)에서 공학 설명집과 이어지는 서술(정의·수식·수치)만 확인한다. 틀린 곳은 노트를 고치지 말고 `content/reviews/`에 `from: "claude"` 검수 요청을 남긴다(`guides/REVIEWS.md` §2).
+6. 이미 공개된 글 중 빠진 선행 개념 목록(`next-candidates.mjs`의 `gaps`)을 실행 기록 `notes`에 요약한다.
+7. 실행 기록은 `"kind": "review"`로 쓰고, `updated`에 수정한 ID를 넣는다. 이후 빌드·테스트·커밋·게시는 §5와 같다. 고칠 것이 없어도 기록은 남긴다.

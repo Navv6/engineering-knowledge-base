@@ -1,0 +1,18 @@
+name: check
+# PR 확인: 예약 작업(GPT 도메인 노트 등)이 올린 PR을 병합 전에 검증한다. E2E는 브라우저가 필요해 제외.
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:unit

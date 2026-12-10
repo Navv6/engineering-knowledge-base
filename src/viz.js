@@ -501,7 +501,7 @@ async function mountEmbed3D(host) {
 }
 
 /* ================= 분야 색 ================= */
-export const DISCIPLINE_COLOR = { CS: '--d-cs', MATH: '--d-math', STAT: '--d-stat', SE: '--d-se', DE: '--d-de', AI: '--d-ai', KE: '--d-ke', OR: '--d-or', OPS: '--d-ops', PE: '--d-pe', ME: '--d-me' };
+export const DISCIPLINE_COLOR = { CS: '--d-cs', MATH: '--d-math', STAT: '--d-stat', SE: '--d-se', DE: '--d-de', AI: '--d-ai', KE: '--d-ke', OR: '--d-or', OPS: '--d-ops', PE: '--d-pe', ME: '--d-me', INT: '--d-int', SEC: '--d-sec', IND: '--d-ind', ECON: '--d-econ', PSY: '--d-psy', HIST: '--d-hist', GEN: '--d-gen', LIFE: '--d-life' };
 
 /* ================= 진입점 ================= */
 const REGISTRY = { bigo: mountBigO, vector3d: mountVector3D, ci: mountCI, btree3d: mountBTree3D, embed3d: mountEmbed3D };

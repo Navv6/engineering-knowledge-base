@@ -6,11 +6,17 @@
 //     foundations: 선행이 갖춰진 것 → 기초 설명집이 적은 학문 → 선행 깊이
 //     engineering: 목표 직무 우선순위 점수
 // 초안(draft)은 '공개 설명집 있음'으로 세지 않는다. 초안이 있는 개념은 그 초안 ID를 이어서 쓰도록 제안한다.
-// 출력: JSON { pick, reason, gaps[], foundations[], engineering[], remaining }
+// 출력: JSON { pick, reason, gaps[], foundations[], engineering[], remaining, open_reviews[] }
+//
+// --domain: 도메인 노트(GPT 예약 작업) 후보. 도메인 개념(content/domain-concepts.json)만 본다.
+//   규칙: 선행이 갖춰진 것 → 공개 노트가 적은 분야 → 분야 순서(파일의 disciplines 순) → 선행 깊이.
+//   출력: JSON { pick, reason, candidates[], remaining, by_field, open_reviews[] }
 import { loadContent } from './lib.mjs';
 import * as core from '../src/core.js';
 
-const { graph, roles, articles } = loadContent();
+const { graph, roles, articles, reviews } = loadContent();
+const DOMAIN = new Set(graph.domainDisciplines || []);
+const domainMode = process.argv.includes('--domain');
 const pub = articles.filter((a) => a.meta.status === 'published');
 const drafts = articles.filter((a) => a.meta.status !== 'published');
 const covered = new Set(pub.filter((a) => a.meta.track !== 'trends').map((a) => a.meta.concept)); // 동향 브리프는 개념을 '다룬 것'으로 세지 않음
@@ -19,7 +25,7 @@ const ids = graph.concepts.map((c) => c.id);
 const depth = core.prerequisiteDepth(ids, graph.relations);
 const disc = Object.keys(graph.disciplines);
 const FOUND = ['CS', 'MATH', 'STAT', 'OR'];
-const trackOf = (cid) => (FOUND.includes(byId[cid].discipline) ? 'foundations' : 'engineering');
+const trackOf = (cid) => (DOMAIN.has(byId[cid].discipline) ? 'domain' : FOUND.includes(byId[cid].discipline) ? 'foundations' : 'engineering');
 const prereqsOf = (id) => graph.relations.filter((r) => r.type === 'prerequisite' && r.to === id).map((r) => r.from);
 const ready = (id) => prereqsOf(id).every((p) => covered.has(p));
 const usedIds = new Set(articles.map((a) => a.meta.id));
@@ -37,6 +43,29 @@ const describe = (c, extra = {}) => ({
   prerequisites: prereqsOf(c.id), prerequisites_covered: ready(c.id), ...extra,
 });
 
+// 열린 교차 검수 요청: 공학 문서 대상은 Claude, 도메인 노트 대상은 GPT가 처리(guides/REVIEWS.md)
+const artTrack = Object.fromEntries(articles.map((a) => [a.meta.id, a.meta.track]));
+const openReviews = (reviews || []).filter((r) => r.status === 'open' && (domainMode ? artTrack[r.target] === 'domain' : artTrack[r.target] !== 'domain'))
+  .map((r) => ({ id: r.id, from: r.from, target: r.target, location: r.location }));
+
+if (domainMode) {
+  const dorder = [...DOMAIN];
+  const nPub = (d) => pub.filter((a) => a.meta.track === 'domain' && byId[a.meta.concept]?.discipline === d).length;
+  const candidates = graph.concepts
+    .filter((c) => DOMAIN.has(c.discipline) && !covered.has(c.id))
+    .sort((a, b) => (ready(b.id) - ready(a.id)) || (nPub(a.discipline) - nPub(b.discipline)) || (dorder.indexOf(a.discipline) - dorder.indexOf(b.discipline)) || (depth[a.id] - depth[b.id]) || a.id.localeCompare(b.id))
+    .map((c) => describe(c));
+  const pick = candidates[0] || null;
+  console.log(JSON.stringify({
+    pick,
+    reason: pick ? `선행이 갖춰진 후보 중 공개 노트가 적은 분야(${pick.discipline})` : '남은 후보 없음: guides/DOMAIN_AUTOMATION.md §2에 따라 domain-concepts.json에 새 개념을 추가해야 함',
+    candidates: candidates.slice(0, 5), remaining: candidates.length,
+    by_field: Object.fromEntries(dorder.map((d) => [d, nPub(d)])),
+    open_reviews: openReviews,
+  }, null, 2));
+  process.exit(0);
+}
+
 // 1) 공개 설명집의 빠진 선행 개념(조상 전체)
 const dependents = {};
 const walkUp = (cid, from, seen = new Set()) => {
@@ -47,7 +76,7 @@ const walkUp = (cid, from, seen = new Set()) => {
     walkUp(p, from, seen);
   }
 };
-for (const a of pub.filter((x) => x.meta.track !== 'trends')) walkUp(a.meta.concept, a.meta.id);
+for (const a of pub.filter((x) => x.meta.track !== 'trends' && x.meta.track !== 'domain')) walkUp(a.meta.concept, a.meta.id);
 const gaps = Object.keys(dependents)
   .sort((a, b) => (depth[a] - depth[b]) || (dependents[b].size - dependents[a].size) || a.localeCompare(b))
   .map((cid) => describe(byId[cid], { needed_by: [...dependents[cid]].sort() }));
@@ -59,7 +88,7 @@ const foundations = graph.concepts
   .map((c) => describe(c));
 const pr = core.computePriorities({ concepts: graph.concepts, relations: graph.relations, roles: roles.roles, selectedRoles: roles.roles.map((r) => r.id), statusByConcept: {}, evidence: [], manual: {} });
 const engineering = pr
-  .filter((r) => !FOUND.includes(byId[r.concept_id].discipline) && !covered.has(r.concept_id))
+  .filter((r) => !FOUND.includes(byId[r.concept_id].discipline) && !DOMAIN.has(byId[r.concept_id].discipline) && !covered.has(r.concept_id))
   .map((r) => describe(byId[r.concept_id], { priority: r.score }))
   .sort((a, b) => (b.prerequisites_covered - a.prerequisites_covered)); // 선행이 갖춰진 후보 먼저(안정 정렬이라 우선순위 순서는 유지)
 
@@ -78,4 +107,4 @@ if (gaps.length) {
   reason = pick ? `선행 구멍 없음 → 공개 편수가 적은 ${track} 트랙(F ${nF} : E ${nE})` : '남은 후보 없음: 명세 3.2절 분류에서 새 개념을 추가해야 함';
 }
 
-console.log(JSON.stringify({ pick, reason, gaps: gaps.slice(0, 5), foundations: foundations.slice(0, 3), engineering: engineering.slice(0, 3), remaining: { foundations: foundations.length, engineering: engineering.length } }, null, 2));
+console.log(JSON.stringify({ pick, reason, gaps: gaps.slice(0, 5), foundations: foundations.slice(0, 3), engineering: engineering.slice(0, 3), remaining: { foundations: foundations.length, engineering: engineering.length }, open_reviews: openReviews }, null, 2));
