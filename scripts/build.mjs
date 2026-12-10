@@ -40,7 +40,7 @@ if (/url\(fonts\//.test(katexCss)) throw new Error('KaTeX 폰트 인라인 실�
 
 // JS 번들: 로컬 import 제거, export 키워드 제거 → 하나의 모듈 스크립트(ADR-001: 현 방식 유지 + 이름 충돌 검사)
 // 순서 = 의존 순서. src/visualization/*는 viz.js 다음, app.js 앞.
-const BUNDLE_FILES = ['core.js', 'store.js', 'viz.js', 'play.js', 'visualization/models.js', 'visualization/catalog.js', 'visualization/svg.js', 'visualization/types.js', 'visualization/runtime.js', 'feedback-prompt.js', 'gemini.js', 'ai-worker.js', 'server.js', 'app.js'];
+const BUNDLE_FILES = ['core.js', 'store.js', 'viz.js', 'play.js', 'visualization/models.js', 'visualization/catalog.js', 'visualization/svg.js', 'visualization/types.js', 'visualization/runtime.js', 'feedback-prompt.js', 'ai-worker.js', 'server.js', 'app.js'];
 const strip = (f) => fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')
   .replace(/^import\s+\{[^}]*\}\s+from\s+'\.\.?\/[\w./-]+';\s*$/gm, '')
   .replace(/^export\s+(?=(async\s+)?function|const|let|class)/gm, '');

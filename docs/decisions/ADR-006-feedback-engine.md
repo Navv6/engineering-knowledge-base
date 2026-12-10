@@ -1,6 +1,7 @@
 # ADR-006: 30초 설명 피드백 — GitHub Pages는 Gemini API(BYOK), 아티팩트는 Claude sample
 
 - 날짜: 2026-12-09 · 상태: 채택(브랜치 `feature/feedback-artifact`, main 미병합)
+- **2026-12-10 폐기**: 기본 엔진이 학습 노트 서버(Workers AI, 로그인 회원)로 바뀌어 Gemini BYOK 코드(`src/gemini.js`, 설정 화면, 테스트)를 제거했다(ADR-008 변경 기록). 이 문서는 당시 판단 기록으로 남긴다.
 - 결정자: 사용자("학습 내용은 공개되어도 괜찮아", "Gemini 무료 API를 이용하는 건 어때" → "그렇게 해 보자")
 
 ## 배경

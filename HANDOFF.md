@@ -265,10 +265,12 @@ dist/               빌드 결과(index.html, artifact.html)
 
 - 사용자 요청: "한 번 만들어 놓으면 배포도 자동인 상시 가동 학습 노트, 4단계까지 준비".
 - 코드: `worker/src/index.js`(정적 자산 + `/api/me`·`/api/state`·`/api/feedback`, Access JWT 검증, D1), `worker/wrangler.jsonc`, 사이트 `src/server.js`·`src/store.js`(`connectRemote`)·`src/ai-worker.js`.
-- 엔진 순서: 아티팩트 Claude → (있으면) Gemini 키 → 서버(로그인 시) → 안내. 저장: 아티팩트 db → 서버 D1(로그인 시) → localStorage.
+- 엔진 순서: 아티팩트 Claude → 서버(로그인 회원) → 로그인 안내. 저장: 아티팩트 db → 서버 D1(로그인 시) → localStorage.
 - 테스트: `tests/worker.test.mjs`(Node 내장 SQLite로 D1, jose로 실제 RS256 토큰), E2E 서버 흉내 6건.
-- **남은 일(사용자, `worker/README.md` 순서대로)**: ① PC에서 첫 배포 → D1 ID 커밋 ② Workers Builds 연결 ③ Access 설정 → 팀 도메인·AUD를 `wrangler.jsonc`에 커밋 ④ 기존 기록 내보내기→가져오기. 배포 후 한국어 피드백 품질 확인.
-- **사용자 확인 대상**: main 병합, 예약 작업에서 아티팩트 게시 단계 제거, GitHub Pages 유지 여부(페이지를 공개로 둘지).
+- 배포 현황(2026-12-10): Worker 이름 `curio`, PC 첫 배포 완료(D1 `ekb-state` 자동 생성·ID 커밋), Workers Builds 연결(root `worker`, main), 계정 workers.dev 하위도메인 변경.
+- **2026-12-10 변경(사용자 "일반 웹처럼, 학습 내용은 공개·AI는 로그인 회원만")**: Access는 `/api`만 보호(self-hosted 앱, 이메일 일회용 코드), 사이트에 "로그인 / 가입"·로그아웃·오늘 사용량 표시, 사용자별 하루 AI 30회(`DAILY_LIMIT`), Gemini BYOK 제거(ADR-006 폐기). 상세는 ADR-008 변경 기록.
+- **남은 일(사용자)**: `worker/README.md` §3대로 Access 앱(`curio.<하위도메인>.workers.dev/api`) 생성 → 팀 도메인·AUD 태그를 `wrangler.jsonc`에 커밋. 기존 기록 내보내기→가져오기. 배포 후 한국어 피드백 품질 확인.
+- **사용자 확인 대상**: 예약 작업에서 아티팩트 게시 단계 제거, GitHub Pages 유지 여부.
 
 ## 9. 다음 우선순위 제안
 

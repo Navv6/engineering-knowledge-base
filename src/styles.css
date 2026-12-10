@@ -67,6 +67,7 @@ h2 small, h3 small { font-size: .78rem; color: var(--muted); font-weight: 400; m
 .store-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: .76rem; width: max-content; }
 .store-badge.cloud, .store-badge.server { border-color: var(--ok); color: var(--ok); }
 .store-badge.memory { border-color: var(--bad); color: var(--bad); }
+.account-link { font-size: .8rem; font-weight: 600; overflow-wrap: anywhere; }
 main:focus, main:focus-visible { outline: none; }
 main { padding-block: 34px 80px; padding-left: max(16px, 3vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 3vw); min-width: 0; outline: none; }
 main > * { max-width: 1100px; }
@@ -288,8 +289,6 @@ table.rank tr.in-k td { background: var(--accent-soft); }
 
 .new-banner { margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid var(--pencil); border-radius: var(--r); background: var(--surface); font-size: .9rem; }
 .prefs fieldset > div.full { grid-column: 1 / -1; }
-.ai-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px 16px; margin-top: 8px; }
-.ai-grid input { min-width: 0; width: 100%; }
 
 /* 간격 복습·30초 설명 */
 .review-card { display: grid; gap: 4px; margin: 0 0 16px; padding: 12px 16px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; max-width: 760px; }

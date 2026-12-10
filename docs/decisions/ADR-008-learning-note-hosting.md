@@ -13,7 +13,7 @@
 
 1. **한 Worker가 정적 `dist/`와 `/api/*`를 함께 제공**한다(`assets.run_worker_first: ["/api/*"]`). 같은 주소라 CORS가 필요 없고, 다른 출처의 브라우저 요청은 403.
 2. **자동 배포**: Workers Builds(GitHub 연결, root `worker`, build `cd .. && npm ci && npm run build`). 매일 예약 작업의 푸시가 곧 배포.
-3. **Cloudflare Access로 로그인**(본인 이메일만 허용). 모든 API는 로그인 신원이 필수. 정적 자산이 있는 Worker에는 `ctx.access`가 전달되지 않으므로(공식 문서) `Cf-Access-Jwt-Assertion`을 jose로 검증한다(팀 JWKS `…/cdn-cgi/access/certs`, RS256, `iss`=팀 도메인, `aud`=AUD 태그, 만료).
+3. **Cloudflare Access로 로그인, `/api/*`만 보호**(2026-12-10 변경, 아래 "변경 기록"). 학습 내용은 공개, AI 피드백·동기화만 로그인 회원 전용. 모든 API는 로그인 신원이 필수. 정적 자산이 있는 Worker에는 `ctx.access`가 전달되지 않으므로(공식 문서) `Cf-Access-Jwt-Assertion`을 jose로 검증한다(팀 JWKS `…/cdn-cgi/access/certs`, RS256, `iss`=팀 도메인, `aud`=AUD 태그, 만료).
 4. **D1 동기화**: `state(user_id PK, email, data, saved_at, updated_at)` 한 행/계정. `GET/PUT /api/state`, 저장 전 `sanitizeState`(사이트와 같은 함수)로 정리, 512 KB 제한. 병합 규칙은 아티팩트 db와 같다(더 최근 `savedAt` 우선). 스키마는 첫 요청 때 `CREATE TABLE IF NOT EXISTS`(마이그레이션 단계 없음).
 5. **사이트 동작**: 아티팩트 안이면 기존 Claude db·sample. 그 밖에서는 `api/me`를 확인해 로그인되어 있으면 서버 저장(배지 "계정(동기화)")·서버 피드백, 아니면 이 브라우저 저장·설정 안내. 피드백 우선순위: Claude → (사용자가 넣은) Gemini 키 → 서버 → 안내.
 
@@ -39,3 +39,15 @@
 - 실제 Cloudflare 위에서의 동작(Access 리디렉션, D1 자동 생성, Workers AI 응답 품질)은 배포 후 확인해야 한다.
 - 정적 호스팅(GitHub Pages)에서는 `api/me`가 404를 내며 브라우저 콘솔에 한 줄 기록된다(기능 영향 없음).
 - 페이지 자체도 Access 뒤에 있어 로그인해야 보인다. 학습 내용을 공개하려면 GitHub Pages를 함께 유지하면 된다(사용자 결정 사항).
+
+## 변경 기록
+
+### 2026-12-10: 학습 내용 공개 + API만 로그인(회원 기능), Gemini 제거
+
+- 사용자 결정: "일반 웹처럼 관리하자. 학습 내용은 공개지만 AI 활용은 로그인이 필요하게, 회원가입처럼".
+- Access는 Worker 단위가 아니라 **self-hosted 앱(`<host>/api`)** 으로 경로만 보호한다. 로그인 방법은 이메일 일회용 코드(One-time PIN), 정책은 One-time PIN 로그인 전체 허용 → 이메일만 있으면 가입.
+- 사이트: `api/me`를 `redirect: 'manual'`로 물어 Access 로그인 리디렉션이면 "로그인 / 가입" 링크(`/api/login?next=…`)를 보인다. Worker의 `/api/login`은 로그인된 요청을 같은 사이트 경로(`safeNext`: `//`·외부·`/api/` 차단)로 302.
+- 가입자끼리 Workers AI 무료 한도(하루 10,000 Neurons)를 나눠 쓰므로 **사용자별 하루 횟수 제한**(`DAILY_LIMIT`, 기본 30, D1 `usage` 테이블)을 더했다.
+- Gemini BYOK(ADR-006)는 제거했다. 기본 엔진이 키 없는 서버 피드백이 되어 용도가 사라졌고(Pages 전용 대안·무료 하루 20회·키 관리 부담), 엔진 분기와 설정 화면이 단순해진다.
+- 미확인: 대시보드가 `workers.dev` 주소에 경로 단위 앱을 받는지(문서는 hostname 기반 보호 대상으로 `workers.dev`와 경로를 함께 언급), 무료 플랜 좌석 수.
+

@@ -25,11 +25,13 @@ export async function workerGenerate(base, a, text, { onText, signal } = {}) {
   let res;
   try {
     res = await fetch(`${base}/feedback`, {
-      method: 'POST', signal, credentials: 'same-origin',
+      method: 'POST', signal, credentials: 'same-origin', redirect: 'manual',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ title: a.title, objectives: a.objectives, summaryText: a.summaryText, text }),
     });
   } catch (e) { throw new WorkerError(e?.name === 'AbortError' ? '취소했습니다.' : '피드백 서버에 연결하지 못했습니다.', 'network'); }
+  // 로그인 세션이 끝나면 Access가 로그인 페이지로 돌려보낸다.
+  if (res.type === 'opaqueredirect' || (res.status >= 300 && res.status < 400)) throw new WorkerError('로그인이 만료되었습니다. 다시 로그인한 뒤 시도하세요.', 'login');
   if (!res.ok) {
     let body = null; try { body = await res.json(); } catch { /* 본문 없음 */ }
     throw new WorkerError(body?.error || `피드백을 받지 못했습니다(${res.status}).`, `http_${res.status}`);

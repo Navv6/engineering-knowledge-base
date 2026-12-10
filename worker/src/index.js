@@ -48,13 +48,32 @@ export async function identify(request, env, verify = verifyAccessJwt) {
 }
 
 // ---------- 학습 기록(D1) ----------
-let schemaReady = false;
+let ready = new WeakSet(); // 스키마를 확인한 DB 바인딩
 async function ensureSchema(db) {
-  if (schemaReady) return;
+  if (ready.has(db)) return;
   await db.prepare('CREATE TABLE IF NOT EXISTS state (user_id TEXT PRIMARY KEY, email TEXT NOT NULL DEFAULT \'\', data TEXT NOT NULL, saved_at TEXT, updated_at TEXT NOT NULL)').run();
-  schemaReady = true;
+  // AI 피드백 사용량: 사용자·날짜(UTC, Workers AI 무료 한도와 같은 기준)별 횟수
+  await db.prepare('CREATE TABLE IF NOT EXISTS usage (user_id TEXT NOT NULL, day TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day))').run();
+  ready.add(db);
 }
-export function resetSchemaFlag() { schemaReady = false; } // 테스트용
+export function resetSchemaFlag() { ready = new WeakSet(); } // 테스트용
+
+const today = () => new Date().toISOString().slice(0, 10);
+export const dailyLimit = (env) => Math.max(0, Number(env.DAILY_LIMIT ?? 30) || 0);
+async function usedToday(env, user) {
+  if (!env.DB) return 0;
+  await ensureSchema(env.DB);
+  const row = await env.DB.prepare('SELECT count FROM usage WHERE user_id = ?1 AND day = ?2').bind(user.id, today()).first();
+  return row ? Number(row.count) : 0;
+}
+/** 오늘 사용량을 1 늘리고 늘린 값을 돌려준다(D1이 없으면 제한 없음 → 0) */
+async function countUse(env, user) {
+  if (!env.DB) return 0;
+  await ensureSchema(env.DB);
+  const row = await env.DB.prepare('INSERT INTO usage (user_id, day, count) VALUES (?1, ?2, 1) ON CONFLICT(user_id, day) DO UPDATE SET count = count + 1 RETURNING count')
+    .bind(user.id, today()).first();
+  return Number(row?.count || 0);
+}
 
 async function getState(env, user) {
   await ensureSchema(env.DB);
@@ -135,6 +154,9 @@ async function feedback(request, env, user) {
   let payload; try { payload = await request.json(); } catch { return json(400, { error: '요청 형식이 올바르지 않습니다.' }); }
   const v = validatePayload(payload);
   if (v.error) return json(400, { error: v.error });
+  // 가입한 사람끼리 무료 AI 한도를 나눠 쓰므로 한 사람의 하루 사용 횟수를 제한한다.
+  const limit = dailyLimit(env);
+  if (limit && (await countUse(env, user)) > limit) return json(429, { error: `오늘 AI 피드백 ${limit}회를 모두 썼습니다. 내일(한국 시간 오전 9시 이후) 다시 시도하세요.`, reason: 'daily_limit' });
   let upstream;
   try {
     upstream = await env.AI.run(env.MODEL || DEFAULT_MODEL, {
@@ -151,6 +173,12 @@ async function feedback(request, env, user) {
 }
 
 // ---------- 라우팅 ----------
+/** 로그인 후 돌아갈 주소: 같은 사이트 안의 경로만 허용(//evil.com, https://… 차단) */
+export function safeNext(next) {
+  if (typeof next !== 'string' || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\') || next.startsWith('/api/')) return '/';
+  return next.slice(0, 500);
+}
+
 /** deps.verify: 토큰 검증기(테스트에서 바꿔 끼움) */
 export function createHandler({ verify = verifyAccessJwt } = {}) {
   return {
@@ -165,7 +193,11 @@ export function createHandler({ verify = verifyAccessJwt } = {}) {
       if (!who.user) return json(401, { error: who.error, reason: who.reason });
       const { user } = who;
       const route = `${request.method} ${url.pathname}`;
-      if (route === 'GET /api/me') return json(200, { email: user.email, storage: !!env.DB, feedback: !!env.AI, model: env.MODEL_LABEL || '' });
+      // 로그인 진입점: Access가 /api/*를 지키므로 여기까지 왔다면 로그인된 것. 원래 보던 페이지로 돌려보낸다.
+      if (route === 'GET /api/login') return Response.redirect(new URL(safeNext(url.searchParams.get('next')), url.origin).toString(), 302);
+      if (route === 'GET /api/me') {
+        return json(200, { email: user.email, storage: !!env.DB, feedback: !!env.AI, model: env.MODEL_LABEL || '', dailyLimit: dailyLimit(env), usedToday: await usedToday(env, user) });
+      }
       if (url.pathname === '/api/state') {
         if (!env.DB) return json(503, { error: '학습 기록 저장소(D1)가 연결되지 않았습니다.' });
         if (request.method === 'GET') return getState(env, user);

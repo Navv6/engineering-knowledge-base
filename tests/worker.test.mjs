@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { generateKeyPair, exportJWK, SignJWT } from 'jose';
-import worker, { createHandler, validatePayload, textOfChunk, normalizeStream, identify, verifyAccessJwt, resetSchemaFlag } from '../worker/src/index.js';
+import worker, { createHandler, validatePayload, textOfChunk, normalizeStream, identify, verifyAccessJwt, resetSchemaFlag, safeNext } from '../worker/src/index.js';
 import { parseWorkerSSE, workerGenerate } from '../src/ai-worker.js';
 
 const HOST = 'https://ekb.test.workers.dev';
@@ -25,13 +25,13 @@ function d1() {
 }
 
 const fakeVerify = async (token) => { if (token === 'ok-a') return { sub: 'user-a', email: 'a@example.com' }; if (token === 'ok-b') return { sub: 'user-b', email: 'b@example.com' }; throw new Error('bad'); };
-function makeEnv({ allow = true, aiError = null, access = true } = {}) {
+function makeEnv({ allow = true, aiError = null, access = true, daily } = {}) {
   const calls = [];
   return {
     calls,
     ACCESS_TEAM_DOMAIN: access ? 'https://team.cloudflareaccess.com' : '',
     ACCESS_AUD: access ? 'aud-tag' : '',
-    MODEL: '@cf/google/gemma-4-26b-a4b-it', MODEL_LABEL: 'Gemma 4',
+    MODEL: '@cf/google/gemma-4-26b-a4b-it', MODEL_LABEL: 'Gemma 4', ...(daily === undefined ? {} : { DAILY_LIMIT: String(daily) }),
     DB: d1(),
     ASSETS: { fetch: async (req) => { calls.push(['assets', new URL(req.url).pathname]); return new Response('<html>학습 페이지</html>', { headers: { 'content-type': 'text/html' } }); } },
     RATE_LIMITER: { limit: async ({ key }) => { calls.push(['limit', key]); return { success: allow }; } },
@@ -61,7 +61,7 @@ test('인증: Access 미설정 401(not_configured), 토큰 없음·잘못된 토
   assert.equal(r.status, 401); assert.match((await r.json()).error, /유효하지 않/);
   r = await app.fetch(req('/api/me'), makeEnv());
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { email: 'a@example.com', storage: true, feedback: true, model: 'Gemma 4' });
+  assert.deepEqual(await r.json(), { email: 'a@example.com', storage: true, feedback: true, model: 'Gemma 4', dailyLimit: 30, usedToday: 0 });
 });
 
 test('인증: DEV_USER는 localhost에서만 통한다(배포 주소에서는 무시)', async () => {
@@ -199,4 +199,28 @@ test('사이트 클라이언트: 응답을 이어 붙이고, 오류 문구를 �
     globalThis.fetch = async () => new Response('data: {"t":"반"}\n\ndata: {"error":"빈 응답을 받았습니다."}\n\n');
     await assert.rejects(workerGenerate('https://w.example/api', GOOD, GOOD.text), /빈 응답/);
   } finally { globalThis.fetch = real; }
+});
+
+test('로그인 진입점: 로그인되어 있으면 원래 화면으로 302, 외부·API 주소로는 보내지 않음, 로그인 전 401', async () => {
+  let r = await app.fetch(req('/api/login?next=' + encodeURIComponent('/#a-CS-ALG-002')), makeEnv());
+  assert.equal(r.status, 302); assert.equal(r.headers.get('location'), `${HOST}/#a-CS-ALG-002`);
+  for (const bad of ['//evil.example/x', 'https://evil.example', '/\\evil.example', '/api/state', '', null]) assert.equal(safeNext(bad), '/', String(bad));
+  r = await app.fetch(req('/api/login?next=' + encodeURIComponent('//evil.example')), makeEnv());
+  assert.equal(r.headers.get('location'), `${HOST}/`);
+  assert.equal((await app.fetch(req('/api/login', { token: null }), makeEnv())).status, 401);
+});
+
+test('하루 사용 한도: 사용자별로 세고 넘으면 429(모델 호출 안 함), /api/me에 사용량, 0이면 무제한', async () => {
+  const env = makeEnv({ daily: 2 });
+  for (let i = 0; i < 2; i++) assert.equal((await app.fetch(req('/api/feedback', { method: 'POST', body: GOOD }), env)).status, 200);
+  const over = await app.fetch(req('/api/feedback', { method: 'POST', body: GOOD }), env);
+  assert.equal(over.status, 429);
+  const body = await over.json(); assert.equal(body.reason, 'daily_limit'); assert.match(body.error, /2회/);
+  assert.equal(env.calls.filter((c) => c[0] === 'run').length, 2);
+  // 다른 사용자는 따로 센다
+  assert.equal((await app.fetch(req('/api/feedback', { method: 'POST', body: GOOD, token: 'ok-b' }), env)).status, 200);
+  const me = await (await app.fetch(req('/api/me'), env)).json();
+  assert.equal(me.dailyLimit, 2); assert.equal(me.usedToday, 3, '한도를 넘긴 시도도 센다');
+  const free = makeEnv({ daily: 0 });
+  for (let i = 0; i < 3; i++) assert.equal((await app.fetch(req('/api/feedback', { method: 'POST', body: GOOD }), free)).status, 200);
 });

@@ -47,7 +47,9 @@
 		// 무료 플랜 모델(유료 전용 모델은 require_workers_paid 표시가 있다)과 화면 표시 이름
 		"MODEL": "@cf/google/gemma-4-26b-a4b-it",
 		"MODEL_LABEL": "Gemma 4",
-		"MAX_TOKENS": "3000"
+		"MAX_TOKENS": "3000",
+		// 한 사람의 하루 AI 피드백 횟수(가입자끼리 무료 한도를 나눠 쓰므로). 0이면 제한 없음
+		"DAILY_LIMIT": "30"
 	},
 	"observability": {
 		"enabled": true

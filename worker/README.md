@@ -6,10 +6,10 @@
 |---|---|---|
 | 1 | 학습 페이지 + `/api/feedback`(Workers AI, 키 없음)를 한 주소에서 제공 | 코드 완료 |
 | 2 | GitHub에 푸시하면 자동 배포(Workers Builds) | 사용자: 대시보드에서 연결 |
-| 3 | Cloudflare Access 로그인(본인만 접속) | 사용자: 대시보드에서 설정 |
+| 3 | Cloudflare Access 로그인(`/api/*`만, 이메일 일회용 코드로 가입·로그인) | 사용자: 대시보드에서 설정 |
 | 4 | 기기 간 학습 기록 동기화(D1, `/api/state`, 로그인 계정별) | 코드 완료 |
 
-API는 Access 로그인 없이는 401을 돌려줍니다. 3단계를 마치기 전에는 페이지는 보이지만 AI 피드백·동기화는 꺼진 상태(이 브라우저 저장)로 동작합니다. AI 사용량이 남에게 소진되지 않도록 일부러 이렇게 만들었습니다.
+**학습 내용(페이지)은 누구나 읽을 수 있고, AI 피드백과 기기 간 동기화는 로그인한 회원만** 쓸 수 있습니다(일반 웹사이트의 회원 기능과 같은 구조). API는 로그인 없이는 응답하지 않으므로, 3단계 전에는 페이지만 보이고 AI·동기화는 꺼져 있습니다. 한 사람의 AI 피드백은 하루 `DAILY_LIMIT`회(기본 30)로 제한해 가입자끼리 무료 한도를 나눠 씁니다.
 
 ## 준비물
 
@@ -56,27 +56,40 @@ Cloudflare 대시보드 → **Workers & Pages** → `curio` → **Settings** →
 - 무료 플랜 빌드 시간은 월 3,000분입니다. 매일 설명집 1편이 추가되어도 충분합니다.
 - 이후 매일 예약 작업이 `main`에 푸시하면 자동으로 다시 배포되어 **상시 가동 학습 노트**가 됩니다.
 
-## 3. Access 로그인
+## 3. 로그인(Cloudflare Access, `/api/*`만 보호)
 
-1. Zero Trust가 꺼져 있으면 대시보드에서 먼저 켭니다(무료 플랜, 안내에 따라 팀 이름을 정함 → 팀 도메인 `https://<팀이름>.cloudflareaccess.com`).
-2. **Workers & Pages** → `curio` → **Access** 탭 → **Protect this Worker behind Access** → **All traffic** → 정책에서 본인 이메일만 허용 → **Apply Access**.
-3. **Zero Trust** → **Access controls** → **Applications** → 방금 생긴 앱 **Edit** → **Additional settings**에서 **Application Audience (AUD) Tag**를 복사합니다.
-4. `worker/wrangler.jsonc`의 `vars`에 넣고 커밋·푸시합니다(둘 다 비밀값 아님, 자동 배포가 반영).
+페이지 전체가 아니라 **`/api` 경로만** 로그인으로 보호합니다. Worker 단위 보호(Worker의 **Access** 탭)를 쓰면 페이지까지 잠기므로 쓰지 않습니다.
+
+1. **Zero Trust**를 처음 쓰면 안내에 따라 켭니다(무료 플랜, 팀 이름을 정함 → 팀 도메인 `https://<팀이름>.cloudflareaccess.com`).
+2. **Zero Trust** → **Access controls** → **Applications** → **Add an application** → **Self-hosted**.
+3. 애플리케이션 도메인: 서브도메인·도메인에 `curio.<하위도메인>.workers.dev`, 경로(Path)에 `api`.
+4. 로그인 방법: **One-time PIN**(이메일로 받은 일회용 코드). 별도 회원 DB 없이 이메일이 곧 계정입니다.
+5. 정책(Policy): **Allow** · Include **Login Methods = One-time PIN** → 이메일을 가진 누구나 가입할 수 있습니다. 본인만 쓰려면 Include **Emails = 본인 이메일**로 둡니다.
+6. 저장한 뒤 그 앱의 **Edit** → **Additional settings**에서 **Application Audience (AUD) Tag**를 복사합니다.
+7. 팀 도메인과 AUD 태그를 `worker/wrangler.jsonc`의 `vars`에 넣고 커밋·푸시합니다(둘 다 비밀값 아님, 자동 배포가 반영).
 
 ```jsonc
 "ACCESS_TEAM_DOMAIN": "https://<팀이름>.cloudflareaccess.com",
 "ACCESS_AUD": "<복사한 AUD 태그>"
 ```
 
-- 대시보드에서 변수를 직접 넣으면 다음 자동 배포 때 `wrangler.jsonc` 값으로 덮어써집니다. 반드시 파일에 넣으세요.
+동작 방식
+- 로그인 전: 사이트가 `api/me`를 물으면 Access가 로그인 페이지로 돌려보냅니다 → 사이트는 **로그인 / 가입** 링크를 보입니다.
+- 링크(`/api/login?next=…`)를 누르면 Access 로그인 화면 → 코드 입력 → Worker가 원래 보던 화면으로 돌려보냅니다.
+- 로그아웃: 학습 설정의 **로그아웃**(`/cdn-cgi/access/logout`).
 - 정적 자산이 있는 Worker는 `ctx.access`를 받지 못하므로(문서 명시), Worker가 `Cf-Access-Jwt-Assertion` 토큰을 팀 공개키로 직접 검증합니다(서명·`iss`·`aud`·만료).
+
+주의
+- 대시보드에서 변수를 직접 넣으면 다음 자동 배포 때 `wrangler.jsonc` 값으로 덮어써집니다. 반드시 파일에 넣으세요.
+- Access 문서상 hostname 기반 보호는 `workers.dev` 주소와 경로를 대상으로 할 수 있습니다. 대시보드가 `workers.dev`에 경로를 받지 않으면, 연결된 내 도메인(Custom Domain)으로 옮기거나 Worker 단위 보호(페이지까지 잠김)로 바꿔야 합니다.
+- Access는 로그인한 사용자마다 좌석(seat)을 씁니다. 무료 플랜의 좌석 수는 **Zero Trust → Cloudflare One overview**에서 확인하세요. 다 차면 새 사용자는 로그인이 막힙니다(문서 명시). 안 쓰는 사용자는 **Team & Resources → Users**에서 제거할 수 있습니다.
 
 ## 4. 기기 간 동기화 확인
 
-1. 배포 주소에 로그인해 열면 상단 배지가 **저장: 계정(동기화)**로 바뀝니다.
+1. 배포 주소에서 **로그인 / 가입**으로 로그인하면 배지가 **저장: 계정(동기화)**로 바뀝니다. 로그인 전 이 브라우저 기록은 서버에 기록이 없으면 그대로 계정으로 올라갑니다.
 2. 다른 기기에서 같은 계정으로 로그인하면 같은 기록이 보입니다(더 최근 저장이 이깁니다).
 3. 기존 아티팩트·GitHub Pages 기록 옮기기: 예전 화면의 **학습 설정 → 내보내기**로 JSON을 받고, 새 주소의 **학습 설정 → 가져오기**로 넣습니다.
-4. 서버 저장이 실패하면(로그인 만료 등) 배지가 **동기화 실패**로 바뀌고 이 브라우저에는 계속 저장됩니다. 새로고침해 다시 로그인하면 됩니다.
+4. 서버 저장이 실패하면(로그인 만료 등) 배지가 **동기화 실패**로 바뀌고 이 브라우저에는 계속 저장됩니다. 다시 로그인하면 됩니다.
 
 ## 설정 (`wrangler.jsonc`)
 
@@ -85,6 +98,7 @@ Cloudflare 대시보드 → **Workers & Pages** → `curio` → **Settings** →
 | `vars.MODEL` | `@cf/google/gemma-4-26b-a4b-it` | 무료 플랜 모델 |
 | `vars.MODEL_LABEL` | `Gemma 4` | 버튼에 보이는 이름 |
 | `vars.MAX_TOKENS` | `3000` | 응답 최대 토큰 |
+| `vars.DAILY_LIMIT` | `30` | 한 사람의 하루 AI 피드백 횟수(UTC 기준, 한국 오전 9시 초기화). `0`이면 제한 없음 |
 | `ratelimits[0].simple` | 60초에 5회 | 로그인 계정별 피드백 호출 제한(위치마다 대략 적용) |
 | `assets.run_worker_first` | `["/api/*"]` | API만 Worker 코드가 처리, 나머지는 정적 파일 |
 

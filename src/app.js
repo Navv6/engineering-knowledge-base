@@ -5,9 +5,8 @@ import { mountViz, mountKnowledgeMap, DISCIPLINE_COLOR } from './viz.js';
 import { mountPlay } from './play.js';
 import { mountIvz } from './visualization/runtime.js';
 import { feedbackPrompt, feedbackError, EXPLAIN_MIN, EXPLAIN_MAX } from './feedback-prompt.js';
-import { loadGeminiConfig, saveGeminiConfig, clearGeminiConfig, geminiGenerate, GEMINI_DEFAULT_MODEL } from './gemini.js';
 import { workerGenerate } from './ai-worker.js';
-import { detectServer, serverStateDoc, apiUrl } from './server.js';
+import { detectServer, serverStateDoc, apiUrl, loginUrl, logoutUrl } from './server.js';
 
 const KB = JSON.parse(document.getElementById('kb-data').textContent);
 const ARTICLES = KB.articles.filter((a) => a.status === 'published');
@@ -45,7 +44,7 @@ const store = createStore(() => { renderStorageBadge(); });
 // 학습 노트 서버(Cloudflare Worker, ADR-008) 감지: 같은 주소의 api/me. 아티팩트 안에서는 확인하지 않는다.
 const SERVER = window.claude?.use ? Promise.resolve({ ok: false, status: 0 }) : detectServer();
 let SERVER_INFO = null;
-SERVER.then((x) => { SERVER_INFO = x; });
+SERVER.then((x) => { SERVER_INFO = x; renderAccount(); });
 let disposers = [];
 let routeToken = 0;
 const cleanup = () => {
@@ -257,7 +256,7 @@ function viewArticle(id) {
     <p class="muted small">면접관에게 30초 안에 설명한다고 생각하고 자기 말로 써 보세요. 학습 목표를 다 덮었는지가 기준입니다.</p>
     <textarea id="explain" rows="4" placeholder="예: Big-O는 입력이 커질 때 비용이 어떤 속도로 늘어나는지를 상수배를 빼고 비교하는 표기다. …"></textarea>
     <div class="row"><button type="button" class="btn" id="explain-fb" hidden>Claude에게 피드백 받기</button><span class="muted small" id="explain-state" aria-live="polite"></span></div>
-    <p class="muted small" id="explain-setup" hidden>이 주소에서는 AI 피드백 서버를 쓸 수 없습니다(학습 노트 서버에서 열면 키 없이 사용). <a href="#prefs">학습 설정</a>에서 Gemini API 키를 넣으면 여기서도 받을 수 있습니다(키는 이 브라우저에만 저장).</p>
+    <p class="muted small" id="explain-setup" hidden></p>
     <div id="explain-out" class="feedback" aria-live="polite" hidden></div></section>
   <section class="notes"><h2><label for="notes">내 메모</label></h2><textarea id="notes" rows="4" placeholder="내 언어로 요약하거나, 면접에서 말할 문장을 적어 두세요."></textarea><p class="muted small" id="notes-state" aria-live="polite"></p></section>
   <nav class="pager" aria-label="이전·다음 학습">${prev ? `<a href="#a-${prev.id}" class="prev">← ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#a-${next.id}" class="next">${esc(next.title)} →</a>` : '<span></span>'}</nav>
@@ -295,23 +294,27 @@ function wireExplain(id) {
   const showFb = (fb) => { if (!fb) return; out.hidden = false; out.textContent = fb.text; st.textContent = `마지막 피드백 ${new Date(fb.at).toLocaleString('ko-KR')}`; };
   showFb(p.feedback);
   let t; ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => setProgress(id, { explanation: ta.value.slice(0, EXPLAIN_MAX) }), 600); });
-  // 피드백 엔진(ADR-006·007), 먼저 맞는 것을 쓴다:
+  // 피드백 엔진(ADR-007·008), 먼저 맞는 것을 쓴다:
   //  1) Claude 아티팩트 안: sample(아티팩트는 외부 호출을 막는다)
-  //  2) 이 브라우저에 Gemini 키가 있으면 Gemini(BYOK, 선택)
-  //  3) 학습 노트 서버(같은 주소의 /api/feedback, Cloudflare Workers AI, 키 없음, 기본)
-  //  4) 셋 다 없으면 설정 안내
+  //  2) 학습 노트 서버에 로그인: 같은 주소의 /api/feedback(Cloudflare Workers AI)
+  //  3) 로그인 전: 로그인 안내, 서버가 없는 주소(GitHub Pages 등): 사용 불가 안내
   const tok = routeToken;
   const samplePromise = window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
   Promise.all([samplePromise, SERVER]).then(([sample, srv]) => {
     if (tok !== routeToken) return;
-    const gem = sample ? null : loadGeminiConfig();
-    const useServer = !sample && !gem && srv.ok && srv.feedback;
-    if (!sample && !gem && !useServer) { $('#explain-setup').hidden = false; return; }
+    const useServer = !sample && srv.ok && srv.feedback;
+    if (!sample && !useServer) {
+      const setup = $('#explain-setup');
+      setup.innerHTML = srv.login
+        ? `AI 피드백은 로그인한 회원만 쓸 수 있습니다. <a href="${esc(loginUrl())}" class="login-link">로그인 / 가입</a>(이메일로 받은 일회용 코드로 로그인)`
+        : '이 주소에서는 AI 피드백을 쓸 수 없습니다. 학습 노트 서버 주소에서 로그인하면 쓸 수 있습니다.';
+      setup.hidden = false;
+      return;
+    }
     const engine = sample
       ? (prompt, onText) => sample(prompt, { onText: ({ text: tx }) => onText(tx), cache: false })
-      : gem ? (prompt, onText) => geminiGenerate(gem, prompt, { onText })
-        : (prompt, onText, text) => workerGenerate(apiUrl('').replace(/\/$/, ''), a, text, { onText });
-    btn.textContent = sample ? 'Claude에게 피드백 받기' : gem ? 'Gemini에게 피드백 받기' : `AI 피드백 받기${srv.model ? ` (${srv.model})` : ''}`;
+      : (prompt, onText, text) => workerGenerate(apiUrl('').replace(/\/$/, ''), a, text, { onText });
+    btn.textContent = sample ? 'Claude에게 피드백 받기' : `AI 피드백 받기${srv.model ? ` (${srv.model})` : ''}`;
     btn.hidden = false;
     btn.addEventListener('click', async () => {
       const text = ta.value.trim();
@@ -561,22 +564,8 @@ function viewPrefs() {
     </fieldset>
     <p class="muted small" id="pf-msg" aria-live="polite"></p>
   </form>
-  <section class="prefs" id="prefs-ai"><h2>AI 피드백</h2>
-    <p class="small" id="ai-default">기본 엔진 확인 중…</p>
-    <h3>선택: 내 Gemini API 키</h3>
-    <p class="small">키를 넣으면 이 브라우저에서는 기본 서버 대신 Google Gemini가 평가합니다. Google AI Studio에서 발급한 본인 키를 넣으세요.</p>
-    <ul class="small muted">
-      <li>키는 <b>이 브라우저(localStorage)에만</b> 저장됩니다. 저장소·사이트·학습 기록 내보내기에는 들어가지 않으며, 다른 기기에서는 다시 입력해야 합니다.</li>
-      <li>피드백을 누를 때만 학습 목표, 핵심 요약, 내가 쓴 설명을 Google에 보냅니다. 무료 등급에서는 Google이 입력·응답을 제품 개선에 쓸 수 있으니 개인정보는 쓰지 마세요.</li>
-      <li>Claude 아티팩트에서 열면 이 설정 대신 Claude가 피드백합니다.</li>
-    </ul>
-    <p class="small">현재: <b id="ai-status">${loadGeminiConfig() ? `키 저장됨 · 모델 ${esc(loadGeminiConfig().model)}` : '키 없음'}</b></p>
-    <div class="ai-grid">
-      <label for="ai-key">API 키<input id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="${loadGeminiConfig() ? '저장됨(바꾸려면 새 키 입력)' : 'AIza…'}"></label>
-      <label for="ai-model">모델<input id="ai-model" type="text" autocomplete="off" spellcheck="false" value="${esc(loadGeminiConfig()?.model || GEMINI_DEFAULT_MODEL)}"></label>
-    </div>
-    <div class="row"><button type="button" class="btn" id="ai-save">저장</button><button type="button" class="btn ghost" id="ai-test">연결 시험</button><button type="button" class="btn ghost" id="ai-clear">키 삭제</button></div>
-    <p class="muted small" id="ai-msg" aria-live="polite"></p>
+  <section class="prefs" id="prefs-ai"><h2>계정과 AI 피드백</h2>
+    <div id="account-info" class="small">확인 중…</div>
   </section>
   <section class="prefs"><h2>저장과 백업</h2>
     <p>현재 저장 위치: <b>${modeText}</b></p>
@@ -594,32 +583,19 @@ function wirePrefs() {
   const tokP = routeToken;
   SERVER.then((srv) => {
     if (tokP !== routeToken) return;
-    const el = $('#ai-default'); if (!el) return;
-    el.innerHTML = srv.ok && srv.feedback
-      ? `기본: <b>키 없이 사용 가능</b>(학습 노트 서버, Cloudflare Workers AI${srv.model ? ` · ${esc(srv.model)}` : ''}). 입력·응답은 저장·학습에 쓰이지 않으며 하루 무료 사용량이 있습니다.`
-      : '기본: 이 주소(GitHub Pages 등)에서는 키 없는 AI 피드백 서버를 쓸 수 없습니다. 학습 노트 서버 주소에서 열거나 아래에 Gemini 키를 넣으세요.';
+    const el = $('#account-info'); if (!el) return;
+    el.innerHTML = window.claude?.use
+      ? '<p>Claude 아티팩트 안에서는 Claude가 피드백하고, 학습 기록은 Claude 계정에 저장됩니다.</p>'
+      : srv.ok
+        ? `<p>로그인: <b>${esc(srv.email)}</b> · <a href="${esc(logoutUrl())}">로그아웃</a></p>
+           <p>AI 피드백: Cloudflare Workers AI${srv.model ? ` · ${esc(srv.model)}` : ''}${srv.dailyLimit ? ` · 오늘 ${Number(srv.usedToday) || 0}/${srv.dailyLimit}회 사용(한국 시간 오전 9시 초기화)` : ''}. 입력·응답은 저장되거나 모델 학습에 쓰이지 않습니다.</p>
+           <p>학습 기록은 이 계정에 저장되어 다른 기기에서 같은 이메일로 로그인하면 이어집니다.</p>`
+        : srv.login
+          ? `<p>학습 내용은 누구나 읽을 수 있고, <b>AI 피드백과 기기 간 동기화</b>는 로그인한 회원만 쓸 수 있습니다.</p>
+             <p><a class="btn" href="${esc(loginUrl())}">로그인 / 가입</a></p>
+             <p class="muted">이메일을 넣으면 일회용 코드가 오고, 그 코드로 로그인합니다(처음이면 그대로 가입). 로그인 전 기록은 이 브라우저에 있으며 로그인하면 계정으로 옮겨집니다.</p>`
+          : '<p>이 주소(GitHub Pages 등)에는 로그인 서버가 없습니다. 학습 기록은 이 브라우저에만 저장되고 AI 피드백은 쓸 수 없습니다.</p>';
   });
-  const aiMsg = $('#ai-msg');
-  const aiStatus = () => { const c = loadGeminiConfig(); $('#ai-status').textContent = c ? `키 저장됨 · 모델 ${c.model}` : '키 없음'; $('#ai-key').placeholder = c ? '저장됨(바꾸려면 새 키 입력)' : 'AIza…'; };
-  $('#ai-save').addEventListener('click', () => {
-    const cur = loadGeminiConfig();
-    const key = $('#ai-key').value.trim() || cur?.key || '';
-    try {
-      const ok = saveGeminiConfig({ key, model: $('#ai-model').value });
-      $('#ai-key').value = '';
-      aiMsg.textContent = ok ? '저장했습니다. "연결 시험"으로 확인하세요.' : '브라우저 저장소가 막혀 키를 저장하지 못했습니다.';
-    } catch (e) { aiMsg.textContent = e.message; }
-    aiStatus();
-  });
-  $('#ai-test').addEventListener('click', async (e) => {
-    const c = loadGeminiConfig();
-    if (!c) { aiMsg.textContent = '먼저 키를 저장하세요.'; return; }
-    e.target.disabled = true; aiMsg.textContent = '시험 중…';
-    try { await geminiGenerate(c, '연결 시험이다. "확인"이라고만 답하라.'); aiMsg.textContent = `연결됨(${c.model}).`; }
-    catch (err) { aiMsg.textContent = err.message; }
-    finally { e.target.disabled = false; }
-  });
-  $('#ai-clear').addEventListener('click', () => { clearGeminiConfig(); $('#ai-key').value = ''; aiMsg.textContent = '이 브라우저에서 키를 지웠습니다.'; aiStatus(); });
   const form = $('#prefs-form');
   form.addEventListener('change', () => {
     store.update((s) => {
@@ -675,6 +651,16 @@ function route() {
 }
 route.first = true;
 
+/** 사이드바의 로그인/계정 링크 */
+function renderAccount() {
+  const el = $('#account-link'); if (!el) return;
+  const srv = SERVER_INFO;
+  if (srv?.ok) { el.hidden = false; el.href = '#prefs'; el.textContent = srv.email || '내 계정'; el.title = '계정·AI 사용량'; }
+  else if (srv?.login) { el.hidden = false; el.href = loginUrl(); el.textContent = '로그인 / 가입'; el.title = 'AI 피드백과 기기 간 동기화는 로그인 후 사용'; }
+  else el.hidden = true;
+}
+window.addEventListener('hashchange', () => { if (SERVER_INFO?.login) renderAccount(); }); // 돌아올 화면 주소 갱신
+
 function renderStorageBadge() {
   const el = $('#store-badge'); if (!el) return;
   const m = store.mode;
@@ -682,7 +668,7 @@ function renderStorageBadge() {
   el.textContent = { cloud: '저장: 계정(아티팩트)', server: store.syncError ? '저장: 동기화 실패(이 브라우저에는 저장)' : '저장: 계정(동기화)', local: '저장: 이 브라우저', memory: '저장 안 됨' }[m];
   if (m === 'server' && store.syncError) el.className = 'store-badge memory';
   el.title = m === 'memory' ? '브라우저 저장소를 사용할 수 없어 새로고침하면 기록이 사라집니다. 설정에서 내보내기로 백업하세요.'
-    : m === 'server' && store.syncError ? `서버 저장 실패(${store.syncError}). 로그인이 만료되었으면 새로고침하세요.` : '';
+    : m === 'server' && store.syncError ? `서버 저장 실패(${store.syncError}). 로그인이 만료되었으면 다시 로그인하세요.` : m === 'local' && SERVER_INFO?.login ? '로그인하면 기기 간 동기화됩니다.' : '';
 }
 
 window.addEventListener('hashchange', route);

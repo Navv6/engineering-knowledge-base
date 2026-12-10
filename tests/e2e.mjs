@@ -541,89 +541,18 @@ await check('three.js CDN 실패 시 대체 문구(본문은 정상)', async () 
   await b.ctx.close();
 });
 
-// ---- 30초 설명 AI 피드백(ADR-006): Pages는 Gemini(BYOK), 아티팩트는 Claude sample ----
-const GEMINI_URL = 'https://generativelanguage.googleapis.com/**';
-const sse = (...texts) => texts.map((t) => `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: t }], role: 'model' } }] })}\r\n\r\n`).join('');
+// ---- 30초 설명 AI 피드백: 아티팩트 안에서는 Claude sample ----
 const claudeMock = () => {
   window.__prompts = [];
   const api = { sample: async (prompt, opts) => { window.__prompts.push(prompt); opts?.onText?.({ text: 'Claude 답' }); return { text: 'Claude 답: 좋다.' }; } };
   window.claude = { use: async (name) => api[name] ?? null };
 };
 
-await check('Gemini: 설정에서 키 저장(입력란 비움·내보내기에 없음) → 연결 시험', async () => {
+await check('아티팩트 안(Claude sample)에서는 Claude가 피드백, 서버 확인 안 함', async () => {
   const b = await newPage(browser);
-  const reqs = [];
-  await b.ctx.route(GEMINI_URL, (r) => { reqs.push(r.request()); r.fulfill({ status: 200, contentType: 'text/event-stream', headers: { 'access-control-allow-origin': '*' }, body: sse('확인') }); });
-  await b.page.goto(`${BASE}#prefs`);
-  await b.page.waitForSelector('#ai-save');
-  assert((await b.page.textContent('#ai-status')) === '키 없음', '초기 상태');
-  await b.page.fill('#ai-key', 'AIza 공백');
-  await b.page.click('#ai-save');
-  assert((await b.page.textContent('#ai-msg')).includes('형식'), '잘못된 키 거부');
-  await b.page.fill('#ai-key', 'AIzaTEST-KEY_123');
-  await b.page.click('#ai-save');
-  assert((await b.page.textContent('#ai-status')).includes('키 저장됨 · 모델 gemini-4-hydrogen'), '저장 상태');
-  assert((await b.page.inputValue('#ai-key')) === '', '저장 후 입력란에 키가 남음');
-  await b.page.click('#ex-btn');
-  assert(!(await b.page.inputValue('#ex-text')).includes('AIzaTEST'), '내보내기에 키 포함');
-  await b.page.click('#ai-test');
-  await b.page.waitForFunction(() => document.getElementById('ai-msg').textContent.startsWith('연결됨'));
-  const h = reqs[0].headers();
-  assert(h['x-goog-api-key'] === 'AIzaTEST-KEY_123' && !reqs[0].url().includes('AIza'), '키는 헤더로만');
-  assert(b.errors.length === 0, b.errors.join(' | '));
-  await b.ctx.close();
-});
-
-await check('Gemini: 설명집에서 스트리밍 피드백 → 기록 저장, 프롬프트에 목표·요약(TeX)', async () => {
-  const b = await newPage(browser);
-  let body = null;
-  await b.ctx.route(GEMINI_URL, (r) => { body = JSON.parse(r.request().postData()); r.fulfill({ status: 200, contentType: 'text/event-stream', headers: { 'access-control-allow-origin': '*' }, body: sse('1) 잘 설명한 점: ', '응력과 변형률을 구분했다.') }); });
-  await b.page.addInitScript(() => localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-3.5-flash' })));
-  await b.page.goto(`${BASE}#a-ME-SOLID-001`);
-  await b.page.waitForSelector('#explain-fb', { state: 'visible' });
-  assert((await b.page.textContent('#explain-fb')).includes('Gemini'), '버튼 문구');
-  assert(await b.page.isHidden('#explain-setup'), '설정 안내가 보임');
-  await b.page.fill('#explain', '짧다');
-  await b.page.click('#explain-fb');
-  assert((await b.page.textContent('#explain-state')).includes('20자'), '짧은 설명 안내');
-  await b.page.fill('#explain', '응력은 힘을 단면적으로 나눈 값이고 변형률은 늘어난 길이의 비율이며 탄성 구간에서 비례한다.');
-  await b.page.click('#explain-fb');
-  await b.page.waitForFunction(() => document.getElementById('explain-state').textContent.startsWith('마지막 피드백'));
-  assert((await b.page.textContent('#explain-out')) === '1) 잘 설명한 점: 응력과 변형률을 구분했다.', '스트리밍 합치기');
-  const prompt = body.contents[0].parts[0].text;
-  assert(prompt.includes('[학습 목표]') && prompt.includes('$\\sigma = F/A$') && prompt.includes('응력은 힘을'), '프롬프트');
-  const fb = await b.page.evaluate(() => window.__ekb.store.state.progress['ME-SOLID-001'].feedback);
-  assert(fb?.text.includes('응력과 변형률'), '피드백 저장');
-  await b.page.reload();
-  await b.page.waitForSelector('#explain-out:not([hidden])');
-  assert(b.errors.length === 0, b.errors.join(' | '));
-  await b.ctx.close();
-});
-
-await check('Gemini: 한도(429)·잘못된 키(400)는 안내 문구, 화면은 그대로', async () => {
-  const b = await newPage(browser);
-  let status = 429;
-  await b.ctx.route(GEMINI_URL, (r) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: { code: status, status: status === 400 ? 'INVALID_ARGUMENT' : 'RESOURCE_EXHAUSTED', details: status === 400 ? [{ reason: 'API_KEY_INVALID' }] : [] } }) }));
-  await b.page.addInitScript(() => localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-3.5-flash' })));
-  await b.page.goto(`${BASE}#a-CS-ALG-002`);
-  await b.page.waitForSelector('#explain-fb', { state: 'visible' });
-  await b.page.fill('#explain', 'Big-O는 입력이 커질 때 비용 증가율을 상수배를 빼고 비교하는 상한 표기다.');
-  await b.page.click('#explain-fb');
-  await b.page.waitForFunction(() => document.getElementById('explain-state').textContent.includes('한도'));
-  assert(await b.page.isHidden('#explain-out'), '빈 피드백 칸이 보임');
-  status = 400;
-  await b.page.click('#explain-fb');
-  await b.page.waitForFunction(() => document.getElementById('explain-state').textContent.includes('키가 올바르지'));
-  assert(await b.page.isEnabled('#explain-fb'), '버튼이 다시 활성화되지 않음');
-  await b.ctx.close();
-});
-
-await check('아티팩트 안(Claude sample)에서는 Gemini 키가 있어도 Claude 사용, Gemini 호출 없음', async () => {
-  const b = await newPage(browser);
-  let gemini = 0;
-  await b.ctx.route(GEMINI_URL, (r) => { gemini++; r.abort(); });
+  let api = 0;
+  await b.ctx.route(`${BASE}api/**`, (r) => { api++; r.abort(); });
   await b.page.addInitScript(claudeMock);
-  await b.page.addInitScript(() => localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-3.5-flash' })));
   await b.page.goto(`${BASE}#a-ME-SOLID-001`);
   await b.page.waitForSelector('#explain-fb', { state: 'visible' });
   assert((await b.page.textContent('#explain-fb')).includes('Claude'), '버튼 문구');
@@ -631,22 +560,20 @@ await check('아티팩트 안(Claude sample)에서는 Gemini 키가 있어도 Cl
   await b.page.click('#explain-fb');
   await b.page.waitForFunction(() => document.getElementById('explain-state').textContent.startsWith('마지막 피드백'));
   assert(await b.page.evaluate(() => window.__prompts[0].includes('$\\sigma = F/A$')), 'Claude 프롬프트');
-  assert(gemini === 0, `Gemini 호출 ${gemini}회`);
+  assert(api === 0, `서버 호출 ${api}회`);
   await b.ctx.close();
 });
 
-await check('Gemini: 키 삭제 후 설정 안내로 돌아감, 설정 화면 모바일 320px 넘침 없음', async () => {
+await check('서버 없는 주소(GitHub Pages 등): AI 피드백 불가 안내, 로그인 링크 없음, 설정 화면 모바일 320px 넘침 없음', async () => {
   const b = await newPage(browser, { viewport: { width: 320, height: 700 }, isMobile: true, hasTouch: true });
-  await b.page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-3.5-flash' })); } });
-  await b.page.goto(`${BASE}#prefs`);
-  await b.page.waitForSelector('#ai-clear');
-  const { sw, iw } = await b.page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
-  assert(sw <= iw + 1, `scrollWidth ${sw} > ${iw}`);
-  await shot(b.page, '11-prefs-ai-320');
-  await b.page.click('#ai-clear');
-  assert((await b.page.textContent('#ai-status')) === '키 없음', '삭제 상태');
   await b.page.goto(`${BASE}#a-CS-ALG-002`);
   await b.page.waitForSelector('#explain-setup', { state: 'visible' });
+  assert((await b.page.textContent('#explain-setup')).includes('쓸 수 없습니다'), await b.page.textContent('#explain-setup'));
+  assert(await b.page.isHidden('#account-link'), '로그인 링크가 보임');
+  await b.page.goto(`${BASE}#prefs`);
+  await b.page.waitForFunction(() => document.getElementById('account-info')?.textContent.includes('로그인 서버가 없습니다'));
+  const { sw, iw } = await b.page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+  assert(sw <= iw + 1, `scrollWidth ${sw} > ${iw}`);
   assert(b.errors.length === 0, b.errors.join(' | '));
   await b.ctx.close();
 });
@@ -657,10 +584,12 @@ const API = `${BASE}api/`;
 const workerSSE = (...t) => t.map((x) => `data: ${JSON.stringify({ t: x })}\n\n`).join('') + 'data: {"done":true}\n\n';
 const json = (r, status, obj) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(obj) });
 /** 서버 흉내: me·state(메모리 저장)·feedback. 호출 기록을 돌려준다. */
-async function mockServer(ctx, { me = { email: 'me@example.com', storage: true, feedback: true, model: 'Gemma 4' }, meStatus = 200, stored = null, putStatus = 200, feedback = null } = {}) {
+async function mockServer(ctx, { me = { email: 'me@example.com', storage: true, feedback: true, model: 'Gemma 4', dailyLimit: 30, usedToday: 4 }, meStatus = 200, stored = null, putStatus = 200, feedback = null } = {}) {
   const log = { puts: [], feedback: [], db: stored };
   await ctx.route(`${API}**`, async (r) => {
     const u = new URL(r.request().url()); const m = r.request().method();
+    // Access가 /api/*를 지키면 로그인 전 요청은 팀 로그인 페이지로 302
+    if (meStatus === 302) return r.fulfill({ status: 302, headers: { location: 'https://team.cloudflareaccess.com/cdn-cgi/access/login/curio.example.workers.dev?redirect_url=%2Fapi%2Fme' } });
     if (u.pathname === '/api/me') return meStatus === 200 ? json(r, 200, me) : json(r, meStatus, { error: '로그인이 필요합니다.', reason: 'login' });
     if (u.pathname === '/api/state' && m === 'GET') return json(r, 200, log.db ? { data: log.db, savedAt: log.db.savedAt } : { data: null, savedAt: null });
     if (u.pathname === '/api/state' && m === 'PUT') { const d = JSON.parse(r.request().postData()); log.puts.push(d); if (putStatus !== 200) return json(r, putStatus, { error: '실패' }); log.db = d; return json(r, 200, { ok: true, savedAt: d.savedAt }); }
@@ -677,16 +606,22 @@ await check('서버: 키 없이 피드백(같은 주소 /api/feedback, 버튼·�
   await b.page.waitForSelector('#explain-fb', { state: 'visible' });
   assert((await b.page.textContent('#explain-fb')) === 'AI 피드백 받기 (Gemma 4)', await b.page.textContent('#explain-fb'));
   assert(await b.page.isHidden('#explain-setup'), '설정 안내가 보임');
+  await b.page.fill('#explain', '짧다');
+  await b.page.click('#explain-fb');
+  assert((await b.page.textContent('#explain-state')).includes('20자'), '짧은 설명 안내');
   await b.page.fill('#explain', '응력은 힘을 단면적으로 나눈 값이고 변형률은 늘어난 길이의 비율이며 탄성 구간에서 비례한다.');
   await b.page.click('#explain-fb');
   await b.page.waitForFunction(() => document.getElementById('explain-state').textContent.startsWith('마지막 피드백'));
   assert((await b.page.textContent('#explain-out')) === '1) 잘 설명한 점: 정의가 정확하다.', '스트리밍');
+  const fb = await b.page.evaluate(() => window.__ekb.store.state.progress['ME-SOLID-001'].feedback);
+  assert(fb?.text.includes('정의가 정확하다'), '피드백 저장');
+  assert((await b.page.textContent('#account-link')) === 'me@example.com', '계정 링크');
   const body = log.feedback[0];
   assert(JSON.stringify(Object.keys(body)) === '["title","objectives","summaryText","text"]', `필드 ${Object.keys(body)}`);
   assert(body.summaryText.includes('$\\sigma = F/A$') && body.objectives.length >= 2, '전송 내용');
   await b.page.goto(`${BASE}#prefs`);
-  await b.page.waitForFunction(() => document.getElementById('ai-default')?.textContent.includes('키 없이 사용 가능'));
-  assert((await b.page.textContent('main')).includes('me@example.com'), '로그인 계정 표시');
+  await b.page.waitForFunction(() => document.getElementById('account-info')?.textContent.includes('오늘 4/30회'));
+  assert((await b.page.textContent('#account-info')).includes('me@example.com') && await b.page.isVisible('#account-info a[href$="/cdn-cgi/access/logout"]'), '계정·로그아웃 표시');
   assert(b.errors.length === 0, b.errors.join(' | '));
   await b.ctx.close();
 });
@@ -709,18 +644,21 @@ await check('서버: 호출 제한(429)·스트림 중 오류는 서버 문구 �
   await b.ctx.close();
 });
 
-await check('Gemini 키가 있으면 서버 대신 Gemini(선택 엔진 우선)', async () => {
+await check('로그인 전(Access가 /api를 로그인 페이지로 302): 학습 내용은 보이고 로그인 / 가입 링크(돌아올 화면 포함)', async () => {
   const b = await newPage(browser);
-  const log = await mockServer(b.ctx);
-  await b.ctx.route(GEMINI_URL, (r) => r.fulfill({ status: 200, contentType: 'text/event-stream', headers: { 'access-control-allow-origin': '*' }, body: sse('제미나이 답') }));
-  await b.page.addInitScript(() => localStorage.setItem('ekb.gemini.v1', JSON.stringify({ key: 'AIzaTEST', model: 'gemini-4-hydrogen' })));
+  const log = await mockServer(b.ctx, { meStatus: 302 });
   await b.page.goto(`${BASE}#a-CS-ALG-002`);
-  await b.page.waitForSelector('#explain-fb', { state: 'visible' });
-  assert((await b.page.textContent('#explain-fb')).includes('Gemini'), '버튼 문구');
-  await b.page.fill('#explain', 'Big-O는 입력이 커질 때 비용 증가율을 상수배를 빼고 비교하는 상한 표기다.');
-  await b.page.click('#explain-fb');
-  await b.page.waitForFunction(() => document.getElementById('explain-out').textContent === '제미나이 답');
-  assert(log.feedback.length === 0, `서버 피드백 호출 ${log.feedback.length}회`);
+  await b.page.waitForSelector('#explain-setup', { state: 'visible' });
+  assert(await b.page.isVisible('#prose'), '본문이 안 보임');
+  const href = await b.page.getAttribute('#explain-setup a.login-link', 'href');
+  assert(href === `${BASE}api/login?next=${encodeURIComponent('/#a-CS-ALG-002')}`, href);
+  assert((await b.page.textContent('#account-link')) === '로그인 / 가입', '사이드바 로그인 링크');
+  assert((await b.page.textContent('#store-badge')) === '저장: 이 브라우저', '배지');
+  await b.page.goto(`${BASE}#prefs`);
+  await b.page.waitForFunction(() => document.getElementById('account-info')?.textContent.includes('로그인한 회원만'));
+  assert((await b.page.getAttribute('#account-link', 'href')).endsWith(encodeURIComponent('/#prefs')), '사이드바 링크가 현재 화면으로 갱신되지 않음');
+  assert(log.puts.length === 0 && log.feedback.length === 0, '서버 호출됨');
+  assert(b.errors.length === 0, b.errors.join(' | '));
   await b.ctx.close();
 });
 
