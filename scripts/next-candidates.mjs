@@ -10,7 +10,8 @@
 //
 // --domain: 도메인 노트(GPT 예약 작업) 후보. 도메인 개념(content/domain-concepts.json)만 본다.
 //   규칙: 선행이 갖춰진 것 → 공개 노트가 적은 분야 → 분야 순서(파일의 disciplines 순) → 선행 깊이.
-//   출력: JSON { pick, reason, candidates[], remaining, by_field, open_reviews[] }
+//   보강 우선(2026-12-11): quality_pending 노트가 있으면 새 주제 대신 그 노트를 먼저 보강한다(mode: "upgrade").
+//   출력: JSON { mode, pick, reason, upgrade_queue[], candidates[], remaining, by_field, open_reviews[] }
 import { loadContent } from './lib.mjs';
 import * as core from '../src/core.js';
 
@@ -55,10 +56,17 @@ if (domainMode) {
     .filter((c) => DOMAIN.has(c.discipline) && !covered.has(c.id))
     .sort((a, b) => (ready(b.id) - ready(a.id)) || (nPub(a.discipline) - nPub(b.discipline)) || (dorder.indexOf(a.discipline) - dorder.indexOf(b.discipline)) || (depth[a.id] - depth[b.id]) || a.id.localeCompare(b.id))
     .map((c) => describe(c));
-  const pick = candidates[0] || null;
+  // 보강 대기열: 품질 하한 미달 기존 노트. 기초(선행 깊이 낮은 것)부터, 같으면 ID순
+  const upgradeQueue = pub.filter((a) => a.meta.track === 'domain' && a.meta.quality_pending === true)
+    .sort((a, b) => (depth[a.meta.concept] - depth[b.meta.concept]) || a.meta.id.localeCompare(b.meta.id))
+    .map((a) => ({ id: a.meta.id, file: `content/${a.dir}/${a.file}`, concept: a.meta.concept, title: a.meta.title, discipline: byId[a.meta.concept]?.discipline }));
+  const mode = upgradeQueue.length ? 'upgrade' : 'new';
+  const pick = mode === 'upgrade' ? upgradeQueue[0] : (candidates[0] || null);
   console.log(JSON.stringify({
+    mode,
     pick,
-    reason: pick ? `선행이 갖춰진 후보 중 공개 노트가 적은 분야(${pick.discipline})` : '남은 후보 없음: guides/DOMAIN_AUTOMATION.md §2에 따라 domain-concepts.json에 새 개념을 추가해야 함',
+    reason: mode === 'upgrade' ? `품질 하한 미달 기존 노트 ${upgradeQueue.length}편 보강이 먼저(guides/DOMAIN_AUTOMATION.md §2-1)` : pick ? `선행이 갖춰진 후보 중 공개 노트가 적은 분야(${pick.discipline})` : '남은 후보 없음: guides/DOMAIN_AUTOMATION.md §2에 따라 domain-concepts.json에 새 개념을 추가해야 함',
+    upgrade_queue: upgradeQueue,
     candidates: candidates.slice(0, 5), remaining: candidates.length,
     by_field: Object.fromEntries(dorder.map((d) => [d, nPub(d)])),
     open_reviews: openReviews,

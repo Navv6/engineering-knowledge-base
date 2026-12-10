@@ -40,6 +40,8 @@ function notePlacement(a) {
   return { shelf: read('서재:'), sector: read('업종:'), chapter: read('목차:') };
 }
 
+// 품질 하한 미달로 보강을 기다리는 기존 도메인 노트(scripts/lib.mjs#DOMAIN_QUALITY)
+const pendingPill = (a) => (a.quality_pending ? '<span class="pill warn" title="설명 깊이·출처가 기준에 못 미쳐 보강 예정인 노트입니다">보강 예정</span>' : '');
 function noteShelfBadge(shelf) {
   return `<span class="chip note-shelf-badge">${esc(shelf)}</span>`;
 }
@@ -51,7 +53,7 @@ function articleDisciplineChip(a) {
 }
 
 function noteCard(a) {
-  return `<article class="card note-card"><div class="note-meta"><span class="eyebrow mono">${a.id}</span>${articleDisciplineChip(a)}</div><h3><a href="#a-${a.id}">${esc(a.title)}</a></h3><div class="chips">${minutes(a)}<span class="chip mono">갱신 ${esc(a.updated_at)}</span>${statusPill(prog(a.id).status)}</div><div class="prose small">${a.summaryHtml}</div></article>`;
+  return `<article class="card note-card"><div class="note-meta"><span class="eyebrow mono">${a.id}</span>${articleDisciplineChip(a)}</div><h3><a href="#a-${a.id}">${esc(a.title)}</a></h3><div class="chips">${minutes(a)}<span class="chip mono">갱신 ${esc(a.updated_at)}</span>${statusPill(prog(a.id).status)}${pendingPill(a)}</div><div class="prose small">${a.summaryHtml}</div></article>`;
 }
 
 function renderDomainShelves(notes) {
@@ -289,7 +291,7 @@ function viewArticle(id) {
     <p class="eyebrow mono">${a.id} · ${TRACK_KO[a.track]} · ${esc(KB.disciplines[c.discipline].en)}</p>
     <h1>${esc(a.title)}</h1>
     <p class="en">${esc(a.title_en)}</p>
-    <div class="chips">${articleDisciplineChip(a)}<span class="chip">${a.difficulty}</span><span class="chip mono" title="학습 깊이 L1 개념 · L2 원리 · L3 판단 · L4 응용">${a.depth.join('·')}</span>${minutes(a)}<span class="chip mono">v${a.version} · 검증 ${a.verified_at}</span>${a.track === 'trends' ? briefBadge(a) : ''}</div>
+    <div class="chips">${articleDisciplineChip(a)}<span class="chip">${a.difficulty}</span><span class="chip mono" title="학습 깊이 L1 개념 · L2 원리 · L3 판단 · L4 응용">${a.depth.join('·')}</span>${minutes(a)}<span class="chip mono">v${a.version} · 검증 ${a.verified_at}</span>${a.track === 'trends' ? briefBadge(a) : ''}${pendingPill(a)}</div>
   </header>
   ${a.track === 'trends' ? `<section class="brief-links" aria-label="이어지는 설명집"><h2>이 동향을 이해하는 데 필요한 설명집</h2><ul>${(a.related_articles || []).filter((id) => ART[id]).map((id) => `<li><a href="#a-${id}">${esc(ART[id].title)}</a> <span class="mono muted">${id}</span></li>`).join('')}</ul>${briefStale(a) ? '<p class="small"><span class="pill warn">재확인 필요</span> 유효기간이 지난 브리프입니다. 최신 공식 문서에서 다시 확인하세요.</p>' : ''}</section>` : ''}
   ${a.track === 'domain' && (a.related_articles || []).some((id) => ART[id]) ? `<section class="brief-links" aria-label="이어지는 설명집"><h2>이어서 읽을 공학 설명집</h2><ul>${a.related_articles.filter((id) => ART[id]).map((id) => `<li><a href="#a-${id}">${esc(ART[id].title)}</a> <span class="mono muted">${id}</span></li>`).join('')}</ul></section>` : ''}

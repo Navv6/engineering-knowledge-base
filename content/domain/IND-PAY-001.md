@@ -26,6 +26,7 @@
     "가맹점 정산"
   ],
   "status": "published",
+  "quality_pending": true,
   "version": 2,
   "created_at": "2026-12-11",
   "updated_at": "2026-12-11",

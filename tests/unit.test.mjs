@@ -97,6 +97,31 @@ test('도메인 노트: 개념·폴더·트랙 짝 검사, 필수 절, 생활·�
   assert.ok(run((c) => { c.articles.find((a) => a.meta.id === 'IND-ERP-001').meta.related_articles = ['INT-FILE-001']; }).some((e) => e.includes('공개된 문서가 아님')));
 });
 
+test('도메인 노트 품질 하한: 새 노트는 오류, 기존 노트(quality_pending)는 경고, 플래그 남용 거부', () => {
+  const content = loadContent();
+  const run = (mut) => { const c = structuredClone(content); mut(c); return validateAll(c); };
+  // 기준 노트(IND-ERP-001)는 하한 통과
+  assert.ok(!validateAll(content).errors.some((e) => e.startsWith('IND-ERP-001')));
+  // 짧게 줄이면 오류
+  const short = run((c) => { const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001'); a.body = a.body.replace(/## 3\. 자세히 보기[\s\S]*?(?=## 4\.)/, '## 3. 자세히 보기\n\n짧음.\n\n'); });
+  assert.ok(short.errors.some((e) => e.includes('IND-ERP-001') && e.includes('품질 하한') && e.includes('본문')));
+  // 교재·논문 출처가 없으면 오류
+  const noBook = run((c) => { c.articles.find((x) => x.meta.id === 'IND-ERP-001').meta.sources.forEach((x) => { x.source_type = 'official'; }); });
+  assert.ok(noBook.errors.some((e) => e.includes('교재·논문')));
+  // 내 프로젝트에서는 소절이 없으면 오류
+  const noProj = run((c) => { const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001'); a.body = a.body.replace('### 내 프로젝트에서는', '### 사례'); });
+  assert.ok(noProj.errors.some((e) => e.includes('내 프로젝트에서는')));
+  // 기존 노트는 경고만
+  const pending = content.articles.find((x) => x.meta.quality_pending === true);
+  assert.ok(pending, 'quality_pending 노트가 있어야 함');
+  const base = validateAll(content);
+  assert.ok(base.warnings.some((w) => w.startsWith(pending.meta.id) && w.includes('보강 예정')));
+  assert.ok(!base.errors.some((e) => e.startsWith(pending.meta.id)));
+  // 새 날짜 노트에 플래그를 붙이면 거부
+  const abuse = run((c) => { const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001'); a.meta.quality_pending = true; a.meta.created_at = '2026-12-20'; });
+  assert.ok(abuse.errors.some((e) => e.includes('quality_pending은')));
+});
+
 test('교차 검수 요청: 형식·대상·처리 결과 검사', () => {
   const content = loadContent();
   const ok = { file: 'RV-20261212-01.json', id: 'RV-20261212-01', from: 'gpt', target: 'ME-SOLID-001', location: '§6', current: 'a', proposed: 'b', reason: 'r', evidence: 'e', status: 'open', created_at: '2026-12-12' };

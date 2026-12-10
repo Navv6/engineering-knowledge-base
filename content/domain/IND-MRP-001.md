@@ -27,6 +27,7 @@
     "리드타임"
   ],
   "status": "published",
+  "quality_pending": true,
   "version": 1,
   "created_at": "2026-12-11",
   "updated_at": "2026-12-11",

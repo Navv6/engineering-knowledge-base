@@ -23,6 +23,38 @@ export const READING_RANGE = { foundations: [15, 30], engineering: [5, 15], tren
 // 도메인 노트(track: domain, content/domain/): 역사·심리·경제·산업 등 공학 밖 지식. GPT 예약 작업 담당(guides/DOMAIN_AUTOMATION.md)
 export const DOMAIN_DIR = 'domain';
 export const REVIEW_STATUSES = ['open', 'accepted', 'rejected', 'needs-human'];
+// 도메인 노트 품질 하한(2026-12-11 사용자 결정: 공학 설명집과 비슷한 품질). 공학·기초 설명집 92편 실측(본문 최소 7.7천·중앙값 9.7천자, 쉬운 설명 중앙값 374자, 등장 배경 중앙값 441자, 공백 압축 기준)에 맞췄다.
+// quality_pending: true 인 기존 노트(이 날짜 이전 작성)는 경고만 내고, 보강 후 플래그를 지운다.
+export const DOMAIN_QUALITY = { bodyChars: 7000, easyChars: 350, backgroundChars: 400, sources: 3, scholarly: 1, questions: 3, readingMin: 12, pendingBefore: '2026-12-12' };
+export const SCHOLARLY_SOURCE_TYPES = ['textbook', 'paper'];
+/** 본문에서 제목(정규식)으로 시작하는 절·소절의 글자 수(다음 같은 수준 제목 전까지) */
+export function sectionChars(body, headingRe, level = 2) {
+  const lines = body.split('\n');
+  const start = lines.findIndex((l) => new RegExp(`^${'#'.repeat(level)} `).test(l) && headingRe.test(l));
+  if (start < 0) return 0;
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) if (new RegExp(`^#{1,${level}} `).test(lines[i])) { end = i; break; }
+  return lines.slice(start + 1, end).join('\n').replace(/\s+/g, ' ').trim().length;
+}
+/** 도메인 노트 품질 하한 검사. 반환: 미달 항목 문자열 배열 */
+export function domainQualityIssues(meta, body, renderedQuestions = []) {
+  const q = DOMAIN_QUALITY;
+  const out = [];
+  const len = body.replace(/\s+/g, ' ').length;
+  if (len < q.bodyChars) out.push(`본문 ${len}자 < ${q.bodyChars}자`);
+  const easy = sectionChars(body, /쉬운 설명/, 3);
+  if (easy < q.easyChars) out.push(`쉬운 설명 ${easy}자 < ${q.easyChars}자`);
+  const bg = sectionChars(body, /배경과 맥락/, 2);
+  if (bg < q.backgroundChars) out.push(`배경과 맥락 ${bg}자 < ${q.backgroundChars}자`);
+  if (!/^### 내 프로젝트에서는/m.test(body)) out.push('한눈에 보기에 "### 내 프로젝트에서는" 소절 없음');
+  const srcs = meta.sources || [];
+  if (srcs.length < q.sources) out.push(`출처 ${srcs.length}개 < ${q.sources}개`);
+  if (srcs.filter((x) => SCHOLARLY_SOURCE_TYPES.includes(x.source_type)).length < q.scholarly) out.push('교재·논문(source_type textbook|paper) 출처 없음');
+  const nq = renderedQuestions.filter((x) => x.type !== 'easy').length;
+  if (nq < q.questions) out.push(`이해 확인 문항 ${nq}개 < ${q.questions}개`);
+  if ((meta.reading_minutes || 0) < q.readingMin) out.push(`읽기 시간 ${meta.reading_minutes}분 < ${q.readingMin}분`);
+  return out;
+}
 export const REVIEW_AUTHORS = ['gpt', 'claude', 'user'];
 // 명세 4장의 구조 중 반드시 있어야 하는 핵심 절(나머지는 해당 시 작성)
 export const REQUIRED_SECTIONS = ['한눈에 보기', '핵심 요약', '개념과 등장 배경', '가정·한계', '이해 확인', '선행·후속'];
@@ -410,6 +442,10 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
       }
       // 생활·건강: 개인 판단을 대신하지 않는다는 안내가 본문에 있어야 함(guides/fields/life-health.md)
       if (conceptById.get(meta.concept)?.discipline === 'LIFE' && !/전문가/.test(body)) errors.push(`${tag}: 생활·건강 노트는 전문가 상담 안내가 필요`);
+      if (meta.quality_pending !== undefined) {
+        if (meta.quality_pending !== true) errors.push(`${tag}: quality_pending은 true만 쓰고, 보강이 끝나면 키를 지움`);
+        else if (!(meta.created_at < DOMAIN_QUALITY.pendingBefore)) errors.push(`${tag}: quality_pending은 ${DOMAIN_QUALITY.pendingBefore} 이전에 작성된 기존 노트에만 허용(새 노트는 품질 하한을 통과해야 함)`);
+      }
     }
     // 본문이 참조하는 문서 ID가 실제로 존재(또는 계획)하는지
     for (const ref of body.matchAll(/\b([A-Z]{2,6}-[A-Z]{2,6}-\d{3})\b/g)) {
@@ -419,8 +455,12 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
     try {
       const r = renderArticleBody(body, meta.id);
       rendered.set(meta.id, r);
-      const minQ = meta.track === 'domain' ? 2 : 3;
+      const minQ = meta.track === 'domain' && meta.quality_pending === true ? 2 : 3;
       if (r.questions.filter((q) => q.type !== 'easy').length < minQ) errors.push(`${tag}: 이해 확인 문항이 ${minQ}개 미만`);
+      if (meta.track === 'domain') {
+        const issues = domainQualityIssues(meta, body, r.questions);
+        if (issues.length) (meta.quality_pending === true ? warnings : errors).push(`${tag}: 도메인 노트 품질 하한 미달${meta.quality_pending === true ? '(보강 예정)' : ''} — ${issues.join('; ')} (guides/DOMAIN_AUTOMATION.md §4-1)`);
+      }
       if (r.questions.filter((q) => q.type === 'easy').length < 2) errors.push(`${tag}: 한눈에 보기의 쉬운 확인 질문(data-type="easy")이 2개 미만`);
       for (const q of r.questions) if (!/정답/.test(q.answer) || !/해설/.test(q.answer)) errors.push(`${tag}: 정답·해설이 없는 문항 — ${stripTags(q.question).slice(0, 30)}`);
       for (const v of r.vizUsed) if (!VIZ_NAMES.includes(v)) errors.push(`${tag}: 알 수 없는 시각화 ${v}`);

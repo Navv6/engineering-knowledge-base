@@ -386,6 +386,12 @@ await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설�
   await cardPayment.waitFor();
   assert((await cardPayment.locator('.note-shelf-badge').textContent()) === '금융', '카드 지급결제 금융 배지 누락');
   assert(Number(await page.locator('.nav a[href="#domain"] .count').textContent()) >= 1, '메뉴 개수 없음');
+  await page.goto(`${BASE}#a-IND-OEE-001`);
+  await page.waitForSelector('.art-head');
+  assert((await page.locator('.art-head').textContent()).includes('보강 예정'), '보강 예정 표시 없음');
+  await page.goto(`${BASE}#a-IND-ERP-001`);
+  await page.waitForSelector('.art-head');
+  assert(!(await page.locator('.art-head').textContent()).includes('보강 예정'), '기준 노트에 보강 예정 표시');
   await page.goto(`${BASE}#a-IND-ERP-001`);
   await page.waitForSelector('.art-head');
   assert((await page.locator('.art-head .eyebrow').textContent()).includes('도메인 노트'), '트랙 표시 없음');
