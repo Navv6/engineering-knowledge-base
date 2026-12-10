@@ -1,7 +1,7 @@
 // UI 계층. 빌드 시 core.js, store.js, viz.js와 하나의 모듈로 합쳐진다.
-import { gradeCard, dueCards, quizStats, GRADE_KO, SRS_INTERVALS, STATUS, STATUS_KEYS, WEIGHTS, buildSearchIndex, search, prerequisiteDepth, neighbors, curriculumOrder, computePriorities, pickToday, weeklyReview, matchJobText, dedupKey, dateInTZ } from './core.js';
+import { gradeCard, dueCards, quizStats, GRADE_KO, SRS_INTERVALS, STATUS, STATUS_KEYS, WEIGHTS, buildSearchIndex, search, prerequisiteDepth, neighbors, learningPath, curriculumOrder, computePriorities, pickToday, weeklyReview, matchJobText, dedupKey, dateInTZ } from './core.js';
 import { createStore, sanitizeState, emptyState } from './store.js';
-import { mountViz, mountKnowledgeMap, DISCIPLINE_COLOR } from './viz.js';
+import { mountViz, DISCIPLINE_COLOR } from './viz.js';
 import { mountPlay } from './play.js';
 import { mountIvz } from './visualization/runtime.js';
 import { feedbackPrompt, feedbackError, EXPLAIN_MIN, EXPLAIN_MAX } from './feedback-prompt.js';
@@ -414,48 +414,73 @@ function wireLibrary() {
     else if (s === 'updated') res.sort((x, y) => y.a.updated_at.localeCompare(x.a.updated_at));
     else if (!libState.q) res.sort((x, y) => ORDER.indexOf(x.a) - ORDER.indexOf(y.a));
     $('#lib-count').textContent = `${res.length}편${libState.q ? ` · "${libState.q}" 검색 결과` : ''}`;
-    $('#lib-results').innerHTML = res.length ? res.map((r) => articleCard(r.a, { snippet: r.snippet, query: libState.q })).join('') : '<p class="empty">조건에 맞는 설명집이 없습니다. 검색어를 줄이거나 필터를 해제해 보세요. 아직 작성되지 않은 주제일 수도 있습니다(Knowledge Map에서 "준비 중" 개념 확인).</p>';
+    $('#lib-results').innerHTML = res.length ? res.map((r) => articleCard(r.a, { snippet: r.snippet, query: libState.q })).join('') : '<p class="empty">조건에 맞는 설명집이 없습니다. 검색어를 줄이거나 필터를 해제해 보세요. 아직 작성되지 않은 주제일 수도 있습니다(개념 탐색에서 "준비 중" 개념 확인).</p>';
   };
   form.addEventListener('input', run); form.addEventListener('change', run);
   run();
 }
 
-/* ---------- 화면: Knowledge Map ---------- */
-function viewMap() {
-  return `<header class="page-head"><h1>Knowledge Map</h1><p class="lede">개념 ${KB.concepts.length}개와 관계 ${KB.relations.length}개를 3차원으로 배치했습니다. 높이는 선행 깊이(위쪽일수록 먼저 배울 개념), 방향은 학문 분야입니다. 채워진 구는 설명집이 있는 개념, 선으로 된 구는 준비 중인 개념입니다.</p></header>
-  <div class="map-tools" role="group" aria-label="관계 표시">
-    <label class="inline"><input type="checkbox" data-rel="prerequisite" checked> <i class="rel-key pre"></i>선행(화살표)</label>
-    <label class="inline"><input type="checkbox" data-rel="related" checked> <i class="rel-key rel"></i>관련(긴 점선)</label>
-    <label class="inline"><input type="checkbox" data-rel="application" checked> <i class="rel-key app"></i>응용(짧은 점선)</label>
-    <button type="button" class="btn small" id="map-reset">시점 초기화</button>
-  </div>
-  <div class="map-wrap"><div id="map3d" class="map3d"><p class="viz-loading">3D 지도를 불러오는 중…</p></div><aside id="map-info" class="map-info" aria-live="polite"><p class="muted">노드를 누르면 연결된 개념만 강조됩니다. 드래그로 회전, 휠·핀치로 확대합니다.</p></aside></div>
-  <div class="legend">${DISC_ORDER.map((d) => `<span class="key"><i style="background:var(${DISCIPLINE_COLOR[d]})"></i>${esc(KB.disciplines[d].ko)}</span>`).join('')}</div>
-  <section><h2>목록으로 보기 <small>3D 지도와 같은 정보</small></h2><div class="table-wrap"><table class="data"><thead><tr><th>개념</th><th>분야</th><th class="num">선행 깊이</th><th>선행</th><th>후속</th><th>응용·관련</th></tr></thead><tbody>${KB.concepts.slice().sort((a, b) => DEPTH[a.id] - DEPTH[b.id] || DISC_ORDER.indexOf(a.discipline) - DISC_ORDER.indexOf(b.discipline)).map((c) => { const nb = neighbors(c.id, KB.relations); return `<tr><td>${conceptLink(c.id)}<br><small class="muted">${esc(c.title_en)}</small></td><td>${discChip(c.discipline)}</td><td class="num">${DEPTH[c.id]}</td><td>${nb.prerequisites.map(conceptLink).join(', ') || '—'}</td><td>${nb.next.map(conceptLink).join(', ') || '—'}</td><td>${[...nb.applications, ...nb.appliedFrom, ...nb.related].map(conceptLink).join(', ') || '—'}</td></tr>`; }).join('')}</tbody></table></div></section>`;
+/* ---------- 화면: 개념 탐색 ---------- */
+// 3D 지도(개념이 늘어 읽기 어려워져 2026-12-10 제거)를 대신한다. 분야별 목록 + 고른 개념의 학습 경로(선행 개념을 배울 순서).
+const exState = { sel: null, q: '', hidePlanned: false };
+const conceptMatches = (c, q) => !q || `${c.title_ko} ${c.title_en} ${c.id}`.toLowerCase().includes(q);
+function viewExplore() {
+  const stc = statusByConcept();
+  const groups = DISC_ORDER.map((d) => {
+    const cs = KB.concepts.filter((c) => c.discipline === d).sort((a, b) => DEPTH[a.id] - DEPTH[b.id] || a.title_ko.localeCompare(b.title_ko, 'ko'));
+    if (!cs.length) return '';
+    const withArt = cs.filter((c) => FIRST_ART[c.id]).length;
+    const done = cs.filter((c) => stc[c.id] === 'understood').length;
+    return `<details class="ex-disc" data-disc="${d}" open><summary><i class="dot" style="background:var(${DISCIPLINE_COLOR[d]})"></i><b>${esc(KB.disciplines[d].ko)}</b><span class="muted small">이해 ${done} / 설명집 ${withArt} / 개념 ${cs.length}</span><span class="ex-bar" aria-hidden="true"><i style="width:${withArt ? Math.round((done / withArt) * 100) : 0}%"></i></span></summary>
+      <ul class="ex-items">${cs.map((c) => `<li data-cid="${c.id}"${FIRST_ART[c.id] ? '' : ' data-planned="1"'}><button type="button" class="ex-item" data-cid="${c.id}" aria-pressed="false"><span class="ex-t">${esc(c.title_ko)}</span><span class="ex-meta">${FIRST_ART[c.id] ? statusPill(stc[c.id]) : '<span class="pill ghost">준비 중</span>'}<small class="muted">단계 ${DEPTH[c.id]}</small></span></button></li>`).join('')}</ul></details>`;
+  }).join('');
+  return `<header class="page-head"><h1>개념 탐색</h1><p class="lede">개념 ${KB.concepts.length}개를 분야별로 묶었습니다. 개념을 고르면 <b>그 개념까지 가는 학습 경로</b>(먼저 알아야 할 개념을 배울 순서대로)와 다음에 이어 배울 개념을 보여 줍니다. 단계는 선행 깊이(0 = 선행 개념 없음)입니다.</p></header>
+  <div class="ex-tools" role="search"><label for="ex-q" class="sr-only">개념 이름 검색</label><input id="ex-q" type="search" placeholder="개념 이름으로 찾기 (예: 엔트로피, B-tree)" value="${esc(exState.q)}" autocomplete="off"><label class="inline"><input type="checkbox" id="ex-hide" ${exState.hidePlanned ? 'checked' : ''}> 준비 중 개념 숨기기</label><span class="muted small" id="ex-count" aria-live="polite"></span></div>
+  <div class="ex-wrap"><div class="ex-list">${groups}</div><aside id="ex-detail" class="ex-detail" aria-live="polite"></aside></div>`;
 }
-async function wireMap() {
-  const host = $('#map3d'); const info = $('#map-info');
-  const showInfo = (id) => {
-    if (!id) { info.innerHTML = '<p class="muted">노드를 누르면 연결된 개념만 강조됩니다. 드래그로 회전, 휠·핀치로 확대합니다.</p>'; return; }
-    const c = CON[id]; const nb = neighbors(id, KB.relations); const a = FIRST_ART[id];
-    info.innerHTML = `<p class="eyebrow mono">${esc(c.discipline)} · 선행 깊이 ${DEPTH[id]}</p><h2>${esc(c.title_ko)}</h2><p class="en">${esc(c.title_en)}</p>
-      ${a ? `<p>${statusPill(prog(a.id).status)} <a class="btn small" href="#a-${a.id}">설명집 읽기</a></p>` : `<p class="muted">설명집 준비 중${c.planned_article ? ` (${c.planned_article})` : ''}</p>`}
-      <dl class="kv"><dt>선행</dt><dd>${nb.prerequisites.map(conceptLink).join(', ') || '없음'}</dd><dt>후속</dt><dd>${nb.next.map(conceptLink).join(', ') || '없음'}</dd><dt>응용</dt><dd>${nb.applications.map(conceptLink).join(', ') || '없음'}</dd></dl>`;
+function exDetail(id) {
+  if (!id || !CON[id]) return '<p class="muted">왼쪽에서 개념을 고르세요. 그 개념을 이해하려면 무엇부터 읽어야 하는지 순서대로 보여 줍니다.</p>';
+  const c = CON[id]; const nb = neighbors(id, KB.relations); const a = FIRST_ART[id]; const stc = statusByConcept();
+  const path = learningPath(id, KB.relations, DEPTH);
+  const pathArts = path.filter((x) => FIRST_ART[x]);
+  const doneN = pathArts.filter((x) => stc[x] === 'understood').length;
+  const nextUp = pathArts.find((x) => stc[x] !== 'understood');
+  const pick = (cid) => `<button type="button" class="linkish" data-cid="${cid}">${esc(CON[cid]?.title_ko || cid)}</button>`;
+  const chips = (ids) => (ids.length ? ids.map(pick).join(' · ') : '<span class="muted">없음</span>');
+  return `<p class="eyebrow">${discChip(c.discipline)} <span class="muted small">단계 ${DEPTH[id]}</span></p><h2>${esc(c.title_ko)}</h2><p class="en">${esc(c.title_en)}</p>
+    ${a ? `<p>${statusPill(stc[id])} <a class="btn small" href="#a-${a.id}">설명집 읽기</a></p>` : `<p class="muted">설명집 준비 중${c.planned_article ? ` (${esc(c.planned_article)})` : ''}</p>`}
+    <h3>학습 경로 <small class="muted">${path.length ? `선행 ${path.length}개 · 설명집 ${pathArts.length}편 중 ${doneN}편 이해` : '선행 개념 없음, 바로 읽을 수 있습니다'}</small></h3>
+    ${nextUp ? `<p class="small">다음에 읽을 것: <a href="#a-${FIRST_ART[nextUp].id}">${esc(CON[nextUp].title_ko)}</a></p>` : ''}
+    ${path.length ? `<ol class="ex-path">${path.map((x) => `<li class="${stc[x] === 'understood' ? 'done' : ''}">${pick(x)} ${FIRST_ART[x] ? statusPill(stc[x]) : '<span class="pill ghost">준비 중</span>'} <small class="muted">단계 ${DEPTH[x]}</small></li>`).join('')}<li class="here"><b>${esc(c.title_ko)}</b></li></ol>` : ''}
+    <dl class="kv"><dt>바로 위 선행</dt><dd>${chips(nb.prerequisites)}</dd><dt>다음에 배울 개념</dt><dd>${chips(nb.next)}</dd><dt>응용</dt><dd>${chips(nb.applications)}</dd><dt>관련</dt><dd>${chips([...nb.related, ...nb.appliedFrom])}</dd></dl>`;
+}
+function wireExplore() {
+  const list = $('.ex-list'), detail = $('#ex-detail');
+  const select = (id, { scroll = false } = {}) => {
+    exState.sel = id;
+    detail.innerHTML = exDetail(id);
+    list.querySelectorAll('.ex-item').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cid === id)));
+    const item = list.querySelector(`li[data-cid="${id}"]`);
+    if (item) { item.hidden = false; item.closest('details').open = true; }
+    if (scroll && window.matchMedia('(max-width: 900px)').matches) detail.scrollIntoView({ block: 'start' });
   };
-  try {
-    host.innerHTML = '';
-    const tok = routeToken;
-    const map = await mountKnowledgeMap(host, { concepts: KB.concepts, relations: KB.relations, disciplines: KB.disciplines, articleByConcept: FIRST_ART, onSelect: showInfo });
-    if (tok !== routeToken) { map.dispose(); return; } // 로드 중 다른 화면으로 이동함
-    disposers.push(() => map.dispose());
-    main.querySelectorAll('[data-rel]').forEach((cb) => cb.addEventListener('change', () => map.setFilter(cb.dataset.rel, cb.checked)));
-    $('#map-reset').addEventListener('click', () => map.resetView());
-    host.dataset.ready = '1';
-  } catch (e) {
-    console.warn(e);
-    host.innerHTML = `<p class="viz-fallback">3D 지도를 표시할 수 없습니다(${esc(e.message || e)}). 아래 목록에서 같은 관계를 확인할 수 있습니다.</p>`;
-    host.dataset.ready = 'fallback';
-  }
+  const filter = () => {
+    const q = exState.q.trim().toLowerCase(); let n = 0;
+    list.querySelectorAll('.ex-disc').forEach((g) => {
+      let vis = 0;
+      g.querySelectorAll('li[data-cid]').forEach((li) => {
+        const show = conceptMatches(CON[li.dataset.cid], q) && !(exState.hidePlanned && li.dataset.planned);
+        li.hidden = !show; if (show) vis++;
+      });
+      g.hidden = !vis; if (q && vis) g.open = true; n += vis;
+    });
+    $('#ex-count').textContent = `${n}개 표시`;
+  };
+  $('#ex-q').addEventListener('input', (e) => { exState.q = e.target.value; filter(); });
+  $('#ex-hide').addEventListener('change', (e) => { exState.hidePlanned = e.target.checked; filter(); });
+  main.querySelector('.ex-wrap').addEventListener('click', (e) => { const b = e.target.closest('[data-cid]'); if (b && b.tagName === 'BUTTON') select(b.dataset.cid, { scroll: b.classList.contains('ex-item') }); });
+  filter();
+  select(exState.sel);
 }
 
 /* ---------- 화면: Skill Gap ---------- */
@@ -630,13 +655,14 @@ function wirePrefs() {
 
 /* ---------- 라우팅 ---------- */
 const ROUTES = {
-  today: [viewToday], review: [() => { ivState.due = true; return viewInterview(); }, wireInterview], foundations: [viewFoundations], engineering: [viewEngineering], map: [viewMap, wireMap],
+  today: [viewToday], review: [() => { ivState.due = true; return viewInterview(); }, wireInterview], foundations: [viewFoundations], engineering: [viewEngineering], explore: [viewExplore, wireExplore],
   gap: [viewGap, wireGap], interview: [viewInterview, wireInterview], library: [viewLibrary, wireLibrary], prefs: [viewPrefs, wirePrefs], trends: [viewTrends],
 };
-const TITLES = { review: '오늘의 복습', today: '오늘의 읽기', foundations: 'Foundations', engineering: 'Engineering', map: 'Knowledge Map', gap: 'Skill Gap', interview: 'Interview', library: 'Library', prefs: '학습 설정', trends: '기술 동향' };
+const TITLES = { review: '오늘의 복습', today: '오늘의 읽기', foundations: 'Foundations', engineering: 'Engineering', explore: '개념 탐색', gap: 'Skill Gap', interview: 'Interview', library: 'Library', prefs: '학습 설정', trends: '기술 동향' };
 function route() {
   cleanup();
-  const hash = decodeURIComponent(location.hash.slice(1)) || 'today';
+  let hash = decodeURIComponent(location.hash.slice(1)) || 'today';
+  if (hash === 'map') hash = 'explore'; // 예전 Knowledge Map 주소
   let name = hash;
   if (hash.startsWith('a-')) {
     main.innerHTML = viewArticle(hash.slice(2)); wireArticle(hash.slice(2)); name = 'library';
@@ -685,4 +711,4 @@ store.connectRemote({ server: SERVER, serverDoc: serverStateDoc }).then((r) => {
 // 페이지를 떠날 때 기다리던 저장을 바로 보낸다(서버 모드는 쓰기를 2.5초 묶음)
 window.addEventListener('pagehide', () => store.flush());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') store.flush(); });
-window.__ekb = { store, KB }; // 테스트·디버깅용
+window.__ekb = { store, KB, DEPTH }; // 테스트·디버깅용

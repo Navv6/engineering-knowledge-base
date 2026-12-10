@@ -14,7 +14,7 @@
 | C02 | FunctionPlotter | 축·눈금·곡선·현재 점 표시, 로그 축 | implemented | src/visualization/runtime.js (sweep plot) + legacy bigo |
 | C03 | DiagramRenderer | SVG 도형·화살표·치수선·라벨 | implemented | src/visualization/svg.js |
 | C04 | GeometryRenderer | 2D/3D 좌표·기하·카메라 | partial | 2D: svg.js 좌표계 / 3D: viz.js create3D(legacy, 미추출) |
-| C05 | GraphRenderer | 노드·엣지·레이아웃·경로 강조 | partial | viz.js mountKnowledgeMap(지식 지도 전용, 미추출) |
+| C05 | GraphRenderer | 노드·엣지·레이아웃·경로 강조 | planned | 3D 지식 지도(mountKnowledgeMap)는 2026-12-10 제거, 개념 탐색은 목록·학습 경로로 대체 |
 | C06 | StepVisualizer | 결정론적 알고리즘 스텝·이전/다음 | planned | - |
 | C07 | AnimationController | 타임라인·재생·속도·가시성·정리 | planned | - (시간 의존 모델이 아직 없음) |
 | C08 | DataVisualizer | 표·분포·산점도·대체 표 | partial | runtime.js 출력 표 + legacy ci |

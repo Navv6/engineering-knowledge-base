@@ -169,3 +169,23 @@ test('후보 선정: 공개 설명집의 빠진 선행 개념을 먼저 고름',
   assert.ok(!pubConcepts.has(out.pick.concept), '이미 공개된 개념을 고름');
   if (out.gaps.length) assert.equal(out.pick.concept, out.gaps[0].concept);
 });
+
+test('학습 경로: 선행 관계를 끝까지 거슬러 올라가 선행 깊이 순으로, 자신·관련 관계는 제외', () => {
+  const rel = [
+    { from: 'A', to: 'B', type: 'prerequisite' }, { from: 'B', to: 'D', type: 'prerequisite' },
+    { from: 'C', to: 'D', type: 'prerequisite' }, { from: 'A', to: 'C', type: 'prerequisite' },
+    { from: 'X', to: 'D', type: 'related' }, { from: 'D', to: 'E', type: 'prerequisite' },
+  ];
+  const depth = core.prerequisiteDepth(['A', 'B', 'C', 'D', 'E', 'X'], rel);
+  assert.deepEqual(core.learningPath('D', rel, depth), ['A', 'B', 'C']);
+  assert.deepEqual(core.learningPath('E', rel, depth), ['A', 'B', 'C', 'D']);
+  assert.deepEqual(core.learningPath('A', rel, depth), []);
+  // 실제 콘텐츠: 모든 경로가 선행 깊이 순이고 자기 자신을 포함하지 않음
+  const content = loadContent();
+  const d = core.prerequisiteDepth(content.graph.concepts.map((c) => c.id), content.graph.relations);
+  for (const c of content.graph.concepts) {
+    const p = core.learningPath(c.id, content.graph.relations, d);
+    assert.ok(!p.includes(c.id), c.id);
+    for (const x of p) assert.ok(d[x] < d[c.id], `${x} → ${c.id}`);
+  }
+});

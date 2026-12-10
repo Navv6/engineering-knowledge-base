@@ -112,6 +112,15 @@ export function neighbors(conceptId, relations) {
   return r;
 }
 
+/** 어떤 개념까지 가는 학습 경로: 선행 관계를 거슬러 올라간 모든 선행 개념(자신 제외)을 먼저 배울 순서(선행 깊이 → id)로 */
+export function learningPath(conceptId, relations, depthByConcept) {
+  const preds = new Map();
+  for (const e of relations) if (e.type === 'prerequisite') { if (!preds.has(e.to)) preds.set(e.to, []); preds.get(e.to).push(e.from); }
+  const seen = new Set(); const stack = [...(preds.get(conceptId) || [])];
+  while (stack.length) { const n = stack.pop(); if (seen.has(n) || n === conceptId) continue; seen.add(n); stack.push(...(preds.get(n) || [])); }
+  return [...seen].sort((a, b) => ((depthByConcept[a] ?? 0) - (depthByConcept[b] ?? 0)) || a.localeCompare(b));
+}
+
 /** Foundations 커리큘럼 순서: 선행 깊이 → 학문 순서 → id */
 export function curriculumOrder(articles, depthByConcept, disciplineOrder, conceptsById) {
   const dIdx = (a) => disciplineOrder.indexOf(conceptsById[a.concept]?.discipline);

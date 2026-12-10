@@ -10,7 +10,7 @@ export const FOUNDATIONS = [
   { id: 'C02', name: 'FunctionPlotter', role: '축·눈금·곡선·현재 점 표시, 로그 축', status: 'implemented', where: 'src/visualization/runtime.js (sweep plot) + legacy bigo' },
   { id: 'C03', name: 'DiagramRenderer', role: 'SVG 도형·화살표·치수선·라벨', status: 'implemented', where: 'src/visualization/svg.js' },
   { id: 'C04', name: 'GeometryRenderer', role: '2D/3D 좌표·기하·카메라', status: 'partial', where: '2D: svg.js 좌표계 / 3D: viz.js create3D(legacy, 미추출)' },
-  { id: 'C05', name: 'GraphRenderer', role: '노드·엣지·레이아웃·경로 강조', status: 'partial', where: 'viz.js mountKnowledgeMap(지식 지도 전용, 미추출)' },
+  { id: 'C05', name: 'GraphRenderer', role: '노드·엣지·레이아웃·경로 강조', status: 'planned', where: '3D 지식 지도(mountKnowledgeMap)는 2026-12-10 제거, 개념 탐색은 목록·학습 경로로 대체' },
   { id: 'C06', name: 'StepVisualizer', role: '결정론적 알고리즘 스텝·이전/다음', status: 'planned', where: '-' },
   { id: 'C07', name: 'AnimationController', role: '타임라인·재생·속도·가시성·정리', status: 'planned', where: '- (시간 의존 모델이 아직 없음)' },
   { id: 'C08', name: 'DataVisualizer', role: '표·분포·산점도·대체 표', status: 'partial', where: 'runtime.js 출력 표 + legacy ci' },

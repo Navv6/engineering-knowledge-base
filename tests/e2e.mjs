@@ -67,7 +67,7 @@ await check('첫 화면(오늘의 읽기) 렌더링, 두 트랙 추천 표시', 
   await shot(page, '01-today');
 });
 
-for (const [hash, h1] of [['foundations', 'Foundations'], ['engineering', 'Engineering'], ['library', 'Library'], ['interview', 'Interview'], ['gap', 'Skill Gap'], ['prefs', '학습 설정'], ['map', 'Knowledge Map'], ['trends', '기술 동향']]) {
+for (const [hash, h1] of [['foundations', 'Foundations'], ['engineering', 'Engineering'], ['library', 'Library'], ['interview', 'Interview'], ['gap', 'Skill Gap'], ['prefs', '학습 설정'], ['explore', '개념 탐색'], ['trends', '기술 동향']]) {
   await check(`화면 이동 #${hash}`, async () => {
     await page.goto(`${BASE}#${hash}`);
     await page.waitForSelector(`h1:has-text("${h1}")`);
@@ -254,16 +254,38 @@ await check('검색: 한글·영문·별칭·띄어쓰기 무시', async () => {
   assert(bm.length === 1 && bm[0] === 'CS-ALG-002', `북마크 필터 ${bm}`);
 });
 
-await check('Knowledge Map: 3D 렌더링, 목록 대체 화면, 노드 정보', async () => {
+await check('개념 탐색: 분야별 목록, 개념 선택 → 학습 경로(선행 순서)·다음 개념, 검색·준비 중 숨기기, 예전 #map 주소', async () => {
   await page.goto(`${BASE}#map`);
-  await page.waitForSelector('#map3d[data-ready]', { timeout: 15000 });
-  assert((await page.getAttribute('#map3d', 'data-ready')) === '1', '3D 지도 실패(대체 화면 표시됨)');
-  assert((await page.$$('#map3d canvas')).length === 1, '캔버스 없음');
+  await page.waitForSelector('.ex-list');
+  assert((await page.textContent('main h1')) === '개념 탐색', '예전 주소가 개념 탐색으로 가지 않음');
+  assert((await page.$$('canvas')).length === 0, '3D 캔버스가 남아 있음');
   const nC = await page.evaluate(() => window.__ekb.KB.concepts.length);
-  assert((await page.$$('table.data tbody tr')).length === nC, '목록 행 수');
-  await page.uncheck('[data-rel="related"]');
-  await page.waitForTimeout(400);
-  await shot(page, '07-map');
+  assert((await page.$$('.ex-item')).length === nC, '개념 수');
+  assert((await page.textContent('#ex-count')) === `${nC}개 표시`, await page.textContent('#ex-count'));
+  // 선행이 있는 개념을 골라 경로를 확인(앱의 계산 결과와 화면이 같아야 함)
+  const target = await page.evaluate(() => window.__ekb.KB.concepts.find((c) => window.__ekb.DEPTH[c.id] >= 2).id);
+  await page.click(`.ex-item[data-cid="${target}"]`);
+  await page.waitForSelector('#ex-detail .ex-path');
+  assert((await page.getAttribute(`.ex-item[data-cid="${target}"]`, 'aria-pressed')) === 'true', '선택 표시');
+  const pathIds = await page.$$eval('#ex-detail .ex-path li:not(.here) button', (bs) => bs.map((b) => b.dataset.cid));
+  assert(pathIds.length >= 2, `경로가 2단계 미만: ${pathIds}`);
+  const depths = await page.evaluate((ids) => ids.map((id) => window.__ekb.DEPTH[id]), pathIds);
+  assert(depths.every((d, i) => i === 0 || depths[i - 1] <= d), `경로 순서가 선행 깊이 순이 아님: ${depths}`);
+  // 경로 속 개념을 누르면 그 개념으로 이동
+  await page.click(`#ex-detail .ex-path li button[data-cid="${pathIds[0]}"]`);
+  assert((await page.getAttribute(`.ex-item[data-cid="${pathIds[0]}"]`, 'aria-pressed')) === 'true', '경로에서 이동');
+  // 검색·숨기기
+  const t = await page.evaluate((id) => window.__ekb.KB.concepts.find((c) => c.id === id).title_ko, target);
+  await page.fill('#ex-q', t);
+  assert(await page.isVisible(`li[data-cid="${target}"]`), '검색 결과에 없음');
+  const shown = Number((await page.textContent('#ex-count')).replace(/\D/g, ''));
+  assert(shown >= 1 && shown < nC, `검색 후 ${shown}개`);
+  await page.fill('#ex-q', '');
+  await page.check('#ex-hide');
+  const planned = await page.$$eval('li[data-planned]', (ls) => ls.filter((l) => !l.hidden).length);
+  assert(planned === 0, `준비 중 ${planned}개가 보임`);
+  await page.uncheck('#ex-hide');
+  await shot(page, '07-explore');
 });
 
 const EXPECTED_JD = ['B-Tree', 'RAG', '온톨로지'];
@@ -490,11 +512,11 @@ await ctx.close();
 
 // 모바일·다크모드·저장소 차단
 const mobile = await newPage(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: 'dark', isMobile: true, hasTouch: true });
-for (const hash of ['today', 'library', 'a-AI-RAG-001', 'a-STAT-INF-001', 'map', 'gap', 'prefs', 'interview', 'trends', 'a-TREND-DB-001', 'a-ME-PART-001', 'a-ME-SOLID-001', 'a-ME-FLUID-001']) {
+for (const hash of ['today', 'library', 'a-AI-RAG-001', 'a-STAT-INF-001', 'explore', 'gap', 'prefs', 'interview', 'trends', 'a-TREND-DB-001', 'a-ME-PART-001', 'a-ME-SOLID-001', 'a-ME-FLUID-001']) {
   await check(`모바일 390px 가로 넘침 없음 #${hash}`, async () => {
     await mobile.page.goto(`${BASE}#${hash}`);
     await mobile.page.waitForSelector('main h1');
-    await mobile.page.waitForTimeout(hash === 'map' ? 1500 : 200);
+    await mobile.page.waitForTimeout(200);
     const { sw, iw } = await mobile.page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
     assert(sw <= iw + 1, `scrollWidth ${sw} > ${iw}`);
     if (hash === 'today' || hash === 'a-AI-RAG-001') await shot(mobile.page, `09-mobile-${hash}`);
@@ -534,10 +556,11 @@ await check('three.js CDN 실패 시 대체 문구(본문은 정상)', async () 
   const b = await newPage(browser);
   await b.ctx.unroute('https://cdn.jsdelivr.net/npm/three@0.160.0/**');
   await b.ctx.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
-  await b.page.goto(`${BASE}#map`);
-  await b.page.waitForSelector('#map3d[data-ready]', { timeout: 15000 });
-  assert((await b.page.getAttribute('#map3d', 'data-ready')) === 'fallback', '대체 화면 아님');
-  assert((await b.page.$$('table.data tbody tr')).length === (await b.page.evaluate(() => window.__ekb.KB.concepts.length)), '목록 대체 화면 없음');
+  await b.page.goto(`${BASE}#a-MATH-LA-001`);
+  await b.page.check('input[name="lvl"][value="3"]'); // 3D 시각화가 있는 절이 접혀 있지 않게
+  await b.page.locator('.viz[data-viz="vector3d"]').scrollIntoViewIfNeeded();
+  await b.page.waitForSelector('.viz[data-viz="vector3d"] .viz-fallback', { timeout: 15000 });
+  assert(await b.page.isVisible('#prose h2'), '본문이 안 보임');
   await b.ctx.close();
 });
 
