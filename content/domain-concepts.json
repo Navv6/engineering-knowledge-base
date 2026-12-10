@@ -289,6 +289,51 @@
         "건강"
       ],
       "planned_article": "LIFE-SLEEP-001"
+    },
+    {
+      "id": "material-requirements-planning",
+      "title_ko": "자재소요계획",
+      "title_en": "Material Requirements Planning",
+      "aliases": [
+        "MRP 계산",
+        "총소요량과 순소요량"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "생산계획",
+        "발주"
+      ],
+      "planned_article": "IND-MRP-001"
+    },
+    {
+      "id": "lot-traceability",
+      "title_ko": "로트 추적성",
+      "title_en": "Lot Traceability",
+      "aliases": [
+        "로트 추적",
+        "자재 계보"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "품질",
+        "이력"
+      ],
+      "planned_article": "IND-TRACE-001"
+    },
+    {
+      "id": "production-capacity-bottleneck",
+      "title_ko": "생산능력과 병목",
+      "title_en": "Production Capacity and Bottlenecks",
+      "aliases": [
+        "택트 타임",
+        "라인 능력"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "생산계획",
+        "공정"
+      ],
+      "planned_article": "IND-CAP-001"
     }
   ],
   "relations": [
@@ -370,6 +415,36 @@
     {
       "from": "industrial-revolution",
       "to": "manufacturing-operations",
+      "type": "related"
+    },
+    {
+      "from": "bom-routing",
+      "to": "material-requirements-planning",
+      "type": "prerequisite"
+    },
+    {
+      "from": "supply-chain-management",
+      "to": "material-requirements-planning",
+      "type": "related"
+    },
+    {
+      "from": "manufacturing-operations",
+      "to": "lot-traceability",
+      "type": "prerequisite"
+    },
+    {
+      "from": "quality-management-system",
+      "to": "lot-traceability",
+      "type": "related"
+    },
+    {
+      "from": "manufacturing-operations",
+      "to": "production-capacity-bottleneck",
+      "type": "prerequisite"
+    },
+    {
+      "from": "oee",
+      "to": "production-capacity-bottleneck",
       "type": "related"
     }
   ]

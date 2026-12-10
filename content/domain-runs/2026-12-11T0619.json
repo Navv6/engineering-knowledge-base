@@ -1,0 +1,27 @@
+{
+  "run_id": "2026-12-11T0619",
+  "agent": "gpt",
+  "started_at": "2026-12-10T21:11:50Z",
+  "finished_at": "2026-12-10T21:19:26Z",
+  "status": "success",
+  "created": [
+    "IND-MFG-001",
+    "IND-BOM-001",
+    "IND-OEE-001",
+    "IND-QMS-001",
+    "IND-SCM-001",
+    "IND-MRP-001",
+    "IND-TRACE-001",
+    "IND-CAP-001"
+  ],
+  "drafts": [],
+  "concepts_added": [
+    "material-requirements-planning",
+    "lot-traceability",
+    "production-capacity-bottleneck"
+  ],
+  "reviews_opened": [],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "사용자 요청에 따른 산업 도메인 수동 일괄 보강. 기존 후보 5편과 후속 주제 3편. 공식·표준 기관 출처 확인, 수치 검산, 빌드와 단위 테스트 59건 통과."
+}
