@@ -1,4 +1,5 @@
 // 콘텐츠 파이프라인 공용 모듈: 파싱, 수식 렌더링, 검증
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import katex from 'katex';
@@ -9,7 +10,7 @@ import { validateVizBlock } from '../src/visualization/schema.js';
 import { MODELS, formatValue } from '../src/visualization/models.js';
 import { TYPE_BY_ID } from '../src/visualization/catalog.js';
 
-export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT = path.join(ROOT, 'content');
 
 export const TRACKS = ['foundations', 'engineering', 'trends'];
@@ -33,6 +34,7 @@ export function sectionLevel(title) {
 
 /** ---json ... --- 프론트매터를 분리한다. */
 export function parseArticleSource(src, file = '') {
+  src = src.replace(/\r\n/g, '\n'); // Windows(CRLF) 체크아웃 대응
   const m = src.match(/^---json\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error(`${file}: ---json 프론트매터가 없습니다`);
   let meta;

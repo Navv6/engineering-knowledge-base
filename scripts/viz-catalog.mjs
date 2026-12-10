@@ -1,5 +1,6 @@
 // 시각화 카탈로그 문서 생성: src/visualization/catalog.js + models.js → docs/VISUALIZATION_CATALOG.md
 // 사용: npm run catalog (문서가 코드와 어긋나면 단위 테스트가 실패한다)
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import { FOUNDATIONS, TYPES } from '../src/visualization/catalog.js';
@@ -29,8 +30,8 @@ export function catalogMarkdown() {
   return `${L.join('\n')}\n`;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
-  const out = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../docs/VISUALIZATION_CATALOG.md');
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
+  const out = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../docs/VISUALIZATION_CATALOG.md');
   fs.writeFileSync(out, catalogMarkdown());
   console.log(`작성: ${out}`);
 }

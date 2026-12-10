@@ -1,12 +1,13 @@
 // 브라우저 E2E 검증 (Playwright + Chromium). dist/index.html을 로컬 HTTP 서버로 띄우고,
 // cdn.jsdelivr.net의 three@0.160.0 요청은 node_modules의 같은 버전 파일로 응답한다(컨테이너 네트워크 차단 대응).
+import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SHOTS = process.env.SHOTS_DIR || '';
 const server = http.createServer((req, res) => {
   const f = path.join(ROOT, 'dist', req.url.split('?')[0] === '/' ? 'index.html' : req.url.split('?')[0]);

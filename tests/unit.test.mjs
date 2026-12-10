@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as core from '../src/core.js';
@@ -161,7 +162,7 @@ test('간격 복습: 맞힘은 상자 상승, 틀림은 0으로, 기한 지난 �
 
 test('후보 선정: 공개 설명집의 빠진 선행 개념을 먼저 고름', async () => {
   const { execFileSync } = await import('node:child_process');
-  const out = JSON.parse(execFileSync('node', ['scripts/next-candidates.mjs'], { cwd: new URL('..', import.meta.url).pathname }).toString());
+  const out = JSON.parse(execFileSync('node', ['scripts/next-candidates.mjs'], { cwd: fileURLToPath(new URL('..', import.meta.url)) }).toString());
   const content = loadContent();
   const pubConcepts = new Set(content.articles.filter((a) => a.meta.status === 'published').map((a) => a.meta.concept));
   if (!out.pick) { assert.match(out.reason, /남은 후보 없음/); return; }
