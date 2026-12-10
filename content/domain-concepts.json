@@ -349,6 +349,65 @@
         "공정"
       ],
       "planned_article": "IND-CAP-001"
+    },
+    {
+      "id": "semiconductor-manufacturing-flow",
+      "title_ko": "반도체 제조 공정",
+      "title_en": "Semiconductor Manufacturing: From Wafer to Tested Chip",
+      "aliases": [
+        "웨이퍼 검사",
+        "다이와 패키지"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "서재:제조",
+        "업종:반도체",
+        "목차:생산 공정",
+        "웨이퍼",
+        "다이",
+        "패키징",
+        "수율"
+      ],
+      "planned_article": "IND-SEMI-001"
+    },
+    {
+      "id": "automotive-vehicle-production",
+      "title_ko": "자동차 제조 공정",
+      "title_en": "Automotive Manufacturing: From Body Panels to Final Assembly",
+      "aliases": [
+        "차체 도장 조립",
+        "완성차 조립 흐름"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "서재:제조",
+        "업종:자동차",
+        "목차:생산 공정",
+        "차체",
+        "도장",
+        "의장 조립",
+        "최종 검사"
+      ],
+      "planned_article": "IND-AUTO-001"
+    },
+    {
+      "id": "card-payment-lifecycle",
+      "title_ko": "카드 지급결제",
+      "title_en": "Card Payments: Authorization, Clearing, and Settlement",
+      "aliases": [
+        "카드 청산",
+        "가맹점 입금"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "서재:금융",
+        "목차:지급결제",
+        "카드 결제",
+        "승인",
+        "청산",
+        "가맹점 정산"
+      ],
+      "planned_article": "IND-PAY-001"
     }
   ],
   "relations": [
@@ -461,6 +520,36 @@
       "from": "oee",
       "to": "production-capacity-bottleneck",
       "type": "related"
+    },
+    {
+      "type": "prerequisite",
+      "from": "manufacturing-operations",
+      "to": "semiconductor-manufacturing-flow"
+    },
+    {
+      "type": "prerequisite",
+      "from": "manufacturing-operations",
+      "to": "automotive-vehicle-production"
+    },
+    {
+      "type": "related",
+      "from": "lot-traceability",
+      "to": "semiconductor-manufacturing-flow"
+    },
+    {
+      "type": "related",
+      "from": "bom-routing",
+      "to": "automotive-vehicle-production"
+    },
+    {
+      "type": "related",
+      "from": "accounting-basics",
+      "to": "card-payment-lifecycle"
+    },
+    {
+      "type": "related",
+      "from": "erp-business-flow",
+      "to": "card-payment-lifecycle"
     }
   ]
 }
