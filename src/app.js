@@ -3,6 +3,11 @@ import { gradeCard, dueCards, quizStats, GRADE_KO, SRS_INTERVALS, STATUS, STATUS
 import { createStore, sanitizeState, emptyState } from './store.js';
 import { mountViz, mountKnowledgeMap, DISCIPLINE_COLOR } from './viz.js';
 import { mountPlay } from './play.js';
+import { mountIvz } from './visualization/runtime.js';
+import { feedbackPrompt, feedbackError, EXPLAIN_MIN, EXPLAIN_MAX } from './feedback-prompt.js';
+import { loadGeminiConfig, saveGeminiConfig, clearGeminiConfig, geminiGenerate, GEMINI_DEFAULT_MODEL } from './gemini.js';
+import { workerGenerate } from './ai-worker.js';
+import { detectServer, serverStateDoc, apiUrl } from './server.js';
 
 const KB = JSON.parse(document.getElementById('kb-data').textContent);
 const ARTICLES = KB.articles.filter((a) => a.status === 'published');
@@ -37,6 +42,10 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const main = $('#main');
 
 const store = createStore(() => { renderStorageBadge(); });
+// 학습 노트 서버(Cloudflare Worker, ADR-008) 감지: 같은 주소의 api/me. 아티팩트 안에서는 확인하지 않는다.
+const SERVER = window.claude?.use ? Promise.resolve({ ok: false, status: 0 }) : detectServer();
+let SERVER_INFO = null;
+SERVER.then((x) => { SERVER_INFO = x; });
 let disposers = [];
 let routeToken = 0;
 const cleanup = () => {
@@ -248,6 +257,7 @@ function viewArticle(id) {
     <p class="muted small">면접관에게 30초 안에 설명한다고 생각하고 자기 말로 써 보세요. 학습 목표를 다 덮었는지가 기준입니다.</p>
     <textarea id="explain" rows="4" placeholder="예: Big-O는 입력이 커질 때 비용이 어떤 속도로 늘어나는지를 상수배를 빼고 비교하는 표기다. …"></textarea>
     <div class="row"><button type="button" class="btn" id="explain-fb" hidden>Claude에게 피드백 받기</button><span class="muted small" id="explain-state" aria-live="polite"></span></div>
+    <p class="muted small" id="explain-setup" hidden>이 주소에서는 AI 피드백 서버를 쓸 수 없습니다(학습 노트 서버에서 열면 키 없이 사용). <a href="#prefs">학습 설정</a>에서 Gemini API 키를 넣으면 여기서도 받을 수 있습니다(키는 이 브라우저에만 저장).</p>
     <div id="explain-out" class="feedback" aria-live="polite" hidden></div></section>
   <section class="notes"><h2><label for="notes">내 메모</label></h2><textarea id="notes" rows="4" placeholder="내 언어로 요약하거나, 면접에서 말할 문장을 적어 두세요."></textarea><p class="muted small" id="notes-state" aria-live="polite"></p></section>
   <nav class="pager" aria-label="이전·다음 학습">${prev ? `<a href="#a-${prev.id}" class="prev">← ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#a-${next.id}" class="next">${esc(next.title)} →</a>` : '<span></span>'}</nav>
@@ -284,27 +294,40 @@ function wireExplain(id) {
   ta.value = p.explanation || '';
   const showFb = (fb) => { if (!fb) return; out.hidden = false; out.textContent = fb.text; st.textContent = `마지막 피드백 ${new Date(fb.at).toLocaleString('ko-KR')}`; };
   showFb(p.feedback);
-  let t; ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => setProgress(id, { explanation: ta.value.slice(0, 2000) }), 600); });
-  // Claude 아티팩트 안에서 sample 기능이 있을 때만 피드백 버튼을 보인다(GitHub Pages 등에서는 숨김)
+  let t; ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => setProgress(id, { explanation: ta.value.slice(0, EXPLAIN_MAX) }), 600); });
+  // 피드백 엔진(ADR-006·007), 먼저 맞는 것을 쓴다:
+  //  1) Claude 아티팩트 안: sample(아티팩트는 외부 호출을 막는다)
+  //  2) 이 브라우저에 Gemini 키가 있으면 Gemini(BYOK, 선택)
+  //  3) 학습 노트 서버(같은 주소의 /api/feedback, Cloudflare Workers AI, 키 없음, 기본)
+  //  4) 셋 다 없으면 설정 안내
   const tok = routeToken;
-  (window.claude?.use ? window.claude.use('sample') : Promise.resolve(null)).then((sample) => {
-    if (!sample || tok !== routeToken) return;
+  const samplePromise = window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
+  Promise.all([samplePromise, SERVER]).then(([sample, srv]) => {
+    if (tok !== routeToken) return;
+    const gem = sample ? null : loadGeminiConfig();
+    const useServer = !sample && !gem && srv.ok && srv.feedback;
+    if (!sample && !gem && !useServer) { $('#explain-setup').hidden = false; return; }
+    const engine = sample
+      ? (prompt, onText) => sample(prompt, { onText: ({ text: tx }) => onText(tx), cache: false })
+      : gem ? (prompt, onText) => geminiGenerate(gem, prompt, { onText })
+        : (prompt, onText, text) => workerGenerate(apiUrl('').replace(/\/$/, ''), a, text, { onText });
+    btn.textContent = sample ? 'Claude에게 피드백 받기' : gem ? 'Gemini에게 피드백 받기' : `AI 피드백 받기${srv.model ? ` (${srv.model})` : ''}`;
     btn.hidden = false;
     btn.addEventListener('click', async () => {
       const text = ta.value.trim();
-      if (text.length < 20) { st.textContent = '20자 이상 써야 피드백할 수 있습니다.'; return; }
-      setProgress(id, { explanation: text.slice(0, 2000) });
-      const tmp = document.createElement('div'); tmp.innerHTML = a.summaryHtml;
-      const prompt = `너는 공학 개념 설명을 평가하는 튜터다. 학습자가 "${a.title}"을(를) 30초 안에 설명하려고 쓴 글을 평가하라.\n\n[학습 목표]\n${a.objectives.map((o) => `- ${o}`).join('\n')}\n\n[설명집 핵심 요약]\n${tmp.textContent.trim()}\n\n[학습자 설명]\n${text}\n\n한국어로, 다음 형식으로만 답하라.\n1) 잘 설명한 점: 1~2줄\n2) 빠졌거나 부정확한 점: 최대 3개, 각 1줄. 왜 그런지 근거를 붙인다.\n3) 고쳐 쓴 한두 문장 예시\n위 학습 목표와 요약에 근거해 판단하고, 근거가 없는 사실은 지어내지 마라. 확실하지 않으면 그렇다고 말하라. 전체 400자 이내.`;
+      if (text.length < EXPLAIN_MIN) { st.textContent = `${EXPLAIN_MIN}자 이상 써야 피드백할 수 있습니다.`; return; }
+      setProgress(id, { explanation: text.slice(0, EXPLAIN_MAX) });
       btn.disabled = true; st.textContent = '피드백을 받는 중…'; out.hidden = false; out.textContent = '';
       try {
-        const res = await sample(prompt, { onText: ({ text: tx }) => { out.textContent = tx; }, cache: false });
+        const res = await engine(feedbackPrompt(a, text), (tx) => { if (tok === routeToken) out.textContent = tx; }, text);
         const fb = { text: res.text, at: new Date().toISOString() };
-        setProgress(id, { feedback: fb }); showFb(fb);
+        setProgress(id, { feedback: fb });
+        if (tok === routeToken) showFb(fb);
       } catch (e) {
+        if (tok !== routeToken) return;
         out.textContent = '';
         out.hidden = true;
-        st.textContent = e?.code === 'not_granted' ? 'Claude 호출이 허용되지 않아 피드백을 받을 수 없습니다.' : e?.code === 'rate_limited' ? '잠시 뒤 다시 시도하세요(사용량 제한).' : '피드백을 받지 못했습니다. 잠시 뒤 다시 시도하세요.';
+        st.textContent = sample ? feedbackError(e) : e.message;
         if (e?.code === 'not_granted') btn.hidden = true;
       } finally { btn.disabled = false; }
     });
@@ -344,6 +367,12 @@ function wireArticle(id) {
     for (const en of ents) if (en.isIntersecting) { io.unobserve(en.target); const tok = routeToken; mountViz(en.target).then((v) => { if (tok !== routeToken) v.dispose(); else disposers.push(() => v.dispose()); }); }
   }, { rootMargin: '300px' });
   main.querySelectorAll('.viz[data-viz]').forEach((el) => { el.innerHTML = '<p class="viz-loading">시각화를 불러오는 중…</p>'; io.observe(el); });
+  // 선언형 인터랙티브 시각화(Interactive Knowledge Engine): 화면 가까이 오면 정적 결과를 조작 화면으로 바꾼다
+  const ivzIo = new IntersectionObserver((ents) => {
+    for (const en of ents) if (en.isIntersecting) { ivzIo.unobserve(en.target); try { const b = mountIvz(en.target); disposers.push(() => b.dispose()); } catch (e) { console.warn('[ekb ivz]', e); } }
+  }, { rootMargin: '300px' });
+  main.querySelectorAll('.ivz[data-ivz]').forEach((el) => ivzIo.observe(el));
+  disposers.push(() => ivzIo.disconnect());
   // 직접 해보기: 정적 결과(빌드 시 계산)를 슬라이더·코드 편집 화면으로 바꾼다
   main.querySelectorAll('.play[data-play]').forEach((el) => { const pl = mountPlay(el); disposers.push(() => pl.dispose()); });
   disposers.push(() => io.disconnect());
@@ -512,7 +541,7 @@ function wireInterview() {
 /* ---------- 화면: 설정 ---------- */
 function viewPrefs() {
   const s = store.state.settings; const mode = store.mode;
-  const modeText = { cloud: 'Claude 아티팩트 저장소(로그인 계정 전용, 기기 간 유지)', local: '이 브라우저(localStorage). 다른 기기·브라우저와 공유되지 않습니다', memory: '저장되지 않음(브라우저 저장소 차단). 새로고침하면 사라집니다. 아래 내보내기로 백업하세요' }[mode];
+  const modeText = { cloud: 'Claude 아티팩트 저장소(로그인 계정 전용, 기기 간 유지)', server: `학습 노트 서버(Cloudflare 로그인 계정${SERVER_INFO?.email ? ` ${esc(SERVER_INFO.email)}` : ''}, 기기 간 동기화)${store.syncError ? ' — 최근 동기화 실패, 이 브라우저에는 저장됨' : ''}`, local: '이 브라우저(localStorage). 다른 기기·브라우저와 공유되지 않습니다', memory: '저장되지 않음(브라우저 저장소 차단). 새로고침하면 사라집니다. 아래 내보내기로 백업하세요' }[mode];
   const counts = { progress: Object.keys(store.state.progress).length, evidence: store.state.evidence.length, reads: store.state.readLog.length };
   const drafts = KB.draftCount ?? 0;
   return `<header class="page-head"><h1>학습 설정</h1><p class="lede">학습 분량과 복습 요일, 저장·백업을 관리합니다.</p></header>
@@ -532,6 +561,23 @@ function viewPrefs() {
     </fieldset>
     <p class="muted small" id="pf-msg" aria-live="polite"></p>
   </form>
+  <section class="prefs" id="prefs-ai"><h2>AI 피드백</h2>
+    <p class="small" id="ai-default">기본 엔진 확인 중…</p>
+    <h3>선택: 내 Gemini API 키</h3>
+    <p class="small">키를 넣으면 이 브라우저에서는 기본 서버 대신 Google Gemini가 평가합니다. Google AI Studio에서 발급한 본인 키를 넣으세요.</p>
+    <ul class="small muted">
+      <li>키는 <b>이 브라우저(localStorage)에만</b> 저장됩니다. 저장소·사이트·학습 기록 내보내기에는 들어가지 않으며, 다른 기기에서는 다시 입력해야 합니다.</li>
+      <li>피드백을 누를 때만 학습 목표, 핵심 요약, 내가 쓴 설명을 Google에 보냅니다. 무료 등급에서는 Google이 입력·응답을 제품 개선에 쓸 수 있으니 개인정보는 쓰지 마세요.</li>
+      <li>Claude 아티팩트에서 열면 이 설정 대신 Claude가 피드백합니다.</li>
+    </ul>
+    <p class="small">현재: <b id="ai-status">${loadGeminiConfig() ? `키 저장됨 · 모델 ${esc(loadGeminiConfig().model)}` : '키 없음'}</b></p>
+    <div class="ai-grid">
+      <label for="ai-key">API 키<input id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="${loadGeminiConfig() ? '저장됨(바꾸려면 새 키 입력)' : 'AIza…'}"></label>
+      <label for="ai-model">모델<input id="ai-model" type="text" autocomplete="off" spellcheck="false" value="${esc(loadGeminiConfig()?.model || GEMINI_DEFAULT_MODEL)}"></label>
+    </div>
+    <div class="row"><button type="button" class="btn" id="ai-save">저장</button><button type="button" class="btn ghost" id="ai-test">연결 시험</button><button type="button" class="btn ghost" id="ai-clear">키 삭제</button></div>
+    <p class="muted small" id="ai-msg" aria-live="polite"></p>
+  </section>
   <section class="prefs"><h2>저장과 백업</h2>
     <p>현재 저장 위치: <b>${modeText}</b></p>
     <p class="muted small">학습 상태 ${counts.progress}건 · 공고 근거 ${counts.evidence}건 · 읽기 기록 ${counts.reads}건. 콘텐츠가 갱신되어도 학습 상태는 문서 ID로 연결되어 유지됩니다.</p>
@@ -545,6 +591,35 @@ function viewPrefs() {
   </section>`;
 }
 function wirePrefs() {
+  const tokP = routeToken;
+  SERVER.then((srv) => {
+    if (tokP !== routeToken) return;
+    const el = $('#ai-default'); if (!el) return;
+    el.innerHTML = srv.ok && srv.feedback
+      ? `기본: <b>키 없이 사용 가능</b>(학습 노트 서버, Cloudflare Workers AI${srv.model ? ` · ${esc(srv.model)}` : ''}). 입력·응답은 저장·학습에 쓰이지 않으며 하루 무료 사용량이 있습니다.`
+      : '기본: 이 주소(GitHub Pages 등)에서는 키 없는 AI 피드백 서버를 쓸 수 없습니다. 학습 노트 서버 주소에서 열거나 아래에 Gemini 키를 넣으세요.';
+  });
+  const aiMsg = $('#ai-msg');
+  const aiStatus = () => { const c = loadGeminiConfig(); $('#ai-status').textContent = c ? `키 저장됨 · 모델 ${c.model}` : '키 없음'; $('#ai-key').placeholder = c ? '저장됨(바꾸려면 새 키 입력)' : 'AIza…'; };
+  $('#ai-save').addEventListener('click', () => {
+    const cur = loadGeminiConfig();
+    const key = $('#ai-key').value.trim() || cur?.key || '';
+    try {
+      const ok = saveGeminiConfig({ key, model: $('#ai-model').value });
+      $('#ai-key').value = '';
+      aiMsg.textContent = ok ? '저장했습니다. "연결 시험"으로 확인하세요.' : '브라우저 저장소가 막혀 키를 저장하지 못했습니다.';
+    } catch (e) { aiMsg.textContent = e.message; }
+    aiStatus();
+  });
+  $('#ai-test').addEventListener('click', async (e) => {
+    const c = loadGeminiConfig();
+    if (!c) { aiMsg.textContent = '먼저 키를 저장하세요.'; return; }
+    e.target.disabled = true; aiMsg.textContent = '시험 중…';
+    try { await geminiGenerate(c, '연결 시험이다. "확인"이라고만 답하라.'); aiMsg.textContent = `연결됨(${c.model}).`; }
+    catch (err) { aiMsg.textContent = err.message; }
+    finally { e.target.disabled = false; }
+  });
+  $('#ai-clear').addEventListener('click', () => { clearGeminiConfig(); $('#ai-key').value = ''; aiMsg.textContent = '이 브라우저에서 키를 지웠습니다.'; aiStatus(); });
   const form = $('#prefs-form');
   form.addEventListener('change', () => {
     store.update((s) => {
@@ -604,8 +679,10 @@ function renderStorageBadge() {
   const el = $('#store-badge'); if (!el) return;
   const m = store.mode;
   el.className = `store-badge ${m}`;
-  el.textContent = { cloud: '저장: 계정(아티팩트)', local: '저장: 이 브라우저', memory: '저장 안 됨' }[m];
-  el.title = m === 'memory' ? '브라우저 저장소를 사용할 수 없어 새로고침하면 기록이 사라집니다. 설정에서 내보내기로 백업하세요.' : '';
+  el.textContent = { cloud: '저장: 계정(아티팩트)', server: store.syncError ? '저장: 동기화 실패(이 브라우저에는 저장)' : '저장: 계정(동기화)', local: '저장: 이 브라우저', memory: '저장 안 됨' }[m];
+  if (m === 'server' && store.syncError) el.className = 'store-badge memory';
+  el.title = m === 'memory' ? '브라우저 저장소를 사용할 수 없어 새로고침하면 기록이 사라집니다. 설정에서 내보내기로 백업하세요.'
+    : m === 'server' && store.syncError ? `서버 저장 실패(${store.syncError}). 로그인이 만료되었으면 새로고침하세요.` : '';
 }
 
 window.addEventListener('hashchange', route);
@@ -618,5 +695,8 @@ document.querySelectorAll('.nav a[data-count]').forEach((a) => { const k = a.dat
 $('#skip-link').addEventListener('click', () => main.focus());
 renderStorageBadge();
 route();
-store.connectRemote().then((r) => { renderStorageBadge(); if (r?.replaced) route(); });
+store.connectRemote({ server: SERVER, serverDoc: serverStateDoc }).then((r) => { renderStorageBadge(); if (r?.replaced) route(); });
+// 페이지를 떠날 때 기다리던 저장을 바로 보낸다(서버 모드는 쓰기를 2.5초 묶음)
+window.addEventListener('pagehide', () => store.flush());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') store.flush(); });
 window.__ekb = { store, KB }; // 테스트·디버깅용

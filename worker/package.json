@@ -1,0 +1,17 @@
+{
+  "name": "ekb-feedback-worker",
+  "private": true,
+  "type": "module",
+  "description": "EKB 학습 노트 Worker: 학습 페이지 + 기록 동기화(D1) + AI 피드백(Workers AI) (ADR-007·008)",
+  "scripts": {
+    "check": "wrangler deploy --dry-run --outdir .wrangler/dry",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.168.0"
+  },
+  "dependencies": {
+    "jose": "6.2.18"
+  }
+}

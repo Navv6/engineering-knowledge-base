@@ -39,6 +39,10 @@
     "PE": {
       "ko": "전문 엔지니어링",
       "en": "Professional Engineering"
+    },
+    "ME": {
+      "ko": "기계공학",
+      "en": "Mechanical Engineering"
     }
   },
   "concepts": [
@@ -1716,6 +1720,65 @@
         "infra"
       ],
       "planned_article": "OPS-CLOUD-001"
+    },
+    {
+      "id": "me-stress-strain",
+      "title_ko": "응력·변형률과 선형 탄성",
+      "title_en": "Stress, Strain and Linear Elasticity",
+      "aliases": [
+        "응력",
+        "변형률",
+        "후크 법칙",
+        "Hooke's law",
+        "탄성계수",
+        "Young's modulus",
+        "스프링 상수"
+      ],
+      "discipline": "ME",
+      "tags": [
+        "mechanics"
+      ],
+      "planned_article": "ME-SOLID-001"
+    },
+    {
+      "id": "me-viscous-slit-flow",
+      "title_ko": "점성 유동과 좁은 틈새의 유량",
+      "title_en": "Viscous Flow Through a Narrow Slit",
+      "aliases": [
+        "점성",
+        "viscosity",
+        "층류",
+        "laminar flow",
+        "푸아죄유 유동",
+        "Poiseuille flow",
+        "레이놀즈 수"
+      ],
+      "discipline": "ME",
+      "tags": [
+        "mechanics"
+      ],
+      "planned_article": "ME-FLUID-001"
+    },
+    {
+      "id": "me-part-dimensions",
+      "title_ko": "끼워맞춤 공차·나사 리드·회전체 부피",
+      "title_en": "Fits, Screw Lead and Solids of Revolution",
+      "aliases": [
+        "끼워맞춤",
+        "fit",
+        "공차",
+        "tolerance",
+        "나사 리드",
+        "screw lead",
+        "피치",
+        "파푸스 정리"
+      ],
+      "discipline": "ME",
+      "tags": [
+        "mechanics",
+        "cad"
+      ],
+      "planned_article": "ME-PART-001"
     }
   ],
   "relations": [
@@ -2542,6 +2605,36 @@
     {
       "from": "cloud-basics",
       "to": "observability",
+      "type": "related"
+    },
+    {
+      "from": "math-functions-graphs",
+      "to": "me-stress-strain",
+      "type": "prerequisite"
+    },
+    {
+      "from": "me-stress-strain",
+      "to": "me-viscous-slit-flow",
+      "type": "related"
+    },
+    {
+      "from": "math-exp-log",
+      "to": "me-viscous-slit-flow",
+      "type": "prerequisite"
+    },
+    {
+      "from": "matrices-linear-maps",
+      "to": "me-part-dimensions",
+      "type": "related"
+    },
+    {
+      "from": "me-part-dimensions",
+      "to": "spc",
+      "type": "application"
+    },
+    {
+      "from": "me-stress-strain",
+      "to": "me-part-dimensions",
       "type": "related"
     }
   ]

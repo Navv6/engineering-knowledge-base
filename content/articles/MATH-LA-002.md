@@ -18,9 +18,9 @@
   "roles": ["AI Native Developer", "Data Analyst"],
   "tags": ["선형대수", "행렬", "선형변환", "행렬 곱", "다리 놓기"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-25",
+  "updated_at": "2026-12-07",
   "verified_at": "2026-11-25",
   "sources": [
     { "title": "MIT OpenCourseWare 18.06 Linear Algebra (Spring 2010), Gilbert Strang", "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/", "source_type": "lecture" },
@@ -210,6 +210,104 @@ $$
 ## 7. 시각화와 해석
 
 평면에 정사각형 격자를 그리고 행렬을 적용하면 격자가 어떻게 바뀌는지 보인다. 늘이기는 직사각형으로, 회전은 돌아간 정사각형으로, 투영은 한 줄로 눌린 선으로 바뀐다. 격자 넓이가 몇 배가 되는지가 행렬식이고, 0이면 넓이가 사라져(투영) 되돌릴 수 없다. 벡터 3D 시각화(MATH-LA-001)에서 본 화살표들에 행렬을 곱하면 화살표가 일제히 움직이는 모습으로 떠올릴 수 있다.
+
+### 직접 해보기 — 회전 행렬
+
+```viz
+{
+ "schemaVersion": 1,
+ "id": "rotation-01",
+ "type": "matrix-transformer",
+ "model": "rotation-2d-v1",
+ "title": "회전 행렬 R(θ)로 점 돌리기",
+ "objective": "각도를 바꿔도 점까지의 거리(길이)는 그대로이고, R의 두 열이 회전된 기저 e₁′, e₂′라는 점을 확인한다.",
+ "parameters": [
+  {
+   "key": "x",
+   "label": "점 p의 x",
+   "min": -3,
+   "max": 3,
+   "step": 0.5,
+   "default": 1
+  },
+  {
+   "key": "y",
+   "label": "점 p의 y",
+   "min": -3,
+   "max": 3,
+   "step": 0.5,
+   "default": 2
+  },
+  {
+   "key": "angleDeg",
+   "label": "회전각 θ",
+   "unit": "°",
+   "min": -180,
+   "max": 180,
+   "step": 5,
+   "default": 90
+  }
+ ],
+ "outputs": [
+  "xr",
+  "yr",
+  "norm",
+  "det"
+ ],
+ "plot": {
+  "x": "angleDeg",
+  "y": "xr",
+  "samples": 121
+ },
+ "assumptions": [
+  "예제 1의 90도 회전 R과 같은 행렬을 θ에 대해 일반화한 것",
+  "격자와 화살표는 실제 축척(블록 안 최대 길이에 맞춤)"
+ ],
+ "fallback": "기본값 p = (1, 2), θ = 90°에서 p′ = (−2, 1)이다. 예제 1의 R·v와 같고, 길이는 √5 ≈ 2.2361로 변하지 않는다.",
+ "checks": [
+  {
+   "inputs": {
+    "x": 1,
+    "y": 2,
+    "angleDeg": 90
+   },
+   "expected": {
+    "xr": -2,
+    "yr": 1,
+    "norm": 2.2360679775,
+    "det": 1
+   },
+   "absTol": 1e-09
+  },
+  {
+   "inputs": {
+    "x": 1,
+    "y": 2,
+    "angleDeg": 30
+   },
+   "expected": {
+    "xr": -0.1339745962,
+    "yr": 2.2320508076
+   },
+   "absTol": 1e-09
+  },
+  {
+   "inputs": {
+    "x": 1,
+    "y": 2,
+    "angleDeg": 180
+   },
+   "expected": {
+    "xr": -1,
+    "yr": -2
+   },
+   "absTol": 1e-09
+  }
+ ]
+}
+```
+
+슬라이더로 θ를 바꾸면 아래 그래프의 빨간 점이 $x' = x\cos\theta - y\sin\theta$ 곡선을 따라 움직인다. 표의 $|p'|$는 어느 각도에서도 $\sqrt{5}$이고 $\det R(\theta) = \cos^2\theta + \sin^2\theta = 1$이다. 넓이와 길이를 바꾸지 않는 변환이라는 뜻이다.
 
 ## 8. 기술 비교 및 선택 기준
 

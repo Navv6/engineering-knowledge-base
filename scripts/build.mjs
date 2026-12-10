@@ -1,6 +1,6 @@
 // 빌드: 콘텐츠 검증 → 마크다운·수식 사전 렌더링 → 단일 HTML 생성
 //  dist/index.html    : GitHub Pages 등 일반 정적 호스팅용(완전한 문서)
-//  dist/artifact.html : Claude 아티팩트용(문서 골격 없이 본문만, 게시 시 골격이 씌워짐)
+//  dist/artifact.html : Claude 아티팩트용 전체판(문서 골격 없이 본문만, 게시 시 골격이 씌워짐)
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, CONTENT, loadContent, validateAll, profileSummary } from './lib.mjs';
@@ -19,7 +19,7 @@ const runs = fs.existsSync(runsDir) ? fs.readdirSync(runsDir).filter((f) => f.en
 const automation = JSON.parse(fs.readFileSync(path.join(CONTENT, 'automation.json'), 'utf8'));
 const articles = pub.map(({ meta }) => {
   const r = rendered.get(meta.id);
-  return { ...meta, html: r.html, toc: r.toc, summaryHtml: r.summaryHtml, plain: r.plain };
+  return { ...meta, html: r.html, toc: r.toc, summaryHtml: r.summaryHtml, summaryText: r.summaryText, plain: r.plain };
 });
 const questions = pub.flatMap(({ meta }) => rendered.get(meta.id).questions);
 const KB = {
@@ -38,12 +38,28 @@ katexCss = katexCss.replace(/src:url\(fonts\/([\w-]+)\.woff2\) format\("woff2"\)
 });
 if (/url\(fonts\//.test(katexCss)) throw new Error('KaTeX 폰트 인라인 실패');
 
-// JS 번들: 로컬 import 제거, export 키워드 제거 → 하나의 모듈 스크립트
+// JS 번들: 로컬 import 제거, export 키워드 제거 → 하나의 모듈 스크립트(ADR-001: 현 방식 유지 + 이름 충돌 검사)
+// 순서 = 의존 순서. src/visualization/*는 viz.js 다음, app.js 앞.
+const BUNDLE_FILES = ['core.js', 'store.js', 'viz.js', 'play.js', 'visualization/models.js', 'visualization/catalog.js', 'visualization/svg.js', 'visualization/types.js', 'visualization/runtime.js', 'feedback-prompt.js', 'gemini.js', 'ai-worker.js', 'server.js', 'app.js'];
 const strip = (f) => fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')
-  .replace(/^import\s+\{[^}]*\}\s+from\s+'\.\/[\w.]+';\s*$/gm, '')
+  .replace(/^import\s+\{[^}]*\}\s+from\s+'\.\.?\/[\w./-]+';\s*$/gm, '')
   .replace(/^export\s+(?=(async\s+)?function|const|let|class)/gm, '');
-const bundle = ['core.js', 'store.js', 'viz.js', 'play.js', 'app.js'].map((f) => `// ---- ${f} ----\n${strip(f)}`).join('\n');
-if (/<\/script/i.test(bundle)) throw new Error('번들에 </script 문자열이 있습니다');
+function makeBundle(files) {
+  const sources = files.map((f) => [f, strip(f)]);
+  // 한 스코프로 합치므로 최상위 이름이 겹치면 빌드를 멈춘다
+  const owner = new Map();
+  for (const [f, src] of sources) {
+    if (/^import\s/m.test(src)) throw new Error(`${f}: 번들이 지원하지 않는 import가 남아 있습니다(로컬 단일 행 import만 지원)`);
+    for (const m of src.matchAll(/^(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)) {
+      if (owner.has(m[1])) throw new Error(`번들 최상위 이름 충돌: ${m[1]} (${owner.get(m[1])}, ${f})`);
+      owner.set(m[1], f);
+    }
+  }
+  const b = sources.map(([f, src]) => `// ---- ${f} ----\n${src}`).join('\n');
+  if (/<\/script/i.test(b)) throw new Error('번들에 </script 문자열이 있습니다');
+  return b;
+}
+const bundle = makeBundle(BUNDLE_FILES);
 
 const THREE_VER = '0.160.0';
 const head = `<title>Engineering Knowledge Base</title>
@@ -77,5 +93,8 @@ ${body}
 </html>
 `);
 fs.writeFileSync(path.join(dist, '.nojekyll'), '');
+// Cloudflare Worker 정적 파일 업로드에서 제외(아티팩트 전용판·GitHub Pages 전용 파일). ADR-008
+fs.writeFileSync(path.join(dist, '.assetsignore'), 'artifact.html\n.nojekyll\nsource-manifest.json\n');
+
 const size = fs.statSync(path.join(dist, 'index.html')).size;
 console.log(`빌드 완료: dist/index.html, dist/artifact.html (${(size / 1024).toFixed(0)} KB) · 설명집 ${articles.length} · 문항 ${questions.length}`);

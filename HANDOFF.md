@@ -146,7 +146,7 @@ npm run test:e2e   → 35/35 통과 (Chromium, 데스크톱 1360px + 모바일 3
 1. 후보 선정 규칙: 공개된 설명집의 빠진 선행 개념을 최우선으로 채운다(`scripts/next-candidates.mjs`의 `pick`). 다음 순서: CS-ALG-001 → STAT-PROB-001 → 관계형 모델링 → ANN·HNSW.
 2. 간격 복습: 모든 이해 확인 문항에 "맞힘·헷갈림·틀림" 자가 채점. 1·3·7·21·60일 간격(Leitner). 오늘의 읽기 상단에 복습 카드, `#review`(오늘의 복습) 화면, 설명집별 채점 통계. "이해 완료"를 눌렀는데 안 맞힌 문항이 있으면 알려 줌(강제하지 않음).
 3. 분량: 하루 1편(사용자 지시: 목차가 쌓일 때까지).
-4. 30초 설명: 설명집마다 자기 말로 쓰는 칸 + Claude 피드백 버튼. 아티팩트의 `sample` 기능을 쓰며, 그 기능이 없는 곳(GitHub Pages 등)에서는 버튼을 숨기고 글만 저장. 피드백은 학습 목표·핵심 요약에 근거하도록 지시. 호출마다 사용량 발생.
+4. 30초 설명: 설명집마다 자기 말로 쓰는 칸 + Claude 피드백 버튼. 아티팩트의 `sample` 기능을 쓰며, 그 기능이 없는 곳(GitHub Pages 등)에서는 버튼을 숨기고 글만 저장. 피드백은 학습 목표·핵심 요약에 근거하도록 지시. 호출마다 사용량 발생. → **2026-12-09 변경(ADR-006, `feature/feedback-artifact`)**: GitHub Pages에서는 사용자가 학습 설정에 넣은 Gemini API 키(브라우저 localStorage `ekb.gemini.v1`에만 저장)로 피드백. 아티팩트 안에서는 계속 Claude `sample`.
 5. 프로젝트 프로필: `content/profile.json`. 사용자가 직접 사실을 적고 `verified_by_user`를 true로 바꾼 프로젝트만 설명집에서 사실로 인용. 현재 비어 있음.
 6. 주간 검수: 일요일 실행은 새 글 대신 그 주 글의 계산 예제 재검산·사실 점검·링크 확인(AUTOMATION.md §8). 링크 확인은 환경 네트워크에 문서 사이트가 허용되어야 동작.
 - 발견해 고친 결함: `.btn`의 display 규칙이 `hidden` 속성을 덮어써 GitHub Pages 판에서 숨긴 요소가 보이던 문제 → `[hidden]{display:none!important}` 추가.
@@ -221,10 +221,13 @@ scripts/lib.mjs     파싱·수식 렌더링·검증(공용)
 scripts/validate.mjs, build.mjs, new-article.mjs
 src/core.js         순수 로직(검색, 우선순위, 오늘의 읽기, 공고 매칭, IR 지표, 통계 분위수, B-Tree)
 src/store.js        저장소 어댑터(db / localStorage / memory)
-src/viz.js          시각화 5종 + 3D 지식 지도
+src/viz.js          시각화 5종(레거시) + 3D 지식 지도
+src/visualization/  Interactive Knowledge Engine: models(순수 계산), catalog(8 기반·48 유형), schema(빌드 검증), svg, types(렌더러), runtime
+schemas/            viz 블록 JSON Schema
+docs/               IKE 현황·ADR·카탈로그(자동 생성)·기획 원본(docs/ike)
 src/app.js          화면·라우팅
 src/styles.css, body.html
-tests/unit.test.mjs, tests/e2e.mjs
+tests/unit.test.mjs, tests/visualization.test.mjs, tests/e2e.mjs
 dist/               빌드 결과(index.html, artifact.html)
 .github/workflows/pages.yml
 ```
@@ -235,6 +238,37 @@ dist/               빌드 결과(index.html, artifact.html)
 - 같은 날 직접 작성: STAT-CORR-001, CS-NUM-001, AI-NN-001, AI-VAL-001, DE-PANDAS-001, AI-LOGIT-001, OR-QUEUE-001. 나머지는 예약 실행이 next-candidates 순서로 작성.
 - 네트워크 제한으로 직접 열지 못한 출처 URL: scikit-learn 교차검증 문서(AI-VAL-001), pandas 문서 2개(DE-PANDAS-001). 본문에 "일요일 검수에서 확인 필요"로 표시.
 - **보류된 결정(사용자 지시 "일단은 학습목차를 늘리는 데 집중")**: 브라우저 SQL·Python 실습(PGlite, Pyodide, CodeMirror)은 보류. 재개 시 먼저 아티팩트 안에서 WASM·Worker 로딩이 되는지 시험 페이지로 확인한다. 판단 근거와 선택지는 2026-11-28 대화 기록 참고: ① 설명집 안 실행 칸 중심, ② 가벼운 SQL 연습장, ③ 실무형 환경은 Colab·Codespaces 같은 외부 도구.
+
+## 8-2. Interactive Knowledge Engine M0~M2 (2026-12-07)
+
+- 사용자 지시: 첨부 패키지(`docs/ike/`) 기준으로 기존 구조를 유지하며 엔진을 증분 구현, M0~M2 실제 구현·검증, 작성 규칙 확장, 모든 결정 문서화.
+- 결과 요약: Registry(8 기반·48 유형 카탈로그), JSON Schema(Ajv)+의미 검증+검산, 순수 모델 7개, enabled 유형 7개, 레거시 5종 어댑터, 새 글 3편(ME 기계공학 신설) + MATH-LA-002 적용. 단위 38/38, E2E 56/56. 상세: `docs/IKE_STATUS.md`, 결정: `docs/decisions/ADR-001~005`.
+- 새 devDependency: ajv 8.20.0(빌드 검증), axe-core 4.14.1(E2E 접근성). 런타임 번들에는 둘 다 들어가지 않음.
+- 작업 브랜치 `feature/interactive-knowledge-engine`. main 병합·Artifact 게시·예약 작업 프롬프트 변경은 사용자 확인 대상(작업 지시서).
+- 중요 위험: 단일 HTML 13.87 MB(Artifact 한도 16 MB). 크기 대책이 필요(`docs/IKE_STATUS.md` 5절).
+- 메모: 저장소는 현재 GitHub에서 public으로 표시된다(이 문서 앞부분과 예약 작업 프롬프트의 "비공개" 표기와 다름).
+
+### 8-3. 30초 설명 피드백 엔진 변경 (2026-12-09, 브랜치 `feature/feedback-artifact`)
+
+- 배경: 단일 HTML 크기(Artifact 16 MB 한도), 사용자 결정 "학습 내용은 공개되어도 괜찮다", "Gemini 무료 API로".
+- 결과: Pages = 학습 + Gemini 피드백(BYOK), 아티팩트 = Claude 피드백(기존). 공통 프롬프트 `src/feedback-prompt.js`, REST 클라이언트 `src/gemini.js`(의존성 추가 없음), 학습 설정에 "AI 피드백(Gemini API)" 절. 결정·근거·미검증: `docs/decisions/ADR-006-feedback-engine.md`.
+- 중간 시안(피드백 전용 아티팩트)은 기록이 두 곳으로 나뉘어 폐기했다(커밋 기록에만 남음).
+- 사용자 할 일: Google AI Studio에서 키 발급 → Pages 학습 설정에 입력 → "연결 시험". 기존 아티팩트 기록은 내보내기 → Pages 가져오기.
+- main 병합, 예약 작업에서 아티팩트 게시 제거는 사용자 확인 대상.
+
+### 8-4. 기본 피드백 엔진: Workers AI (2026-12-09, ADR-007)
+
+- 사용자 결정: 키 입력 없이 사이트에서 피드백. Cloudflare 무료 플랜의 Workers AI(`@cf/google/gemma-4-26b-a4b-it`, 하루 10,000 Neurons, 요금 위험 없음).
+- 배포 구성은 8-5(ADR-008)로 바뀜: 별도 Worker·`content/feedback.json` 폐기, 같은 주소의 `/api/feedback`.
+
+### 8-5. 학습 노트 서버: Worker 하나로 페이지 + API + 로그인 + 동기화 (2026-12-09, ADR-008)
+
+- 사용자 요청: "한 번 만들어 놓으면 배포도 자동인 상시 가동 학습 노트, 4단계까지 준비".
+- 코드: `worker/src/index.js`(정적 자산 + `/api/me`·`/api/state`·`/api/feedback`, Access JWT 검증, D1), `worker/wrangler.jsonc`, 사이트 `src/server.js`·`src/store.js`(`connectRemote`)·`src/ai-worker.js`.
+- 엔진 순서: 아티팩트 Claude → (있으면) Gemini 키 → 서버(로그인 시) → 안내. 저장: 아티팩트 db → 서버 D1(로그인 시) → localStorage.
+- 테스트: `tests/worker.test.mjs`(Node 내장 SQLite로 D1, jose로 실제 RS256 토큰), E2E 서버 흉내 6건.
+- **남은 일(사용자, `worker/README.md` 순서대로)**: ① PC에서 첫 배포 → D1 ID 커밋 ② Workers Builds 연결 ③ Access 설정 → 팀 도메인·AUD를 `wrangler.jsonc`에 커밋 ④ 기존 기록 내보내기→가져오기. 배포 후 한국어 피드백 품질 확인.
+- **사용자 확인 대상**: main 병합, 예약 작업에서 아티팩트 게시 단계 제거, GitHub Pages 유지 여부(페이지를 공개로 둘지).
 
 ## 9. 다음 우선순위 제안
 

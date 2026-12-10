@@ -1,0 +1,36 @@
+// EKB 학습 노트 Worker 설정(ADR-007·008). 비밀값은 없다.
+//  - 학습 페이지: ../dist(루트에서 npm run build로 생성)를 정적 파일로 제공
+//  - /api/*만 Worker 코드를 먼저 실행(그 밖은 정적 파일, 요청 수 무료·무제한)
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ekb",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-24",
+  "workers_dev": true,
+  // Wrangler 사용 통계 전송 끔
+  "send_metrics": false,
+  "assets": {
+    "directory": "../dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "ai": { "binding": "AI" },
+  // 학습 기록(사용자별 1행). database_id를 비워 두면 첫 `wrangler deploy` 때 자동으로 만들고 이 파일에 ID를 적어 준다.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ekb-state" }
+  ],
+  // 사용자별 피드백 호출 제한: 60초에 5회(Cloudflare 위치마다 대략적). namespace_id는 계정 안에서 고유한 정수 문자열.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "4301", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "vars": {
+    // Cloudflare Access 설정 후 채운다(비밀값 아님): 팀 도메인과 애플리케이션 AUD 태그. 비어 있으면 /api/*는 401.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    // 무료 플랜 모델(유료 전용 모델은 require_workers_paid 표시가 있다)과 화면 표시 이름
+    "MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "MODEL_LABEL": "Gemma 4",
+    "MAX_TOKENS": "3000"
+  },
+  "observability": { "enabled": true }
+}
