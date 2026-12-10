@@ -398,3 +398,16 @@ table.ivz-static tr.ivz-sep th, table.ivz-static tr.ivz-sep td { border-top: 2px
 .domain-field { margin: 22px 0; }
 .domain-field h2 { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; margin: 0 0 10px; }
 .domain-field h2 small { font-weight: 400; font-size: .85rem; }
+
+
+.domain-shelf { margin: 0 0 14px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.domain-shelf > h3, .note-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.domain-shelf > h3 { margin: 0 0 10px; font-size: 1rem; }
+.domain-shelf > h3 small { font-weight: 400; }
+.note-shelf-badge { color: var(--accent); border-color: var(--accent); font-family: var(--font-ui); font-weight: 650; }
+.note-meta .eyebrow { margin: 0; }
+.domain-chapter + .domain-chapter { border-top: 1px solid var(--line); }
+.domain-chapter > summary { padding: 10px 0; cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+.domain-chapter > summary small { margin-inline-start: 6px; font-weight: 400; }
+.domain-chapter > .cards { padding-bottom: 10px; }
+@media (max-width: 600px) { .domain-shelf { padding: 10px 12px; } }

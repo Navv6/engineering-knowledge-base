@@ -361,12 +361,22 @@ await check('기술 동향: 기준일·유효기간 표시, 설명집 연결, �
 
 await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설명집과 양방향 연결, Library 필터', async () => {
   await page.goto(`${BASE}#domain`);
-  await page.waitForSelector('.domain-field[data-disc="IND"] .note-card');
-  assert((await page.locator('.domain-field[data-disc="IND"]').textContent()).includes('준비 중'), '준비 중 주제 표시 없음');
+  const industry = page.locator('.domain-field[data-disc="IND"]');
+  const common = industry.locator('.domain-shelf[data-shelf="공통"]');
+  const manufacturing = industry.locator('.domain-shelf[data-shelf="제조"]');
+  await common.getByText('시스템과 데이터', { exact: false }).click();
+  const erp = common.locator('.note-card').filter({ hasText: 'IND-ERP-001' });
+  await erp.waitFor();
+  assert((await erp.locator('.note-shelf-badge').textContent()) === '공통', 'ERP 카드 공통 배지 누락');
+  await manufacturing.getByText('생산 계획과 실행', { exact: false }).click();
+  const bom = manufacturing.locator('.note-card').filter({ hasText: 'IND-BOM-001' });
+  await bom.waitFor();
+  assert((await bom.locator('.note-shelf-badge').textContent()) === '제조', 'BOM 카드 제조 배지 누락');
   assert(Number(await page.locator('.nav a[href="#domain"] .count').textContent()) >= 1, '메뉴 개수 없음');
   await page.goto(`${BASE}#a-IND-ERP-001`);
   await page.waitForSelector('.art-head');
   assert((await page.locator('.art-head .eyebrow').textContent()).includes('도메인 노트'), '트랙 표시 없음');
+  assert((await page.locator('.art-head .note-shelf-badge').textContent()) === '공통', '상세 공통 배지 누락');
   const fwd = await page.$$eval('.brief-links li a', (els) => els.map((e) => e.getAttribute('href')));
   assert(fwd.includes('#a-DE-PIPE-001'), `이어지는 설명집 ${fwd.join(',')}`);
   await page.goto(`${BASE}#a-DE-PIPE-001`);

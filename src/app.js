@@ -34,19 +34,57 @@ const briefBadge = (a) => `<span class="chip mono">기준일 ${esc(a.as_of)}</sp
 function briefCard(a) {
   return `<article class="card brief-card"><p class="eyebrow mono">${a.id} · 기술 동향</p><h3><a href="#a-${a.id}">${esc(a.title)}</a></h3><div class="chips">${briefBadge(a)}${minutes(a)}</div><div class="prose small">${a.summaryHtml}</div><p class="small muted">이어지는 설명집: ${(a.related_articles || []).filter((id) => ART[id]).map((id) => `<a href="#a-${id}">${esc(ART[id].title)}</a>`).join(', ')}</p></article>`;
 }
-function noteCard(a) {
-  return `<article class="card note-card"><p class="eyebrow mono">${a.id} · ${esc(KB.disciplines[CON[a.concept].discipline].ko)}</p><h3><a href="#a-${a.id}">${esc(a.title)}</a></h3><div class="chips">${minutes(a)}<span class="chip mono">갱신 ${esc(a.updated_at)}</span>${statusPill(prog(a.id).status)}</div><div class="prose small">${a.summaryHtml}</div></article>`;
+function notePlacement(a) {
+  const tags = [...(a.tags || []), ...(CON[a.concept]?.tags || [])];
+  const read = (prefix) => tags.find((tag) => tag.startsWith(prefix) && tag.slice(prefix.length).trim())?.slice(prefix.length).trim();
+  return { shelf: read('서재:'), chapter: read('목차:') };
 }
+
+function noteShelfBadge(shelf) {
+  return `<span class="chip note-shelf-badge">${esc(shelf)}</span>`;
+}
+
+function articleDisciplineChip(a) {
+  const shelf = a.track === 'domain' ? notePlacement(a).shelf : null;
+  return shelf ? noteShelfBadge(shelf) : discChip(CON[a.concept].discipline);
+}
+
+function noteCard(a) {
+  return `<article class="card note-card"><div class="note-meta"><span class="eyebrow mono">${a.id}</span>${articleDisciplineChip(a)}</div><h3><a href="#a-${a.id}">${esc(a.title)}</a></h3><div class="chips">${minutes(a)}<span class="chip mono">갱신 ${esc(a.updated_at)}</span>${statusPill(prog(a.id).status)}</div><div class="prose small">${a.summaryHtml}</div></article>`;
+}
+
+function renderDomainShelves(notes) {
+  const shelves = new Map();
+  const unplaced = [];
+  for (const note of notes) {
+    const { shelf, chapter } = notePlacement(note);
+    if (!shelf) { unplaced.push(note); continue; }
+    if (!shelves.has(shelf)) shelves.set(shelf, new Map());
+    const chapters = shelves.get(shelf);
+    const label = chapter || '기타 노트';
+    if (!chapters.has(label)) chapters.set(label, []);
+    chapters.get(label).push(note);
+  }
+  const names = [...shelves.keys()].sort((a, b) => Number(b === '공통') - Number(a === '공통') || a.localeCompare(b, 'ko'));
+  const groups = names.map((shelf) => {
+    const chapters = [...shelves.get(shelf)];
+    const count = chapters.reduce((sum, [, group]) => sum + group.length, 0);
+    return `<section class="domain-shelf" data-shelf="${esc(shelf)}"><h3>${noteShelfBadge(shelf)} <small class="muted">노트 ${count}편</small></h3>
+      ${chapters.map(([chapter, group]) => `<details class="domain-chapter"><summary>${esc(chapter)} <small class="muted">${group.length}편</small></summary><div class="cards">${group.map(noteCard).join('')}</div></details>`).join('')}</section>`;
+  }).join('');
+  return groups + (unplaced.length ? `<div class="cards">${unplaced.map(noteCard).join('')}</div>` : '');
+}
+
 function viewDomain() {
   const blocks = DOMAIN_DISC.map((d) => {
     const notes = NOTES.filter((a) => CON[a.concept].discipline === d);
     const planned = KB.concepts.filter((c) => c.discipline === d && !ART_BY_CONCEPT[c.id]);
     if (!notes.length && !planned.length) return '';
     return `<section class="domain-field" data-disc="${d}"><h2>${discChip(d)} <small class="muted">노트 ${notes.length}편</small></h2>
-      ${notes.length ? `<div class="cards">${notes.map(noteCard).join('')}</div>` : ''}
+      ${d === 'IND' ? renderDomainShelves(notes) : notes.length ? `<div class="cards">${notes.map(noteCard).join('')}</div>` : ''}
       ${planned.length ? `<p class="small muted">준비 중: ${planned.map((c) => esc(c.title_ko)).join(', ')}</p>` : ''}</section>`;
   }).join('');
-  return `<header class="page-head"><h1>도메인 노트</h1><p class="lede">공학 밖의 지식입니다. 산업·경제·심리·역사처럼 현장을 이해하는 데 필요한 배경을 분야별로 모읍니다. 사실과 해석을 나눠 쓰고, 관련된 공학 설명집으로 이어 줍니다.</p></header>
+  return `<header class="page-head"><h1>도메인 노트</h1><p class="lede">산업 도메인은 공통과 업종별 서재로 둘러볼 수 있습니다. 학습 목차를 펼쳐 노트를 읽어 보세요.</p></header>
   ${NOTES.length ? '' : '<p class="empty">아직 공개된 도메인 노트가 없습니다. 아래 준비 중인 주제부터 차례로 추가됩니다.</p>'}${blocks}`;
 }
 function viewTrends() {
@@ -99,7 +137,7 @@ const conceptLink = (cid) => {
 };
 
 function articleCard(a, { reason = '', snippet = '', query = '' } = {}) {
-  const p = prog(a.id); const c = CON[a.concept];
+  const p = prog(a.id);
   let snip = '';
   if (snippet) {
     let s = esc(snippet);
@@ -110,7 +148,7 @@ function articleCard(a, { reason = '', snippet = '', query = '' } = {}) {
     <div class="card-top"><span class="mono id">${a.id}</span>${statusPill(p.status)}${p.bookmarked ? '<span class="bm" title="북마크">★</span>' : ''}</div>
     <h3><a href="#a-${a.id}">${esc(a.title)}</a></h3>
     <p class="en">${esc(a.title_en)}</p>
-    <div class="chips">${discChip(c.discipline)}<span class="chip">${TRACK_KO[a.track]}</span><span class="chip">${a.difficulty}</span><span class="chip mono">${a.depth.join('·')}</span>${minutes(a)}</div>
+    <div class="chips">${articleDisciplineChip(a)}<span class="chip">${TRACK_KO[a.track]}</span><span class="chip">${a.difficulty}</span><span class="chip mono">${a.depth.join('·')}</span>${minutes(a)}</div>
     ${reason ? `<p class="reason">${esc(reason)}</p>` : ''}${snip}
   </article>`;
 }
@@ -243,7 +281,7 @@ function viewArticle(id) {
     <p class="eyebrow mono">${a.id} · ${TRACK_KO[a.track]} · ${esc(KB.disciplines[c.discipline].en)}</p>
     <h1>${esc(a.title)}</h1>
     <p class="en">${esc(a.title_en)}</p>
-    <div class="chips">${discChip(c.discipline)}<span class="chip">${a.difficulty}</span><span class="chip mono" title="학습 깊이 L1 개념 · L2 원리 · L3 판단 · L4 응용">${a.depth.join('·')}</span>${minutes(a)}<span class="chip mono">v${a.version} · 검증 ${a.verified_at}</span>${a.track === 'trends' ? briefBadge(a) : ''}</div>
+    <div class="chips">${articleDisciplineChip(a)}<span class="chip">${a.difficulty}</span><span class="chip mono" title="학습 깊이 L1 개념 · L2 원리 · L3 판단 · L4 응용">${a.depth.join('·')}</span>${minutes(a)}<span class="chip mono">v${a.version} · 검증 ${a.verified_at}</span>${a.track === 'trends' ? briefBadge(a) : ''}</div>
   </header>
   ${a.track === 'trends' ? `<section class="brief-links" aria-label="이어지는 설명집"><h2>이 동향을 이해하는 데 필요한 설명집</h2><ul>${(a.related_articles || []).filter((id) => ART[id]).map((id) => `<li><a href="#a-${id}">${esc(ART[id].title)}</a> <span class="mono muted">${id}</span></li>`).join('')}</ul>${briefStale(a) ? '<p class="small"><span class="pill warn">재확인 필요</span> 유효기간이 지난 브리프입니다. 최신 공식 문서에서 다시 확인하세요.</p>' : ''}</section>` : ''}
   ${a.track === 'domain' && (a.related_articles || []).some((id) => ART[id]) ? `<section class="brief-links" aria-label="이어지는 설명집"><h2>이어서 읽을 공학 설명집</h2><ul>${a.related_articles.filter((id) => ART[id]).map((id) => `<li><a href="#a-${id}">${esc(ART[id].title)}</a> <span class="mono muted">${id}</span></li>`).join('')}</ul></section>` : ''}
