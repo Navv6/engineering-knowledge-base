@@ -439,6 +439,14 @@ await check('기술 동향: 기준일·유효기간 표시, 설명집 연결, �
   await page.waitForSelector('#lib-results .card');
   const card = await page.locator('#lib-results .card').first().textContent();
   assert(card.includes('기준일'), '기준일 표시 없음');
+  // 탭별 배치: 기준월 묶음, 다른 탭에서 고른 분야(이 탭에 없는 것)는 풀림
+  assert((await page.$$('#lib-results .row-group')).length >= 1, '기준월 묶음 없음');
+  await page.goto(`${BASE}#/library/domain?disc=ACC`);
+  await page.waitForSelector('.domain-field[data-disc="ACC"]');
+  assert(await page.locator('.domain-field[data-disc="IND"]').count() === 0, '분야 고정이 안 됨');
+  await page.click('.tab[href="#/library/trends"]');
+  const nTr = await page.evaluate(() => window.__ekb.KB.ARTICLES.filter((a) => a.track === 'trends').length);
+  await page.waitForFunction((n) => document.querySelector('#lib-count')?.textContent.startsWith(`${n}권`), nTr);
   await page.goto(`${BASE}#/`);
   await page.waitForSelector('.brief-today');
   await page.goto(`${BASE}#a-TREND-DB-001`);
@@ -458,24 +466,23 @@ await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설�
   assert(await industry.locator('h2 .chip').count() === 0, '산업 도메인 제목에 업종 배지가 표시됨');
   const common = industry.locator('.domain-shelf[data-shelf="공통"]');
   const manufacturing = industry.locator('.domain-shelf[data-shelf="제조"]');
-  await common.getByText('시스템과 데이터', { exact: false }).click();
-  const erp = common.locator('.note-card').filter({ hasText: 'IND-ERP-001' });
+  // 목차(챕터)는 접지 않고 펼쳐 둔다: 제목 아래 노트 행이 바로 보임
+  assert(await common.locator('.domain-chapter .chapter-h').filter({ hasText: '시스템과 데이터' }).isVisible(), '공통 서가 목차 없음');
+  assert(await industry.locator('.domain-shelf[data-shelf="금융"] .chapter-h').filter({ hasText: '지급결제' }).isVisible(), '금융 서가 목차 없음');
+  const erp = common.locator('.note-card[data-id="IND-ERP-001"]');
   await erp.waitFor();
   assert((await erp.locator('.note-shelf-badge').textContent()) === '공통', 'ERP 카드 공통 배지 누락');
-  await manufacturing.getByText('생산 계획과 실행', { exact: false }).click();
-  const bom = manufacturing.locator('.note-card').filter({ hasText: 'IND-BOM-001' });
+  const bom = manufacturing.locator('.note-card[data-id="IND-BOM-001"]');
   await bom.waitFor();
   assert((await bom.locator('.note-shelf-badge').textContent()) === '제조', 'BOM 카드 제조 배지 누락');
   for (const [name, id] of [['반도체', 'IND-SEMI-001'], ['자동차', 'IND-AUTO-001']]) {
     const sector = manufacturing.locator(`.domain-sector[data-sector="${name}"]`);
-    await sector.getByText('생산 공정', { exact: false }).click();
-    const card = sector.locator('.note-card').filter({ hasText: id });
+    const card = sector.locator(`.note-card[data-id="${id}"]`);
     await card.waitFor();
     assert((await card.locator('.note-shelf-badge').textContent()) === '제조', `${name} 카드 제조 배지 누락`);
   }
   const finance = industry.locator('.domain-shelf[data-shelf="금융"]');
-  await finance.locator('summary').filter({ hasText: '지급결제' }).click();
-  const cardPayment = finance.locator('.note-card').filter({ hasText: 'IND-PAY-001' });
+  const cardPayment = finance.locator('.note-card[data-id="IND-PAY-001"]');
   await cardPayment.waitFor();
   assert((await cardPayment.locator('.note-shelf-badge').textContent()) === '금융', '카드 지급결제 금융 배지 누락');
   assert(Number(await page.locator('.tab[href="#/library/domain"] .count').textContent()) >= 1, '구역 개수 없음');

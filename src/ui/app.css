@@ -637,3 +637,46 @@ details.qa > :not(summary) { font-family: var(--font-body); }
 }
 @media (max-width: 860px) { .home > .nw { order: 0; } }
 .row-tags:empty { display: none; }
+
+/* ---------- 서재: 탭별 배치 ---------- */
+.row-groups { display: grid; gap: 40px; margin-top: 8px; }
+.row-group-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 24px 0 10px; border-bottom: 1px solid var(--border-strong); }
+.row-group:first-child > .row-group-h { padding-top: 16px; }
+.row-group-h h2, .row-group-h h3 { margin: 0; font-size: 1.2rem; letter-spacing: -.01em; display: inline-flex; align-items: center; gap: 10px; }
+.row-group[style] > .row-group-h h2::before, .row-group[style] > .row-group-h h3::before { content: ""; width: 4px; height: 1em; border-radius: 2px; background: var(--dc); }
+.row-group-h > span { color: var(--text-secondary); font-size: .86rem; }
+.row-group-h a { color: inherit; }
+.row-step-h { margin: 22px 0 0; padding: 0 0 8px; font-size: .84rem; color: var(--text-secondary); border-bottom: 1px dashed var(--border-subtle); }
+.row-step-h b { color: var(--accent-primary); margin-right: 6px; }
+.row-extra { margin: 6px 0 0; font-size: .84rem; color: var(--text-secondary); position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.row-extra a { color: var(--text-primary); }
+.row-planned { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 14px 4px; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); }
+.row-planned h3 { margin: 0; font-size: 1rem; font-weight: 500; }
+.row-planned .row-n { color: var(--text-secondary); }
+.row-card.stale h3 a { color: var(--text-secondary); }
+.prio-meta { display: inline-flex; align-items: center; gap: 8px; }
+.prio { width: 72px; height: 6px; border-radius: 3px; background: var(--surface-sunken); overflow: hidden; display: inline-block; }
+.prio > span { display: block; height: 100%; background: var(--accent-primary); }
+.planned-table { margin-top: 40px; }
+.planned-table .table-wrap { margin-top: 8px; }
+.timeline .row-group-h h3::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent-primary); }
+/* 도메인: 서가 → 업종 → 목차 */
+.library .domain-field { margin: 0; }
+.library .domain-shelf { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
+.shelf-h { margin: 24px 0 0; font-size: 1rem; display: flex; align-items: baseline; gap: 8px; }
+.shelf-h small { font-weight: 400; font-size: .84rem; }
+.library .domain-sector { margin: 8px 0 0; padding: 0 0 0 14px; border-top: 0; border-left: 2px solid var(--border-subtle); }
+.sector-h { margin: 18px 0 0; font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--text-secondary); }
+.chapter-h { margin: 14px 0 0; padding-bottom: 6px; font-size: .92rem; font-weight: 600; border-bottom: 1px dashed var(--border-subtle); }
+.chapter-h small { font-weight: 400; }
+.domain-chapter + .domain-chapter { border-top: 0; }
+/* 도메인: 학습 분야 사다리(입문 · 자격 · 전문가 3열) */
+.library .ladder { margin: 18px 0 0; padding: 0; background: none; border-radius: 0; }
+.library .ladder h3 { font-size: 1rem; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px dashed var(--border-subtle); }
+.library .ladder h3 small { font-weight: 400; }
+.library .ladder-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
+.library .ladder-stage h4 { margin: 6px 0; font-size: .76rem; font-weight: 700; letter-spacing: .04em; color: var(--accent-primary); }
+.library .ladder-stage ol { margin: 0; padding-left: 1.3rem; font-size: .9rem; }
+.library .ladder-stage li { margin: 4px 0; line-height: 1.45; }
+.library .ladder-stage li .mono { display: none; }
+@media (max-width: 760px) { .library .ladder-stages { grid-template-columns: minmax(0, 1fr); } }
