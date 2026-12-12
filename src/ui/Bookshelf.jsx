@@ -128,7 +128,7 @@ export function ShelfIndex({ g, todayIds }) {
 
 export function ShelfLegend() {
   return <ul className="shelf-legend small muted" aria-label="서재 읽는 법">
-    <li><i className="lg-cell" />공개된 글</li><li><i className="lg-cell plan" />준비 중</li><li><i className="lg-cell und" />이해 완료</li><li><i className="lg-today" />오늘 꺼낼 책</li>
+    <li><i className="lg-cell" />공개된 글</li><li><i className="lg-cell plan" />준비 중</li><li><i className="lg-cell und" />이해 완료</li><li><i className="lg-today" />오늘의 읽기</li>
     <li>색 = 분야</li>
   </ul>;
 }

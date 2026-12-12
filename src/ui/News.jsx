@@ -1,19 +1,21 @@
 // 카드뉴스(content/news/*.json → index.json의 news, AUTOMATION.md §3-3)
-//  오늘 화면 첫 구획(배너 옆): 이번 주(최근 7일) 작성된 묶음을 캐러셀로 3초마다 넘긴다. 없으면 '새 소식 없음'과 지난 소식 링크.
-//  #/news: 지난 소식을 작성일 순으로 모두 본다.
-//  표지·이어 읽기·출처 카드는 데이터에서 자동으로 만든다(작성자는 본문 카드 1~4장만 쓴다).
-import { useEffect, useRef, useState } from 'react';
+//  오늘 화면 첫 구획(배너 옆): 이번 주(최근 7일) 소식의 표지 한 장. 누르면 매거진형 상세(#/news/ID)로 간다.
+//    이번 주 소식이 둘 이상이면 표지를 3초마다 넘긴다. 없으면 '새 소식 없음'과 지난 소식 링크.
+//  #/news: 지난 소식 표지 목록.  #/news/ID: 한 소식의 상세(본문 카드 → 절, 이어 읽기·출처는 옆 칸).
+//  이어 읽기·출처는 데이터에서 자동으로 만든다(작성자는 본문 카드 1~4장만 쓴다).
+import { useState } from 'react';
 import { dateInTZ } from '../core.js';
 import { KB, TZ } from './data.js';
 import { href } from './router.js';
-import { artHref, PageHead } from './components.jsx';
+import { artHref, ArticleDisc, PageHead } from './components.jsx';
 import { useAutoplay, PlayToggle } from './autoplay.jsx';
 
 export const NEWS_FIELD_KO = { ai: 'AI 모델·서비스', security: '보안·규제', domain: '도메인' };
 /** 'GPT-6.3' 같은 이름이 하이픈에서 줄바꿈되지 않게(U+2011) */
-const nb = (t) => String(t).replace(/(\w)-(\w)/g, '$1\u2011$2');
+const nb = (t) => String(t).replace(/(\w)-(\w)/g, '$1‑$2');
 const md = (ymd) => { const [, m, d] = ymd.split('-'); return `${+m}월 ${+d}일`; };
 const minusDays = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10);
+export const newsHref = (id) => href(`/news/${id}`);
 
 /** 이번 주 묶음: 사용자 시간대 기준 오늘 포함 최근 7일 안에 작성된 것 */
 export function weekNews(today) {
@@ -21,116 +23,115 @@ export function weekNews(today) {
   return (KB.NEWS || []).filter((n) => n.published_at >= from && n.published_at <= today);
 }
 
-function Card({ i, total, className = '', children }) {
-  return <article className={`nw-card ${className}`} aria-roledescription="카드" aria-label={`${i} / ${total}`}>
-    <span className="nw-pg mono" aria-hidden="true">{i}/{total}</span>
-    {children}
-  </article>;
+/** 표지 한 장(누르면 상세) */
+function Cover({ n, headingLevel = 3 }) {
+  const H = `h${headingLevel}`;
+  return <a className="nw-card nw-cover" href={newsHref(n.id)} data-news={n.id}>
+    <span className="nw-tags"><span>{NEWS_FIELD_KO[n.field]}</span><span>{md(n.date)}</span></span>
+    <H className="nw-title">{nb(n.title)}</H>
+    <span className="nw-lede">{n.lede}</span>
+    <span className="nw-foot">자세히 읽기 <span aria-hidden="true">→</span></span>
+  </a>;
 }
 
-/** 한 묶음의 카드 줄(가로 스크롤 + 카드 안 이전/다음 화살표 + 좌우 키). loop면 캐러셀(끝에서 처음으로, 3초 자동 넘김) */
-export function NewsCards({ n, headId, loop = false }) {
-  const strip = useRef(null);
-  const [cur, setCur] = useState(0);
-  const aim = useRef(null);
-  const rel = (n.related_articles || []).filter((id) => KB.ART[id]);
-  const brief = n.brief && KB.ART[n.brief];
-  const total = 1 + n.cards.length + (rel.length || brief ? 1 : 0) + 1;
-  let k = 1;
-  const go = (i) => {
-    const el = strip.current; if (!el) return;
-    const kids = el.children;
-    const t = loop ? (i + kids.length) % kids.length : Math.max(0, Math.min(kids.length - 1, i));
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const smooth = !reduce && Math.abs(t - cur) === 1;
-    aim.current = smooth ? t : null; // 부드럽게 넘기는 동안에는 중간 위치로 쪽수가 되돌아가지 않게
-    el.scrollTo({ left: kids[t].offsetLeft - el.offsetLeft, behavior: smooth ? 'smooth' : 'auto' });
-    setCur(t);
-  };
-  const ap = useAutoplay(() => go(cur + 1), { enabled: loop });
-  const prev = <button type="button" className="nw-prev" onClick={() => go(cur - 1)} disabled={!loop && cur === 0}><span aria-hidden="true">‹</span><span className="sr-only">이전 카드</span></button>;
-  const next = <button type="button" className="nw-next" onClick={() => go(cur + 1)} disabled={!loop && cur >= total - 1}><span aria-hidden="true">›</span><span className="sr-only">다음 카드</span></button>;
-  useEffect(() => { strip.current?.scrollTo({ left: 0 }); setCur(0); }, [n.id]);
-  const onScroll = () => {
-    const el = strip.current; if (!el) return;
-    let best = 0, d = Infinity;
-    [...el.children].forEach((c, i) => { const dd = Math.abs(c.offsetLeft - el.offsetLeft - el.scrollLeft); if (dd < d) { d = dd; best = i; } });
-    if (aim.current !== null) { if (best !== aim.current || d > 2) return; aim.current = null; }
-    setCur(best);
-  };
-  return <div className={`nw-bundle${loop ? ' nw-carousel' : ''}`} data-news={n.id} {...(loop ? { 'aria-roledescription': '캐러셀' } : {})} {...ap.holdProps}>
-    <div className="nw-ctrl">
-      {loop ? <PlayToggle ap={ap} className="nw-play" /> : prev}
-      <span className="nw-count mono" aria-live={ap.playing ? 'off' : 'polite'}>{cur + 1} / {total}</span>
-      {loop ? null : next}
-    </div>
-    {loop ? <div className="nw-arrows">{prev}{next}</div> : null}
-    <div className="nw-strip" ref={strip} tabIndex={0} aria-labelledby={headId} onScroll={onScroll} onPointerDown={() => { aim.current = null; }} onWheel={() => { aim.current = null; }} onTouchStart={() => { aim.current = null; }}
-      onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); } }}>
-      <Card i={k++} total={total} className="nw-cover">
-        <div className="nw-tags"><span>{NEWS_FIELD_KO[n.field]}</span><span>{md(n.date)}</span></div>
-        <h3>{nb(n.title)}</h3>
-        <p>{n.lede}</p>
-        <p className="nw-foot">넘겨서 보기 →</p>
-      </Card>
-      {n.cards.map((c, j) => <Card key={j} i={k++} total={total} className={c.caution ? 'nw-caution' : ''}>
-        <p className="nw-label">{c.label}</p>
-        {c.title ? <h4>{nb(c.title)}</h4> : null}
-        {(c.stats || []).length ? <div className="nw-stats">{c.stats.map((st, x) => <div key={x}><b>{st.value}{st.unit ? <small>{st.unit}</small> : null}</b><span>{st.label}</span></div>)}</div> : null}
-        {c.range ? <div className="nw-range" aria-label={`${c.range.label}: ${c.range.from}${c.range.unit || ''}에서 ${c.range.to}${c.range.unit || ''}`}>
-          <b>{c.range.to - c.range.from > 0 ? '+' : ''}{+(c.range.to - c.range.from).toFixed(2)}<small>{c.range.unit === '%' ? '%p' : c.range.unit || ''}</small></b>
-          <div className="nw-track" aria-hidden="true"><i style={{ left: `${(Math.min(c.range.from, c.range.to) / (c.range.max || 100)) * 100}%`, width: `${(Math.abs(c.range.to - c.range.from) / (c.range.max || 100)) * 100}%` }} /></div>
-          <span className="small">{c.range.label}: {c.range.from}{c.range.unit || ''} → {c.range.to}{c.range.unit || ''} · {c.range.by}</span>
-        </div> : null}
-        {(c.points || []).length ? <ul>{c.points.map((p, x) => <li key={x}>{p}</li>)}</ul> : null}
-        {c.foot ? <p className="nw-foot">{c.foot}</p> : null}
-      </Card>)}
-      {rel.length || brief ? <Card i={k++} total={total}>
-        <p className="nw-label">서재에서 이어 읽기</p>
-        <h4>이 소식을 이해하려면</h4>
-        <ul className="nw-links">
-          {brief ? <li><a href={artHref(brief.id)}>{brief.title}</a><span className="mono">토요일 브리프</span></li> : null}
-          {rel.map((id) => <li key={id}><a href={artHref(id)}>{KB.ART[id].title}</a><span className="mono">{id}</span></li>)}
-        </ul>
-        <p className="nw-foot">이미 공개된 글만 연결</p>
-      </Card> : null}
-      <Card i={k++} total={total} className="nw-src">
-        <p className="nw-label">출처</p>
-        <ul>{n.sources.map((x, j) => <li key={j}><a href={x.url} target="_blank" rel="noopener noreferrer">{x.publisher}</a>{x.official ? <span className="nw-off">공식</span> : null}<span className="small muted">{x.title}</span></li>)}</ul>
-        <p className="nw-foot">수치는 발표·보도 그대로 · 확인 {n.checked_at}</p>
-      </Card>
-    </div>
-  </div>;
-}
-
-/** 오늘 화면 맨 위 */
-export function NewsStrip({ compact = false }) {
+/** 오늘 화면: 이번 주 소식 표지(둘 이상이면 3초마다 넘김) */
+export function NewsStrip() {
   const today = dateInTZ(new Date(), TZ).ymd;
   const list = weekNews(today);
   const [sel, setSel] = useState(0);
-  const n = list[Math.min(sel, list.length - 1)];
-  return <section className={`nw${compact ? ' nw-compact' : ''}`} aria-labelledby="nw-h">
+  const total = list.length;
+  const cur = total ? sel % total : 0;
+  const go = (i) => setSel(((i % total) + total) % total);
+  const ap = useAutoplay(() => go(cur + 1), { enabled: total > 1 });
+  const n = list[cur];
+  return <section className="nw nw-compact" aria-labelledby="nw-h">
     <div className="nw-head">
       <h2 id="nw-h">이번 주 소식</h2>
-      {n && !compact ? <span className="muted small">{md(n.published_at)} · {NEWS_FIELD_KO[n.field]}</span> : null}
       <a className="small nw-all" href={href('/news')}>지난 소식</a>
     </div>
-    {list.length > 1 ? <div className="nw-tabs" role="tablist" aria-label="이번 주 소식 묶음">
-      {list.map((x, i) => <button key={x.id} type="button" role="tab" aria-selected={x === n} onClick={() => setSel(i)}>{x.title}</button>)}
-    </div> : null}
-    {n ? <NewsCards n={n} headId="nw-h" loop={compact} />
+    {n ? <div className={`nw-one${total > 1 ? ' nw-carousel' : ''}`} {...(total > 1 ? { 'aria-roledescription': '캐러셀' } : {})} {...ap.holdProps}>
+      <Cover key={n.id} n={n} />
+      {total > 1 ? <>
+        <div className="nw-ctrl">
+          <PlayToggle ap={ap} className="nw-play" />
+          <span className="nw-count mono" aria-live={ap.playing ? 'off' : 'polite'}>{cur + 1} / {total}</span>
+        </div>
+        <div className="nw-arrows">
+          <button type="button" className="nw-prev" onClick={() => go(cur - 1)}><span aria-hidden="true">‹</span><span className="sr-only">이전 소식</span></button>
+          <button type="button" className="nw-next" onClick={() => go(cur + 1)}><span aria-hidden="true">›</span><span className="sr-only">다음 소식</span></button>
+        </div>
+      </> : null}
+    </div>
       : <p className="nw-empty"><b>이번 주 새 소식이 없습니다.</b> 출처를 두 곳 이상에서 확인한 소식만 카드로 만듭니다. {(KB.NEWS || []).length ? <a href={href('/news')}>지난 소식 보기</a> : null}</p>}
   </section>;
 }
 
-/** #/news: 지난 소식 */
+/** 본문 카드 한 장 → 상세의 한 절 */
+function Section({ c, i }) {
+  return <section className={`mag-sec${c.caution ? ' mag-caution' : ''}`}>
+    <p className="mag-num mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+    <div className="mag-sec-body">
+      <p className="mag-label">{c.label}</p>
+      {c.title ? <h2>{nb(c.title)}</h2> : <h2 className="sr-only">{c.label}</h2>}
+      {(c.stats || []).length ? <div className="mag-stats">{c.stats.map((st, x) => <div key={x}><b>{st.value}{st.unit ? <small>{st.unit}</small> : null}</b><span>{st.label}</span></div>)}</div> : null}
+      {c.range ? <div className="mag-range" aria-label={`${c.range.label}: ${c.range.from}${c.range.unit || ''}에서 ${c.range.to}${c.range.unit || ''}`}>
+        <b>{c.range.to - c.range.from > 0 ? '+' : ''}{+(c.range.to - c.range.from).toFixed(2)}<small>{c.range.unit === '%' ? '%p' : c.range.unit || ''}</small></b>
+        <div className="mag-track" aria-hidden="true"><i style={{ left: `${(Math.min(c.range.from, c.range.to) / (c.range.max || 100)) * 100}%`, width: `${(Math.abs(c.range.to - c.range.from) / (c.range.max || 100)) * 100}%` }} /></div>
+        <span className="small">{c.range.label}: {c.range.from}{c.range.unit || ''} → {c.range.to}{c.range.unit || ''} · {c.range.by}</span>
+      </div> : null}
+      {(c.points || []).length ? <ul>{c.points.map((p, x) => <li key={x}>{p}</li>)}</ul> : null}
+      {c.foot ? <p className="mag-note">{c.foot}</p> : null}
+    </div>
+  </section>;
+}
+
+/** #/news/ID: 매거진형 상세 */
+export function NewsArticle({ id }) {
+  const all = KB.NEWS || [];
+  const i = all.findIndex((x) => x.id === id);
+  const n = all[i];
+  if (!n) return <div className="news-page"><PageHead eyebrow="소식" title="소식을 찾을 수 없습니다" lede="주소가 바뀌었거나 지워진 소식입니다." /><p><a href={href('/news')}>지난 소식 보기</a></p></div>;
+  const rel = (n.related_articles || []).filter((x) => KB.ART[x]);
+  const brief = n.brief && KB.ART[n.brief];
+  const newer = all[i - 1]; const older = all[i + 1];
+  return <article className="mag" data-news={n.id}>
+    <p className="mag-crumb small"><a href={href('/news')}>소식</a> <span aria-hidden="true">/</span> {NEWS_FIELD_KO[n.field]}</p>
+    <header className="mag-hero">
+      <p className="mag-kicker"><span>{NEWS_FIELD_KO[n.field]}</span><span aria-hidden="true">|</span><span>{md(n.date)} 발표</span></p>
+      <h1>{nb(n.title)}</h1>
+      <p className="mag-lede">{n.lede}</p>
+      <p className="mag-by">{md(n.published_at)} 작성 · 출처 {n.sources.length}곳 · 확인 {n.checked_at}</p>
+    </header>
+    <div className="mag-grid">
+      <div className="mag-body">{n.cards.map((c, x) => <Section key={x} c={c} i={x} />)}</div>
+      <aside className="mag-side" aria-label="이어 읽기와 출처">
+        {rel.length || brief ? <section className="mag-box">
+          <h2>서재에서 이어 읽기</h2>
+          <p className="small muted">이 소식을 이해하는 데 필요한 글입니다.</p>
+          <ul className="mag-links">
+            {brief ? <li><a href={artHref(brief.id)}>{brief.title}</a><span className="small muted">토요일 브리프</span></li> : null}
+            {rel.map((x) => <li key={x}><a href={artHref(x)}>{KB.ART[x].title}</a><ArticleDisc a={KB.ART[x]} /></li>)}
+          </ul>
+        </section> : null}
+        <section className="mag-box mag-src">
+          <h2>출처</h2>
+          <ul>{n.sources.map((x, j) => <li key={j}><a href={x.url} target="_blank" rel="noopener noreferrer">{x.publisher}</a>{x.official ? <span className="mag-off">공식</span> : null}<span className="small muted">{x.title}</span></li>)}</ul>
+          <p className="small muted">수치는 발표·보도 그대로 옮겼습니다.</p>
+        </section>
+      </aside>
+    </div>
+    {newer || older ? <nav className="mag-pager" aria-label="다른 소식">
+      {older ? <a className="mag-older" href={newsHref(older.id)}><span className="small muted">이전 소식</span>{nb(older.title)}</a> : <span />}
+      {newer ? <a className="mag-newer" href={newsHref(newer.id)}><span className="small muted">다음 소식</span>{nb(newer.title)}</a> : null}
+    </nav> : null}
+  </article>;
+}
+
+/** #/news: 지난 소식 표지 목록 */
 export function NewsPage() {
   const all = KB.NEWS || [];
   return <div className="news-page">
-    <PageHead eyebrow="소식" title="카드뉴스" lede="AI 모델·서비스, 보안·규제, 도메인 분야의 소식을 주 2~3회 카드로 정리합니다. 공식 발표와 서로 다른 매체 두 곳 이상에서 확인한 내용만 싣습니다." />
-    {all.length ? all.map((n) => <section key={n.id} className="nw nw-past" aria-labelledby={`h-${n.id}`}>
-      <div className="nw-head"><h2 id={`h-${n.id}`}>{nb(n.title)}</h2><span className="muted small">{md(n.published_at)} · {NEWS_FIELD_KO[n.field]}</span></div>
-      <NewsCards n={n} headId={`h-${n.id}`} />
-    </section>) : <p className="muted">아직 만든 카드뉴스가 없습니다.</p>}
+    <PageHead eyebrow="소식" title="카드뉴스" lede="AI 모델·서비스, 보안·규제, 도메인 분야의 소식을 주 2~3회 정리합니다. 공식 발표와 서로 다른 매체 두 곳 이상에서 확인한 내용만 싣습니다." />
+    {all.length ? <div className="nw-grid">{all.map((n) => <Cover key={n.id} n={n} headingLevel={2} />)}</div> : <p className="muted">아직 만든 카드뉴스가 없습니다.</p>}
   </div>;
 }

@@ -10,7 +10,7 @@ import { Article } from './pages/Article.jsx';
 import { Review } from './pages/Review.jsx';
 import { Me } from './pages/Me.jsx';
 import { MapPage, FieldPage } from './pages/Map.jsx';
-import { NewsPage } from './News.jsx';
+import { NewsPage, NewsArticle } from './News.jsx';
 
 const NAV = [
   ['home', '오늘', '/', 'M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z'],
@@ -75,7 +75,7 @@ export function App() {
   else if (page === 'field') view = <FieldPage d={route.sub} />;
   else if (page === 'review') view = <Review tab={route.sub} />;
   else if (page === 'me') view = <Me />;
-  else if (page === 'news') view = <NewsPage />;
+  else if (page === 'news') view = route.sub ? <NewsArticle key={route.sub} id={route.sub} /> : <NewsPage />;
   else view = <Home />;
 
   return <>

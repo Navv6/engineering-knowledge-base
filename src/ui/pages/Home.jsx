@@ -33,13 +33,13 @@ function HeroBook({ x, lane, dateText, active }) {
   </article>;
 }
 
-/** 오늘 꺼낸 책들을 한 장씩 넘기는 배너(3초 자동 넘김, 화살표·점·정지) */
+/** 오늘의 읽기: 오늘 고른 책들을 한 장씩 넘기는 배너(3초 자동 넘김, 화살표·점·정지) */
 function HeroCarousel({ picks, dateText }) {
   const [cur, setCur] = useState(0);
   const n = picks.length;
   const go = (i) => setCur(((i % n) + n) % n);
   const ap = useAutoplay(() => go(cur + 1), { enabled: n > 1 });
-  return <div className="hero-car" aria-roledescription="캐러셀" aria-label="오늘 꺼낼 책" {...ap.holdProps}>
+  return <div className="hero-car" aria-roledescription="캐러셀" aria-label="오늘의 읽기" {...ap.holdProps}>
     <div className="hero-track" style={{ transform: `translateX(-${cur * 100}%)` }}>
       {picks.map(([x, lane], i) => <HeroBook key={x.article.id} x={x} lane={lane} dateText={dateText} active={i === cur} />)}
     </div>
@@ -111,11 +111,11 @@ export function Home() {
   return <div className="home">
     <section className="home-top" aria-labelledby="today-h">
       <div className="hero-col">
-        <h1 id="today-h" className="sr-only">오늘 꺼낼 책</h1>
-        {picks.length ? <HeroCarousel picks={picks} dateText={`${ymd.slice(5).replace('-', '.')} (${DAYS[weekday]}) 오늘 꺼낼 책`} />
-          : <div className="hero-book hero-empty"><div className="hero-copy"><p className="hero-eyebrow"><span>오늘 꺼낼 책</span></p><h2 className="hero-title">서재의 책을 모두 이해했습니다</h2><p className="hero-obj">새 책이 꽂히면 여기에 나타납니다.</p></div></div>}
+        <h1 id="today-h" className="sr-only">오늘의 읽기</h1>
+        {picks.length ? <HeroCarousel picks={picks} dateText={`${ymd.slice(5).replace('-', '.')} (${DAYS[weekday]}) 오늘의 읽기`} />
+          : <div className="hero-book hero-empty"><div className="hero-copy"><p className="hero-eyebrow"><span>오늘의 읽기</span></p><h2 className="hero-title">서재의 책을 모두 이해했습니다</h2><p className="hero-obj">새 책이 꽂히면 여기에 나타납니다.</p></div></div>}
       </div>
-      <NewsStrip compact />
+      <NewsStrip />
     </section>
     <section className="home-stats" aria-label="내 학습 요약">
       <div className="stat"><span className="stat-k">이해 완료</span><b className="stat-v">{done}<small>/ {KB.ARTICLES.length}편</small></b><span className="meter" aria-hidden="true"><i style={{ width: `${(done / Math.max(1, KB.ARTICLES.length)) * 100}%` }} /></span></div>

@@ -66,7 +66,7 @@ if (process.env.TRACE) {
 }
 const { ctx, page, errors } = await newPage(browser);
 
-await check('첫 화면(오늘): 오늘 꺼낼 책 두 권, 서재 개요(분류→분야), 학습 순서 목차, 브랜드·아이콘', async () => {
+await check('첫 화면(오늘): 오늘의 읽기 두 권, 서재 개요(분류→분야), 학습 순서 목차, 브랜드·아이콘', async () => {
   await page.goto(BASE);
   assert((await page.title()).includes('Curio'), `제목 ${await page.title()}`);
   for (const sel of ['link[rel="icon"]', 'link[rel="apple-touch-icon"]']) {
@@ -74,8 +74,8 @@ await check('첫 화면(오늘): 오늘 꺼낼 책 두 권, 서재 개요(분류
     assert(st === 200, `${sel} ${st}`);
   }
   await page.evaluate(() => window.__ekb.store.update((st) => { st.settings.reading_level = 3; })); // 아래 상세 검사는 심화 단계(전체 절) 기준
-  await page.waitForSelector('h1:has-text("오늘 꺼낼 책")');
-  assert((await page.$$('.today-book')).length >= 2, '오늘 꺼낼 책 부족');
+  await page.waitForSelector('h1:has-text("오늘의 읽기")');
+  assert((await page.$$('.today-book')).length >= 2, '오늘의 읽기 부족');
   // 서재 개요(기본: 점 격자): 큰 분류 3개 줄에 개념마다 칸 하나, 채운 칸 = 공개된 글이 있는 개념
   const [nCon, nPubCon, nDisc] = await page.evaluate(() => { const K = window.__ekb.KB; return [K.concepts.length, Object.keys(K.ART_BY_CONCEPT).length, Object.keys(K.disciplines).length]; });
   assert(await page.locator('.ov-waffle').count() === 1, '기본 보기가 점 격자가 아님');
@@ -83,7 +83,7 @@ await check('첫 화면(오늘): 오늘 꺼낼 책 두 권, 서재 개요(분류
   assert(await page.locator('.ov-head .cell').count() === nCon, `개념 칸 ${await page.locator('.ov-head .cell').count()} ≠ ${nCon}`);
   assert(await page.locator('.ov-head .cell:not(.plan)').count() === nPubCon, '공개 칸 수');
   assert(await page.locator('.ov-disc').count() === nDisc, '분야 수');
-  assert(await page.locator('.ov-head .cell.today').count() >= 2, '오늘 꺼낼 책 표시 없음');
+  assert(await page.locator('.ov-head .cell.today').count() >= 2, '오늘의 읽기 표시 없음');
   // 학습 순서 목차: 고른 분야의 개념 전부, 공개된 글만 링크
   const sel = await page.getAttribute('.ov-disc[aria-pressed="true"]', 'data-disc');
   const [nSelCon, nSelArt] = await page.evaluate((d) => { const K = window.__ekb.KB; const cs = K.concepts.filter((c) => c.discipline === d); return [cs.length, cs.filter((c) => K.ART_BY_CONCEPT[c.id]).length]; }, sel);
@@ -327,8 +327,8 @@ await check('이해 완료 문서는 오늘의 추천에서 제외되고 다음 
   await page.goto(`${BASE}#/`);
   await page.waitForSelector('.today-book');
   const ids = await page.$$eval('.today-book', (e) => e.map((x) => x.dataset.id));
-  assert(ids.length >= 2 && ids.every(Boolean), `오늘 꺼낼 책 ID 없음: ${ids}`);
-  assert(await page.locator('.today-book .cover').count() === 0, '오늘 꺼낼 책에 표지 그림이 남아 있음');
+  assert(ids.length >= 2 && ids.every(Boolean), `오늘의 읽기 ID 없음: ${ids}`);
+  assert(await page.locator('.today-book .cover').count() === 0, '오늘의 읽기에 표지 그림이 남아 있음');
   assert(!ids.includes('CS-ALG-002'), `이해 완료 문서가 추천됨: ${ids}`);
 });
 
@@ -894,48 +894,57 @@ await check('로그인 안 됨(/api/me 401)이면 서버 기능 없이 이 브�
   await b.ctx.close();
 });
 
-await check('카드뉴스: 이번 주 묶음이 오늘 화면 맨 위에 카드로 넘겨지고, 지난 소식 화면에도 보임, 7일 지나면 빈 상태', async () => {
+await check('카드뉴스: 홈은 표지 한 장(둘 이상이면 자동 넘김), 누르면 매거진형 상세, 지난 소식 목록, 7일 지나면 빈 상태', async () => {
   const b = await newPage(browser);
   // 소식 노출은 날짜에 달려 있으므로 시계를 고정한다(콘텐츠 2026-12-11-gpt-6-3-astra, 작성일 2026-12-12)
   await b.page.clock.setFixedTime(new Date('2026-12-13T03:00:00Z'));
   await b.page.goto(BASE);
   await b.page.waitForSelector('.nw .nw-card');
-  // 첫 구획(.home-top)에 오늘 꺼낼 책 배너와 카드뉴스가 나란히 놓인다
+  // 첫 구획(.home-top)에 오늘의 읽기 배너와 카드뉴스가 나란히 놓인다
   const firstSection = await b.page.evaluate(() => { const f = document.querySelector('main .home > *'); return [f?.className, !!f?.querySelector('.hero-book'), !!f?.querySelector(':scope > .nw')]; });
   assert(firstSection[0] === 'home-top' && firstSection[1] && firstSection[2], `카드뉴스가 첫 구획에 없음: ${firstSection}`);
-  const n = await b.page.locator('.nw-strip > .nw-card').count();
-  assert(n === 6, `카드 수(표지+본문 3+이어 읽기+출처) ${n}`);
-  // 캐러셀: 3초마다 자동으로 넘어가고, 끝 카드에서 처음으로 돌아가며, 정지 버튼으로 멈춘다
+  // 홈에는 표지 한 장만(본문 카드는 상세에서), 표지를 누르면 매거진형 상세
+  assert(await b.page.locator('.home-top .nw-card').count() === 1, `홈 카드뉴스 장수 ${await b.page.locator('.home-top .nw-card').count()}`);
+  assert(await b.page.locator('.home-top .nw-carousel').count() === 0, '소식이 하나인데 넘김 버튼이 있음');
+  // 오늘의 읽기 배너는 3초마다 넘어간다(오늘 고른 책이 둘 이상일 때)
+  await b.page.waitForFunction(() => document.querySelector('.hero-count')?.textContent.trim() === '02 / 02', null, { timeout: 5000 });
+  assert(await b.page.locator('.hero-book[aria-hidden="true"][inert]').count() === 1, '보이지 않는 배너가 초점·읽기에서 빠지지 않음');
+  assert(await b.page.locator('.hero-link').count() === 0, '서재에서 위치 보기 링크가 남아 있음');
+  await b.page.click('.home-top .nw-cover');
+  await b.page.waitForFunction(() => location.hash === '#/news/2026-12-11-gpt-6-3-astra');
+  await b.page.waitForSelector('.mag h1');
+  assert((await b.page.textContent('.mag h1')).includes('GPT'), '상세 제목');
+  assert(await b.page.locator('.mag-sec').count() === 3, `본문 절 ${await b.page.locator('.mag-sec').count()}`);
+  assert(await b.page.locator('.mag-stats b').count() === 2, '숫자 강조 없음');
+  assert(await b.page.locator('.mag-caution').count() === 1, '주의할 점 강조 없음');
+  const rel = await b.page.$$eval('.mag-links a', (e) => e.map((x) => x.getAttribute('href')));
+  assert(rel.length === 3 && rel.every((h) => h.startsWith('#/a/')), `이어 읽기 ${rel}`);
+  assert(await b.page.locator('.mag-src a[href^="https://"]').count() >= 3, '출처 링크 부족');
+  assert(await b.page.locator('.mag-src .mag-off').count() >= 1, '공식 출처 표시 없음');
+  assert(!/[A-Z]{2,}-[A-Z]+-\d{3}/.test(await b.page.textContent('.mag')), '상세에 책 ID가 보임');
+  await b.page.click('.mag-crumb a');
+  await b.page.waitForFunction(() => location.hash === '#/news');
+  await b.page.waitForSelector('.news-page .nw-cover[href="#/news/2026-12-11-gpt-6-3-astra"]');
+  await b.page.goto(`${BASE}#/news/없는-소식`);
+  await b.page.waitForSelector('text=소식을 찾을 수 없습니다');
+  // 이번 주 소식이 둘 이상이면 표지가 3초마다 넘어가고, 정지 버튼으로 멈추며, 화살표는 카드 안에 있다
+  await b.page.goto(BASE); await b.page.waitForSelector('.home-top .nw-cover');
+  await b.page.evaluate(() => { const K = window.__ekb.KB; K.NEWS.push({ ...K.NEWS[0], id: 'e2e-second', title: '두 번째 소식' }); location.hash = '/library'; });
+  await b.page.waitForSelector('#lib-results'); await b.page.evaluate(() => { location.hash = '/'; });
+  await b.page.waitForSelector('.nw-carousel'); await b.page.mouse.move(0, 0);
   const cnt = () => b.page.evaluate(() => document.querySelector('.nw-count').textContent.trim());
-  assert((await cnt()) === '1 / 6', await cnt());
-  await b.page.waitForFunction(() => document.querySelector('.nw-count').textContent.trim() === '2 / 6', null, { timeout: 5000 });
+  assert((await cnt()) === '1 / 2', await cnt());
+  await b.page.waitForFunction(() => document.querySelector('.nw-count').textContent.trim() === '2 / 2', null, { timeout: 5000 });
+  assert((await b.page.getAttribute('.home-top .nw-cover', 'href')) === '#/news/e2e-second', '넘어간 표지 링크');
   await b.page.click('.nw-play');
   assert((await b.page.getAttribute('.nw-play', 'aria-pressed')) === 'false', '정지 상태 표시');
   await b.page.mouse.move(0, 0); await b.page.locator('.nw-play').blur();
   const held = await cnt(); await b.page.waitForTimeout(3400);
   assert((await cnt()) === held, `정지했는데 넘어감: ${held} → ${await cnt()}`);
-  const step = async (sel, want) => { await b.page.click(sel); await b.page.waitForFunction((w) => document.querySelector('.nw-count').textContent.trim() === w, want); await b.page.waitForTimeout(450); };
-  for (let i = +held.split(' ')[0]; i > 1; i--) await step('.nw-prev', `${i - 1} / 6`);
-  await step('.nw-prev', '6 / 6');
-  await step('.nw-next', '1 / 6');
-  // 화살표는 카드 안(묶음 영역 안쪽 아래)에 있다
-  const inside = await b.page.evaluate(() => { const c = document.querySelector('.nw-strip').getBoundingClientRect(); return [...document.querySelectorAll('.nw-arrows button')].every((x) => { const r = x.getBoundingClientRect(); return r.left >= c.left && r.right <= c.right && r.top >= c.top && r.bottom <= c.bottom; }); });
+  await b.page.click('.nw-next'); assert((await cnt()) !== held, '다음 버튼');
+  await b.page.click('.nw-prev'); assert((await cnt()) === held, '이전 버튼');
+  const inside = await b.page.evaluate(() => { const c = document.querySelector('.home-top .nw-cover').getBoundingClientRect(); return [...document.querySelectorAll('.nw-arrows button, .nw-play')].every((x) => { const r = x.getBoundingClientRect(); return r.left >= c.left && r.right <= c.right && r.top >= c.top && r.bottom <= c.bottom; }); });
   assert(inside, '카드뉴스 화살표가 카드 밖에 있음');
-  // 오늘의 책 배너도 3초마다 넘어간다(오늘 꺼낸 책이 둘 이상일 때)
-  await b.page.waitForFunction(() => document.querySelector('.hero-count')?.textContent.trim() === '02 / 02', null, { timeout: 5000 });
-  assert(await b.page.locator('.hero-book[aria-hidden="true"][inert]').count() === 1, '보이지 않는 배너가 초점·읽기에서 빠지지 않음');
-  assert(await b.page.locator('.hero-link').count() === 0, '서재에서 위치 보기 링크가 남아 있음');
-  await b.page.click('.nw-next');
-  await b.page.waitForFunction(() => document.querySelector('.nw-count').textContent.trim() === '2 / 6');
-  await b.page.focus('.nw-strip'); await b.page.keyboard.press('ArrowRight');
-  await b.page.waitForFunction(() => document.querySelector('.nw-count').textContent.trim() === '3 / 6');
-  const rel = await b.page.$$eval('.nw-links a', (e) => e.map((x) => x.getAttribute('href')));
-  assert(rel.length === 3 && rel.every((h) => h.startsWith('#/a/')), `이어 읽기 ${rel}`);
-  assert(await b.page.locator('.nw-src a[href^="https://"]').count() >= 3, '출처 링크 부족');
-  assert(await b.page.locator('.nw-src .nw-off').count() >= 1, '공식 출처 표시 없음');
-  await b.page.click('.nw-all');
-  await b.page.waitForFunction(() => location.hash === '#/news');
-  await b.page.waitForSelector('.news-page .nw-card');
   assert(b.errors.length === 0, b.errors.join(' | '));
   await b.ctx.close();
   const c = await newPage(browser);
