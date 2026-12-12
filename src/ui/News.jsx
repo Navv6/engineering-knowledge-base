@@ -23,14 +23,33 @@ export function weekNews(today) {
   return (KB.NEWS || []).filter((n) => n.published_at >= from && n.published_at <= today);
 }
 
-/** 표지 한 장(누르면 상세) */
+/** 본문 카드 한 장을 한 줄로: 제목 → 첫 숫자 → 첫 항목 순 */
+function digest(c) {
+  if (c.title) return c.title;
+  const st = (c.stats || [])[0];
+  if (st) return <><em className="nw-stat">{st.value}{st.unit || ''}</em> {st.label}</>;
+  if (c.range) return `${c.range.label}: ${c.range.from}${c.range.unit || ''} → ${c.range.to}${c.range.unit || ''}`;
+  return (c.points || [])[0] || c.label;
+}
+
+/** 표지 한 장(누르면 상세): 위는 짙은 띠(분야·날짜·제목·리드), 아래는 본문 카드 요점과 출처 */
 function Cover({ n, headingLevel = 3 }) {
   const H = `h${headingLevel}`;
+  const official = n.sources.some((x) => x.official);
   return <a className="nw-card nw-cover" href={newsHref(n.id)} data-news={n.id}>
-    <span className="nw-tags"><span>{NEWS_FIELD_KO[n.field]}</span><span>{md(n.date)}</span></span>
-    <H className="nw-title">{nb(n.title)}</H>
-    <span className="nw-lede">{n.lede}</span>
-    <span className="nw-foot">자세히 읽기 <span aria-hidden="true">→</span></span>
+    <span className="nw-band">
+      <span className="nw-tags"><span>{NEWS_FIELD_KO[n.field]}</span><span>{md(n.date)}</span></span>
+      <H className="nw-title">{nb(n.title)}</H>
+      <span className="nw-lede">{n.lede}</span>
+    </span>
+    <span className="nw-body">
+      <span className="nw-k">핵심 {n.cards.length}가지</span>
+      <ol className="nw-digest">{n.cards.map((c, i) => <li key={i} className={c.caution ? 'caution' : ''}>
+        <b className="mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</b>
+        <span><small>{c.label}</small>{(() => { const d = digest(c); return typeof d === 'string' ? nb(d) : d; })()}</span>
+      </li>)}</ol>
+      <span className="nw-foot"><span>출처 {n.sources.length}곳{official ? ' · 공식 발표 포함' : ''}</span><span className="nw-more">자세히 읽기 <span aria-hidden="true">→</span></span></span>
+    </span>
   </a>;
 }
 
