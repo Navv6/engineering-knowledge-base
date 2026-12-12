@@ -4,7 +4,7 @@ import { loadContent, validateAll, sectionChars } from './lib.mjs';
 const content = loadContent();
 const { errors, warnings, rendered } = validateAll(content);
 const published = content.articles.filter((a) => a.meta.status === 'published').length;
-console.log(`검증 대상: 개념 ${content.graph.concepts.length}개, 관계 ${content.graph.relations.length}개, 설명집 ${content.articles.length}개(공개 ${published})`);
+console.log(`검증 대상: 개념 ${content.graph.concepts.length}개, 관계 ${content.graph.relations.length}개, 설명집 ${content.articles.length}개(공개 ${published}), 카드뉴스 ${content.news.length}묶음`);
 const byId = new Map(content.articles.map((a) => [a.meta.id, a]));
 for (const [id, r] of rendered) {
   const a = byId.get(id);

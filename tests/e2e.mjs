@@ -117,13 +117,14 @@ await check('예전 주소를 새 주소로 바꿔 준다(#a-ID, #today, #founda
   }
 });
 
-await check('서재에서 책 꺼내기: 책을 누르면 글이 열리고 표지가 보임, 책갈피 끈 표시', async () => {
+await check('서재에서 책 꺼내기: 목차 제목을 누르면 글이 열림(책 표지 그림 없음), 책갈피 끈 표시', async () => {
   await page.goto(BASE);
   await openDisc(page, 'MATH');
   await page.click('.spine[data-id="MATH-CALC-001"]');
   await page.waitForFunction(() => location.hash === '#/a/MATH-CALC-001');
-  await page.waitForSelector('.book-cover');
+  await page.waitForSelector('.art-head h1');
   assert((await page.textContent('main h1')) === '미분과 경사하강법', await page.textContent('main h1'));
+  assert(await page.locator('.book-cover, .cover').count() === 0, '책 표지 그림이 남아 있음');
   await page.evaluate(() => window.__ekb.store.update((s) => { s.progress['MATH-CALC-001'] = { ...(s.progress['MATH-CALC-001'] || {}), bookmarked: true, status: 'unread' }; }));
   await page.goto(BASE);
   await page.waitForSelector('.ov-disc[data-disc="MATH"]', { state: 'attached' });
@@ -307,7 +308,9 @@ await check('설명집을 열어도 학습 상태를 자동 변경하지 않음'
 await check('이해 완료 문서는 오늘의 추천에서 제외되고 다음 순서로 진행', async () => {
   await page.goto(`${BASE}#/`);
   await page.waitForSelector('.today-book');
-  const ids = await page.$$eval('.today-book .cover-id', (e) => e.map((x) => x.textContent));
+  const ids = await page.$$eval('.today-book', (e) => e.map((x) => x.dataset.id));
+  assert(ids.length >= 2 && ids.every(Boolean), `오늘 꺼낼 책 ID 없음: ${ids}`);
+  assert(await page.locator('.today-book .cover').count() === 0, '오늘 꺼낼 책에 표지 그림이 남아 있음');
   assert(!ids.includes('CS-ALG-002'), `이해 완료 문서가 추천됨: ${ids}`);
 });
 
@@ -545,8 +548,16 @@ await check('화면 설정: 역할별 글꼴(제목·본문)·테마·글자 크
   // 홈 서재 보기 방식: 설정값이 홈에 반영되고, 홈의 전환 버튼도 같은 설정을 바꾼다
   await page.goto(`${BASE}#/`);
   await page.waitForSelector('.ov-rings');
+  // 홈의 보기 전환은 톱니바퀴 메뉴: 닫혀 있다가 누르면 열리고, 고르면 닫힌다. Esc로도 닫힌다
+  assert(await page.locator('#shelf-view').isHidden(), '보기 메뉴가 처음부터 열려 있음');
+  await page.click('#shelf-gear');
+  assert((await page.getAttribute('#shelf-gear', 'aria-expanded')) === 'true', 'aria-expanded');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#shelf-view', { state: 'hidden' });
+  await page.click('#shelf-gear');
   await page.click('#shelf-view label:has-text("진도 막대")');
   await page.waitForSelector('.ov-bars');
+  await page.waitForSelector('#shelf-view', { state: 'hidden' });
   await page.goto(`${BASE}#/me/settings`);
   assert(await page.isChecked('#pf-shelf input[value="bars"]'), '홈에서 바꾼 보기가 설정에 반영되지 않음');
   await page.click('button:has-text("화면 설정 기본값으로")');
@@ -887,6 +898,38 @@ await check('로그인 안 됨(/api/me 401)이면 서버 기능 없이 이 브�
   assert(log.puts.length === 0 && log.feedback.length === 0, '서버 호출됨');
   assert(b.errors.length === 0, b.errors.join(' | '));
   await b.ctx.close();
+});
+
+await check('카드뉴스: 이번 주 묶음이 오늘 화면 맨 위에 카드로 넘겨지고, 지난 소식 화면에도 보임, 7일 지나면 빈 상태', async () => {
+  const b = await newPage(browser);
+  // 소식 노출은 날짜에 달려 있으므로 시계를 고정한다(콘텐츠 2026-12-11-gpt-6-3-astra, 작성일 2026-12-12)
+  await b.page.clock.setFixedTime(new Date('2026-12-13T03:00:00Z'));
+  await b.page.goto(BASE);
+  await b.page.waitForSelector('.nw .nw-card');
+  const firstSection = await b.page.evaluate(() => document.querySelector('main .home > *')?.className);
+  assert(firstSection === 'nw', `카드뉴스가 맨 위가 아님: ${firstSection}`);
+  const n = await b.page.locator('.nw-strip > .nw-card').count();
+  assert(n === 6, `카드 수(표지+본문 3+이어 읽기+출처) ${n}`);
+  assert((await b.page.textContent('.nw-count')).trim() === '1 / 6', await b.page.textContent('.nw-count'));
+  await b.page.click('.nw-next');
+  await b.page.waitForFunction(() => document.querySelector('.nw-count').textContent.trim() === '2 / 6');
+  await b.page.focus('.nw-strip'); await b.page.keyboard.press('ArrowRight');
+  await b.page.waitForFunction(() => document.querySelector('.nw-count').textContent.trim() === '3 / 6');
+  const rel = await b.page.$$eval('.nw-links a', (e) => e.map((x) => x.getAttribute('href')));
+  assert(rel.length === 3 && rel.every((h) => h.startsWith('#/a/')), `이어 읽기 ${rel}`);
+  assert(await b.page.locator('.nw-src a[href^="https://"]').count() >= 3, '출처 링크 부족');
+  assert(await b.page.locator('.nw-src .nw-off').count() >= 1, '공식 출처 표시 없음');
+  await b.page.click('.nw-all');
+  await b.page.waitForFunction(() => location.hash === '#/news');
+  await b.page.waitForSelector('.news-page .nw-card');
+  assert(b.errors.length === 0, b.errors.join(' | '));
+  await b.ctx.close();
+  const c = await newPage(browser);
+  await c.page.clock.setFixedTime(new Date('2027-01-20T03:00:00Z'));
+  await c.page.goto(BASE);
+  await c.page.waitForSelector('.nw-empty');
+  assert(await c.page.locator('.nw-empty a[href="#/news"]').count() === 1, '지난 소식 링크 없음');
+  await c.ctx.close();
 });
 
 await browser.close();

@@ -1,0 +1,85 @@
+{
+  "id": "2026-12-11-gpt-6-3-astra",
+  "date": "2026-12-11",
+  "published_at": "2026-12-12",
+  "field": "ai",
+  "title": "OpenAI, GPT-6.3 Astra 공개",
+  "lede": "GPT-6.2 Astra가 나온 지 약 한 달 만의 새 기본 모델. 6.2가 같이 일하기 어렵다는 불만을 들은 뒤의 후속작이다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "소리·영상을 직접 받고, 하루 넘게 일한다",
+      "points": [
+        "ChatGPT와 Codex의 새 기본 모델",
+        "OpenAI 모델 가운데 처음으로 소리와 영상을 바로 입력받음",
+        "한 작업을 24시간 넘게 스스로 이어 가는 ‘지속 모드(Persistent mode)’",
+        "API 모델 이름 gpt-6.3-astra"
+      ],
+      "foot": "Plus·Pro·Business·Edu·Enterprise와 API에 배포"
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        {
+          "value": "3배",
+          "label": "Plus·Pro·Business 요금제의 Astra 사용량(6.2 대비)"
+        },
+        {
+          "value": "$8 / $40",
+          "label": "API 가격(100만 토큰당 입력/출력), 6.2와 같음"
+        }
+      ],
+      "points": [
+        "OpenAI 발표: 에이전트 코딩 시험 Terminal-Bench 4.1에서 경쟁 모델보다 높음"
+      ],
+      "foot": "벤치마크는 OpenAI 주장, 독립 검증 전"
+    },
+    {
+      "label": "주의할 점",
+      "title": "보안 위험 등급은 그대로 ‘Critical’",
+      "caution": true,
+      "points": [
+        "OpenAI 자체 안전 기준에서 사이버보안 위험 등급이 6.2와 같은 ‘Critical’",
+        "24시간 넘게 혼자 일하는 모델일수록 중간 결과를 사람이 확인하는 지점을 정해 두는 것이 중요하다"
+      ]
+    }
+  ],
+  "related_articles": [
+    "AI-LLM-001",
+    "AI-LLMEVAL-001",
+    "AI-AGENT-001"
+  ],
+  "sources": [
+    {
+      "publisher": "OpenAI 개발자 커뮤니티",
+      "title": "Introducing GPT-6.3 Astra with stronger coding, native audio and video understanding, and persistent mode",
+      "url": "https://community.openai.com/t/introducing-gpt-6-3-astra-with-stronger-coding-native-audio-and-video-understanding-and-persistent-mode/1429732",
+      "official": true
+    },
+    {
+      "publisher": "Fortune",
+      "title": "OpenAI launches new flagship model GPT-6.3 Astra",
+      "url": "https://fortune.com/2026/12/11/openai-launches-new-frontier-model-gpt-6-3-ceo-sam-altman-says-it-is-not/",
+      "date": "2026-12-11"
+    },
+    {
+      "publisher": "MacRumors",
+      "title": "OpenAI Launches GPT-6.3 Astra as New ChatGPT Flagship",
+      "url": "https://www.macrumors.com/2026/12/11/openai-gpt-6-3-astra/",
+      "date": "2026-12-11"
+    },
+    {
+      "publisher": "VentureBeat",
+      "title": "OpenAI launches GPT-6.3 Astra with native audio-video perception and 24-hour Persistent mode",
+      "url": "https://venturebeat.com/technology/openai-launches-gpt-6-3-astra-with-native-audio-video-perception-and-24-hour-persistent-mode"
+    },
+    {
+      "publisher": "CNBC",
+      "title": "OpenAI announces GPT-6.3 Astra after lukewarm reception to its previous model",
+      "url": "https://www.cnbc.com/2026/12/11/openai-announces-gpt-6point3-astra-its-latest-ai-model.html",
+      "date": "2026-12-11"
+    }
+  ],
+  "checked_at": "2026-12-12",
+  "check_note": "이 환경에서는 기사 본문을 직접 열 수 없어(네트워크 허용 목록 밖), 웹 검색 결과에서 서로 다른 매체 3곳 이상이 같은 내용을 보도한 사실만 카드에 넣었다. 한 곳에서만 보인 벤치마크 세부 수치와 시스템 카드 세부 내용은 뺐다."
+}

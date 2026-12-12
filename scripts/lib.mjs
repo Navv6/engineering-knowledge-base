@@ -280,7 +280,67 @@ export function loadContent() {
   const reviews = fs.existsSync(rdir) ? fs.readdirSync(rdir).filter((f) => f.endsWith('.json')).sort().map((f) => {
     try { return { file: f, ...JSON.parse(fs.readFileSync(path.join(rdir, f), 'utf8')) }; } catch (e) { return { file: f, parseError: e.message }; }
   }) : [];
-  return { graph, roles, articles, profile, reviews };
+  const ndir = path.join(CONTENT, 'news');
+  const news = fs.existsSync(ndir) ? fs.readdirSync(ndir).filter((f) => f.endsWith('.json')).sort().map((f) => {
+    try { return { file: f, ...JSON.parse(fs.readFileSync(path.join(ndir, f), 'utf8')) }; } catch (e) { return { file: f, parseError: e.message }; }
+  }) : [];
+  return { graph, roles, articles, profile, reviews, news };
+}
+
+/**
+ * 카드뉴스(content/news/*.json, AUTOMATION.md §3-3) 검증.
+ *  - 분야: ai(AI 모델·서비스) | security(보안·규제) | domain(도메인)
+ *  - 카드 1~4장(표지·이어 읽기·출처 카드는 화면이 자동으로 붙임)
+ *  - 출처: 공식 발표 1개 이상 + 공식이 아닌 서로 다른 매체 2곳 이상, 모두 https
+ *  - 이어 읽기·브리프는 공개된 문서 ID만
+ */
+export const NEWS_FIELDS = ['ai', 'security', 'domain'];
+export function validateNews(news, publishedIds) {
+  const errors = [];
+  const ymd = /^\d{4}-\d{2}-\d{2}$/;
+  const seen = new Set();
+  const len = (v) => [...String(v || '')].length;
+  for (const n of news) {
+    const tag = `카드뉴스 ${n.file}`;
+    if (n.parseError) { errors.push(`${tag}: JSON 오류 — ${n.parseError}`); continue; }
+    const stem = n.file.replace(/\.json$/, '');
+    if (n.id !== stem) errors.push(`${tag}: id는 파일 이름과 같아야 함(${stem})`);
+    if (!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(stem)) errors.push(`${tag}: 파일 이름은 YYYY-MM-DD-영문소문자-슬러그.json`);
+    if (seen.has(n.id)) errors.push(`${tag}: id 중복`); seen.add(n.id);
+    if (!ymd.test(n.date || '')) errors.push(`${tag}: date(소식 날짜) 형식 YYYY-MM-DD`);
+    if (!ymd.test(n.published_at || '')) errors.push(`${tag}: published_at(카드 작성일, KST) 형식 YYYY-MM-DD`);
+    if (!ymd.test(n.checked_at || '')) errors.push(`${tag}: checked_at(출처 확인일) 형식 YYYY-MM-DD`);
+    if (n.date && n.published_at && n.date > n.published_at) errors.push(`${tag}: 소식 날짜가 작성일보다 늦음`);
+    if (!NEWS_FIELDS.includes(n.field)) errors.push(`${tag}: field는 ${NEWS_FIELDS.join('|')}`);
+    if (!n.title || len(n.title) > 40) errors.push(`${tag}: title 필요(40자 이하)`);
+    if (!n.lede || len(n.lede) > 140) errors.push(`${tag}: lede 필요(140자 이하)`);
+    const cards = Array.isArray(n.cards) ? n.cards : [];
+    if (cards.length < 1 || cards.length > 4) errors.push(`${tag}: cards는 1~4장`);
+    cards.forEach((c, i) => {
+      const ct = `${tag} 카드 ${i + 1}`;
+      if (!c.label || len(c.label) > 20) errors.push(`${ct}: label 필요(20자 이하)`);
+      if (c.title && len(c.title) > 30) errors.push(`${ct}: title은 30자 이하`);
+      const pts = c.points || [];
+      if (pts.length > 5) errors.push(`${ct}: points는 5개 이하`);
+      pts.forEach((p) => { if (len(p) > 90) errors.push(`${ct}: points 한 줄은 90자 이하`); });
+      for (const st of c.stats || []) if (!st.value || !st.label) errors.push(`${ct}: stats는 value·label 필요`);
+      if (c.range) {
+        const r = c.range;
+        if (typeof r.from !== 'number' || typeof r.to !== 'number' || !r.label || !r.by) errors.push(`${ct}: range는 숫자 from·to와 label·by(누가 낸 수치인지) 필요`);
+        else if (r.max != null && (r.from > r.max || r.to > r.max)) errors.push(`${ct}: range 값이 max보다 큼`);
+      }
+      if (!pts.length && !(c.stats || []).length && !c.range) errors.push(`${ct}: points·stats·range 중 하나는 있어야 함`);
+    });
+    const src = Array.isArray(n.sources) ? n.sources : [];
+    for (const x of src) if (!x.publisher || !x.title || !/^https:\/\//.test(x.url || '')) errors.push(`${tag}: 출처마다 publisher·title·https url 필요`);
+    if (!src.some((x) => x.official)) errors.push(`${tag}: 공식 발표 출처(official: true)가 1개 이상 필요`);
+    const press = new Set(src.filter((x) => !x.official).map((x) => x.publisher));
+    if (press.size < 2) errors.push(`${tag}: 공식 발표 외에 서로 다른 매체 2곳 이상 필요`);
+    for (const id of n.related_articles || []) if (!publishedIds.has(id)) errors.push(`${tag}: 이어 읽기 ${id}가 공개된 문서가 아님`);
+    if (n.brief && !publishedIds.has(n.brief)) errors.push(`${tag}: brief ${n.brief}가 공개된 문서가 아님`);
+    if (/TODO|TBD|lorem/i.test(JSON.stringify(n))) errors.push(`${tag}: 미완성 표시(TODO/TBD) 포함`);
+  }
+  return errors;
 }
 
 /** 교차 검수 요청(content/reviews/*.json, guides/REVIEWS.md) 검증 */
@@ -346,7 +406,7 @@ export function prerequisiteDepth(nodes, edges) {
 }
 
 /** 전체 검증. 반환: { errors: [], warnings: [], rendered: Map(id → render) } */
-export function validateAll({ graph, roles, articles, profile = { projects: [] }, reviews = [] }) {
+export function validateAll({ graph, roles, articles, profile = { projects: [] }, reviews = [], news = [] }) {
   const errors = [];
   const warnings = [];
   const conceptIds = new Set();
@@ -529,6 +589,7 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
     }
   }
   errors.push(...validateReviews(reviews, ids));
+  errors.push(...validateNews(news, new Set(articles.filter((a) => a.meta.status === 'published').map((a) => a.meta.id))));
   return { errors, warnings, rendered };
 }
 

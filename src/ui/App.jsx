@@ -10,6 +10,7 @@ import { Article } from './pages/Article.jsx';
 import { Review } from './pages/Review.jsx';
 import { Me } from './pages/Me.jsx';
 import { MapPage, FieldPage } from './pages/Map.jsx';
+import { NewsPage } from './News.jsx';
 
 const NAV = [
   ['home', '오늘', '/', 'M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z'],
@@ -33,7 +34,7 @@ export function BrandMark({ size = 30 }) {
   </svg>;
 }
 
-const TITLES = { home: '오늘', library: '서재', map: '지도', field: '분야', review: '복습', me: '나' };
+const TITLES = { home: '오늘', news: '소식', library: '서재', map: '지도', field: '분야', review: '복습', me: '나' };
 
 function StorageBadge() {
   useStoreVersion();
@@ -59,7 +60,7 @@ export function App() {
   const mainRef = useRef(null);
   const first = useRef(true);
   const page = route.page === 'a' ? 'article' : route.page;
-  const navKey = page === 'article' ? 'library' : page === 'field' ? 'map' : page;
+  const navKey = page === 'article' ? 'library' : page === 'field' ? 'map' : page === 'news' ? 'home' : page;
 
   useEffect(() => {
     if (page !== 'article') document.title = `${TITLES[page] || '오늘'} · Curio`;
@@ -85,6 +86,7 @@ export function App() {
   else if (page === 'field') view = <FieldPage d={route.sub} />;
   else if (page === 'review') view = <Review tab={route.sub} />;
   else if (page === 'me') view = <Me tab={route.sub} />;
+  else if (page === 'news') view = <NewsPage />;
   else view = <Home />;
 
   return <>

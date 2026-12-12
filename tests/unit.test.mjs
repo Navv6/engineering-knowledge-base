@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as core from '../src/core.js';
-import { detectCycles, protectMath, renderArticleBody, validateAll, loadContent, planDomainNext } from '../scripts/lib.mjs';
+import { detectCycles, protectMath, renderArticleBody, validateAll, loadContent, planDomainNext, validateNews } from '../scripts/lib.mjs';
 
 test('IR 지표: 설명집 6장 예제 값과 일치', () => {
   const m = core.irMetrics(['d3', 'd2', 'd8', 'd5', 'd1'], ['d2', 'd5', 'd7'], 5);
@@ -280,4 +280,23 @@ test('학습 경로: 선행 관계를 끝까지 거슬러 올라가 선행 깊�
     assert.ok(!p.includes(c.id), c.id);
     for (const x of p) assert.ok(d[x] < d[c.id], `${x} → ${c.id}`);
   }
+});
+
+test('카드뉴스 검증: 출처 규칙(공식 1 + 서로 다른 매체 2)·이어 읽기·글자 수', () => {
+  const pub = new Set(['AI-LLM-001']);
+  const ok = { file: '2026-12-11-x.json', id: '2026-12-11-x', date: '2026-12-11', published_at: '2026-12-12', checked_at: '2026-12-12', field: 'ai', title: '제목', lede: '한 줄',
+    cards: [{ label: '무엇이 바뀌었나', points: ['a'] }], related_articles: ['AI-LLM-001'],
+    sources: [{ publisher: 'O', title: 't', url: 'https://o.example/a', official: true }, { publisher: 'A', title: 't', url: 'https://a.example/a' }, { publisher: 'B', title: 't', url: 'https://b.example/a' }] };
+  assert.deepEqual(validateNews([ok], pub), []);
+  const bad = (mut) => { const n = structuredClone(ok); mut(n); return validateNews([n], pub); };
+  assert.ok(bad((n) => { n.sources[0].official = false; }).some((e) => e.includes('공식 발표')));
+  assert.ok(bad((n) => { n.sources[2].publisher = 'A'; }).some((e) => e.includes('서로 다른 매체')));
+  assert.ok(bad((n) => { n.sources[1].url = 'http://a.example'; }).some((e) => e.includes('https')));
+  assert.ok(bad((n) => { n.related_articles = ['NOPE-001']; }).some((e) => e.includes('공개된 문서가 아님')));
+  assert.ok(bad((n) => { n.cards = []; }).some((e) => e.includes('1~4장')));
+  assert.ok(bad((n) => { n.cards[0] = { label: 'x' }; }).some((e) => e.includes('points·stats·range')));
+  assert.ok(bad((n) => { n.field = 'sports'; }).some((e) => e.includes('field')));
+  assert.ok(bad((n) => { n.id = 'other'; }).some((e) => e.includes('파일 이름')));
+  assert.ok(bad((n) => { n.date = '2026-12-13'; }).some((e) => e.includes('늦음')));
+  assert.ok(bad((n) => { n.cards[0].range = { from: 1, to: 2, label: 'x' }; }).some((e) => e.includes('누가 낸 수치')));
 });

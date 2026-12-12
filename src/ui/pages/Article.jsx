@@ -193,7 +193,6 @@ export function Article({ id }) {
 
   return <article className="article" data-id={a.id} style={{ '--dc': `var(${DISCIPLINE_COLOR[c.discipline]})` }}>
     <header className="art-head">
-      <div className="book-cover" aria-hidden="true"><span className="cover-lane">{TRACK_KO[a.track]}</span><span className="cover-title">{a.title}</span><span className="cover-id mono">{a.id}</span></div>
       <div className="art-head-text">
         <p className="eyebrow mono">{a.id} · {TRACK_KO[a.track]} · {KB.disciplines[c.discipline].en}</p>
         <h1>{a.title}</h1>

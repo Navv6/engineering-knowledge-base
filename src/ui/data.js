@@ -35,6 +35,7 @@ export async function loadIndex() {
   KB.ORDER = curriculumOrder(ARTICLES, KB.DEPTH, KB.DISC_ORDER, KB.CON);
   KB.DOMAIN_DISC = KB.DISC_ORDER.filter((d) => raw.disciplines[d].group === 'domain');
   KB.NOTES = ARTICLES.filter((a) => a.track === 'domain').sort((a, b) => b.updated_at.localeCompare(a.updated_at) || a.id.localeCompare(b.id));
+  KB.NEWS = raw.news || [];
   KB.BRIEFS = ARTICLES.filter((a) => a.track === 'trends').sort((a, b) => (b.as_of || '').localeCompare(a.as_of || ''));
   // 본문 검색 평문을 불러오기 전에는 요약문으로 검색한다(제목·별칭·태그 검색은 그대로 정확)
   KB.INDEX = buildSearchIndex(ARTICLES.map((a) => ({ ...a, plain: a.summaryText || '' })), KB.CON);

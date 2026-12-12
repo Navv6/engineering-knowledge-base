@@ -36,6 +36,8 @@ write('index.json', {
   domainDisciplines: content.graph.domainDisciplines || [],
   roles: content.roles.roles, articles, sourceChecks, draftCount: content.articles.length - pub.length,
   questionCount: questions.length, runs, automation, profile: profileSummary(content.profile),
+  // 카드뉴스: 최근 작성일 순 60묶음까지(화면은 이번 주 것을 위에, 나머지는 지난 소식 목록에)
+  news: content.news.map(({ file, ...n }) => n).sort((a, b) => b.published_at.localeCompare(a.published_at) || b.date.localeCompare(a.date) || a.id.localeCompare(b.id)).slice(0, 60),
 });
 write('search.json', pub.map(({ meta }) => ({ id: meta.id, plain: rendered.get(meta.id).plain })));
 write('questions.json', questions);
