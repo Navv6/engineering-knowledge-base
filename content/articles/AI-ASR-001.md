@@ -15,7 +15,6 @@
     "오프라인 처리 속도(RTF)와 스트리밍 응답 지연이 다른 이유를 설명하고 모델 선택에 반영할 수 있다."
   ],
   "prerequisites": ["편집 거리와 동적계획법(CS-ALG-003)", "모집단, 표본, 추정, 신뢰구간(STAT-INF-001)"],
-  "roles": ["AI Native Developer", "Data Analyst"],
   "tags": ["음성 인식", "STT", "WER", "CER", "RTF", "평가"],
   "status": "published",
   "version": 1,
@@ -237,7 +236,7 @@ STT 평가 결과의 RTF로 녹음 1시간(3,600초)을 처리하는 시간:
 - **미세조정 데이터 누출:** 평가 세트와 같은 출처의 데이터로 미세조정했다면 점수가 부풀 수 있다. Whisper-small-ko Fine-tuned 같은 모델은 학습 데이터 출처를 확인한다.
 - **하드웨어 의존:** RTF는 GPU와 배치에 따라 몇 배씩 달라진다. 비교할 때 같은 환경을 쓴다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. WER이 1을 넘을 수 있는 이유는?</summary>
 

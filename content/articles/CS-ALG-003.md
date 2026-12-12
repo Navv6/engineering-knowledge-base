@@ -15,7 +15,6 @@
     "편집 거리가 음성 인식 오류율(WER, CER), 오타 교정, 데이터 매칭에 어떻게 쓰이는지 말할 수 있다."
   ],
   "prerequisites": ["알고리즘과 자료구조(CS-ALG-001)", "Big-O와 시간·공간복잡도(CS-ALG-002)"],
-  "roles": ["AI Native Developer", "Data Engineer"],
   "tags": ["알고리즘", "동적계획법", "문자열", "편집 거리", "다리 놓기"],
   "status": "published",
   "version": 1,
@@ -262,7 +261,7 @@ PostgreSQL 공식 문서에 따르면 `fuzzystrmatch`의 `levenshtein`은 삽입
 - **비용:** $O(mn)$이라 긴 문서끼리, 혹은 많은 쌍을 비교하면 느리다. 후보를 먼저 줄인다.
 - **유니코드:** 한글 음절을 글자 하나로 볼지, 자모로 분해할지에 따라 거리가 달라진다("각" → "간"은 음절 단위 1, 자모 단위로도 1이지만 "가" → "각"은 자모 단위로 받침 삽입 1).
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 편집 거리 점화식의 세 항이 각각 어떤 편집에 해당하는가?</summary>
 

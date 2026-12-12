@@ -15,7 +15,6 @@
     "미세조정된 모델과 원래 모델을 공정하게 비교하는 방법을 설명할 수 있다."
   ],
   "prerequisites": ["LLM과 트랜스포머 작동 원리(AI-LLM-001)", "미분과 경사하강법(MATH-CALC-001)"],
-  "roles": ["AI Native Developer"],
   "tags": ["LLM", "미세조정", "LoRA", "전이 학습", "평가"],
   "status": "published",
   "version": 2,
@@ -212,7 +211,7 @@ STT 결과(포트폴리오 기재): Whisper-small-ko Fine-tuned WER 0.239, Faste
 - **유지 비용:** 기반 모델이 새 버전으로 바뀌면 다시 학습·평가해야 한다.
 - **데이터 권리:** 학습 데이터의 개인정보·저작권·사용 허락을 확인한다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 2048 × 2048 가중치에 순위 4의 LoRA를 붙이면 학습 매개변수는 몇 개이고 전체의 몇 %인가?</summary>
 

@@ -23,11 +23,6 @@
     "모집단, 표본, 신뢰구간(STAT-INF-001)",
     "LLM 프롬프트의 기본 개념"
   ],
-  "roles": [
-    "AI Application Engineer",
-    "FDE",
-    "AI Native Developer"
-  ],
   "tags": [
     "LLM",
     "RAG",
@@ -304,7 +299,7 @@ RAGAS(Es 외, 2023) 같은 프레임워크는 이런 판정을 **LLM-as-a-judge*
 - **평가 데이터 누출.** 평가 질문을 보면서 프롬프트와 청킹을 반복 조정하면 평가 세트에 과적합된다. 개발용과 최종 확인용 세트를 분리한다.
 - **LLM 심판의 한계.** 자동 평가는 빠르지만 편향이 있다. 사람 판정과의 일치도를 확인하지 않은 자동 점수는 참고값으로만 쓴다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 정답 문서 {d1, d4}, 검색 결과 [d4, d2, d3, d1]일 때 Recall@2, Precision@2, RR, nDCG@4(이진 관련도)를 구하라.</summary>
 

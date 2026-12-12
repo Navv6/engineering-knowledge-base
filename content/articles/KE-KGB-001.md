@@ -15,7 +15,6 @@
     "추출된 사실에 출처·신뢰도·시점을 붙여야 하는 이유를 설명할 수 있다."
   ],
   "prerequisites": ["온톨로지와 Knowledge Graph(KE-ONT-001)", "LLM과 트랜스포머 작동 원리(AI-LLM-001)"],
-  "roles": ["Ontology Developer", "AI Native Developer", "Data Engineer"],
   "tags": ["지식 그래프", "엔터티 추출", "관계 추출", "엔터티 연결", "LLM"],
   "status": "published",
   "version": 1,
@@ -217,7 +216,7 @@ $$
 - **시점 누락:** 과거 사실과 현재 사실이 섞인다(예제 3).
 - **유지 비용:** 사명 변경·합병·새 엔터티를 계속 반영해야 한다. 구축보다 유지가 더 큰 일이다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 추출 트리플 25개 중 20개가 정답이고, 정답 트리플은 모두 40개다. 정밀도와 재현율은?</summary>
 

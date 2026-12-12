@@ -15,7 +15,6 @@
     "IVF, 양자화, HNSW를 데이터 크기·메모리·재현율 요구에 따라 고를 수 있다."
   ],
   "prerequisites": ["벡터, 내적, 코사인 유사도(MATH-LA-001)", "임베딩(AI-EMB-001)", "Big-O와 시간·공간복잡도(CS-ALG-002)"],
-  "roles": ["AI Application Engineer", "FDE", "AI Native Developer"],
   "tags": ["벡터 검색", "HNSW", "ANN", "RAG", "Pinecone", "pgvector"],
   "status": "published",
   "version": 2,
@@ -211,7 +210,7 @@ $$
 - **HNSW의 메모리와 삭제.** 그래프를 메모리에 올려야 빠르고, 삭제가 잦으면 그래프 연결이 약해질 수 있다.
 - **이론 보장이 아니라 실험 성능.** HNSW의 빠른 성능은 많은 벤치마크로 확인된 경험적 결과이며, 모든 데이터에서 보장되는 것은 아니다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 벡터 50만 개, 768차원일 때 정확 탐색의 질의당 곱셈·덧셈 횟수를 어림하라.</summary>
 

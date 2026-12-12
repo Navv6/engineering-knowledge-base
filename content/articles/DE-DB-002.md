@@ -15,7 +15,6 @@
     "멱등성, upsert, 업로드 단위 되돌리기를 트랜잭션과 연결해 설계할 수 있다."
   ],
   "prerequisites": ["관계형 데이터 모델링(DE-MODEL-001)", "상태 머신(CS-GEN-001)"],
-  "roles": ["Data Engineer", "FDE"],
   "tags": ["데이터베이스", "트랜잭션", "ACID", "동시성", "PostgreSQL"],
   "status": "published",
   "version": 1,
@@ -250,7 +249,7 @@ COMMIT;   -- 중간에 오류가 나면 ROLLBACK: 업로드 기록·행·이력�
 - **트랜잭션 밖의 부작용:** 트랜잭션 안에서 이메일을 보내거나 외부 API를 호출하면, 롤백해도 그 부작용은 되돌릴 수 없다. 커밋 후 처리하거나 별도 대기열로 보낸다.
 - **분산 환경:** 여러 DB·서비스에 걸친 원자성은 훨씬 어렵다. 보상 작업(saga)이나 멱등 재시도로 설계한다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. ACID의 네 글자를 각각 한 문장으로 설명하라.</summary>
 

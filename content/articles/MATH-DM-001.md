@@ -15,7 +15,6 @@
     "SQL의 WHERE 조건, 분류 규칙, 온톨로지의 상위 클래스를 집합과 논리로 읽을 수 있다."
   ],
   "prerequisites": ["사칙연산", "합 기호(Σ)와 수식 읽기(MATH-BASE-003)"],
-  "roles": ["Ontology Developer", "FDE", "AI Native Developer"],
   "tags": ["이산수학", "집합", "논리", "SQL", "온톨로지 기초", "다리 놓기"],
   "status": "published",
   "version": 2,
@@ -236,7 +235,7 @@ $b = 4$, $l = 1$을 넣어 보면 유형 1(참), 유형 3($4 + 1 = 5 \ge 5$, 참
 - **규칙이 늘면 조합이 폭발한다.** 조건 $n$개의 조합은 $2^n$이다. 규칙을 계층화하거나 표로 관리한다.
 - **열린 세계 vs 닫힌 세계.** 온톨로지 추론은 "적혀 있지 않으면 모름", SQL은 보통 "없으면 아님"으로 다룬다(KE-ONT-001 11절).
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 진리표에서 p → q가 거짓이 되는 경우는?</summary>
 

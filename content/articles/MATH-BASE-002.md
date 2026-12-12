@@ -15,7 +15,6 @@
     "이진 탐색, B-Tree 높이, 검색 지표의 할인 계수에서 로그가 왜 나오는지 말할 수 있다."
   ],
   "prerequisites": ["함수와 그래프 읽기(MATH-BASE-001)", "곱셈과 나눗셈"],
-  "roles": ["AI Application Engineer", "FDE", "AI Native Developer"],
   "tags": ["수학 기초", "로그", "지수", "다리 놓기", "복잡도"],
   "status": "published",
   "version": 2,
@@ -236,7 +235,7 @@ Big-O 설명집(CS-ALG-002)의 증가 곡선 그림에서 `O(log n)`과 `O(2ⁿ)
 - **0과 음수의 로그는 없다.** $\log_b x$는 $x > 0$에서만 정의된다. 데이터에 0이 섞인 값을 로그 축으로 그리거나 로그를 취할 때 처리가 필요하다(보통 $\log(1 + x)$를 쓴다).
 - **로그 축의 착시:** 로그 축 그래프에서 같은 높이 차이는 같은 "배수" 차이다. 선형 축처럼 읽으면 차이를 크게 과소평가한다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. $\log_2 64$, $\log_{10} 10{,}000$, $\log_2 1$의 값은?</summary>
 

@@ -15,7 +15,6 @@
     "여러 클래스 분류에서 매크로 평균과 마이크로 평균의 차이를 말할 수 있다."
   ],
   "prerequisites": ["확률, 조건부확률, 확률분포(STAT-PROB-001)"],
-  "roles": ["AI Native Developer", "Data Analyst", "FDE"],
   "tags": ["평가", "정밀도", "재현율", "F1", "혼동행렬", "임계값"],
   "status": "published",
   "version": 2,
@@ -271,7 +270,7 @@ result(+precision.toFixed(4));
 - **라벨 품질:** 정답 라벨 자체가 틀리면 모든 지표가 흔들린다. 라벨 기준을 문서로 정하고 사람 간 일치도를 확인한다.
 - **표본 불확실성:** 양성이 50건뿐이면 재현율 0.80의 표준오차는 약 $\sqrt{0.8 \times 0.2 / 50} \approx 0.057$이다(STAT-INF-001). 작은 차이로 모델 우열을 단정하지 않는다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. TP 30, FP 10, FN 20, TN 940일 때 정밀도, 재현율, 정확도는?</summary>
 

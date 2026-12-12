@@ -65,47 +65,27 @@ function Cells({ items, todayIds }) {
     className={`cell${x.pub ? '' : ' plan'}${x.und ? ' und' : ''}${x.a && todayIds.has(x.a.id) ? ' today' : ''}`}
     data-ribbon={x.ribbon || undefined} style={{ '--c': dcol(x.d) }} />)}</span>;
 }
-function Bar({ g, cat }) {
-  // 분류 막대는 분야별 색 조각으로, 분야 막대는 한 색으로. 이해 완료는 잉크색이 먼저 채운다
-  const parts = cat ? g.groups.map((s) => [s.key, s.pub - s.und, s.color]) : [[g.key, g.pub - g.und, g.color]];
-  return <span className="bar" aria-hidden="true">
-    {g.und ? <i style={{ width: `${(g.und / g.n) * 100}%`, background: 'var(--text-primary)' }} /> : null}
-    {parts.map(([k, v, c]) => (v > 0 ? <i key={k} style={{ width: `${(v / g.n) * 100}%`, background: c }} /> : null))}
-  </span>;
-}
-function Ring({ g, size }) {
-  const r = size / 2 - 5, L = 2 * Math.PI * r, c = size / 2;
-  return <svg className="ring-svg" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-    <circle cx={c} cy={c} r={r} fill="none" stroke="var(--surface-sunken)" strokeWidth="6" />
-    <circle cx={c} cy={c} r={r} fill="none" stroke={g.color} strokeWidth="6" strokeDasharray={`${(g.pub / g.n) * L} ${L}`} transform={`rotate(-90 ${c} ${c})`} />
-    {g.und ? <circle cx={c} cy={c} r={r} fill="none" stroke="var(--text-primary)" strokeWidth="6" strokeDasharray={`${(g.und / g.n) * L} ${L}`} transform={`rotate(-90 ${c} ${c})`} /> : null}
-    <text x={c} y={c + 4} textAnchor="middle" className="ring-num">{g.pub}/{g.n}</text>
-  </svg>;
-}
 const Count = ({ g }) => <span className="ov-count mono">{g.pub}/{g.n}{g.und ? <> · 이해 {g.und}</> : null}</span>;
 const SrDesc = ({ g }) => <span className="sr-only">: 개념 {g.n}개 중 공개 {g.pub}권, 이해 {g.und}권</span>;
 
-function Face({ g, view, cat, todayIds, open }) {
+function Face({ g, cat, todayIds, open }) {
   const name = <b className="ov-name">{cat ? <span className="chev" aria-hidden="true">{open ? '▾' : '▸'}</span> : null}{g.label}</b>;
-  if (view === 'bars') return <span className="ov-face">{name}<Bar g={g} cat={cat} /><Count g={g} /><SrDesc g={g} /></span>;
-  if (view === 'rings') return <span className="ov-face"><Ring g={g} size={cat ? 96 : 64} />{name}{g.und ? <span className="ov-count mono">이해 {g.und}</span> : null}<SrDesc g={g} /></span>;
-  if (view === 'tiles') return <span className="ov-face" style={{ '--fill': `${(g.pub / g.n) * 100}%`, '--c': g.color }}>{name}<Count g={g} /><i className="tile-fill" aria-hidden="true" /><SrDesc g={g} /></span>;
   return <span className="ov-face">{name}<Count g={g} /><Cells items={g.items} todayIds={todayIds} /><SrDesc g={g} /></span>;
 }
 
 /** 서재 개요: 분류 버튼(펼치기) 아래에 분야 버튼(고르기) */
-export function ShelfOverview({ tree, view, openCats, onToggle, sel, onSelect, todayIds }) {
-  return <div className={`ov ov-${view}`}>
+export function ShelfOverview({ tree, openCats, onToggle, sel, onSelect, todayIds }) {
+  return <div className="ov ov-waffle">
     {tree.map((cat) => {
       const open = openCats.has(cat.key);
       return <section key={cat.key} className={`ov-cat${open ? ' open' : ''}`} data-cat={cat.key} style={{ '--n': cat.n }}>
         <button type="button" className="ov-btn ov-head" aria-expanded={open} aria-controls={`ov-sub-${cat.key}`} onClick={() => onToggle(cat.key)}>
-          <Face g={cat} view={view} cat todayIds={todayIds} open={open} />
+          <Face g={cat} cat todayIds={todayIds} open={open} />
         </button>
         <div className="ov-sub" id={`ov-sub-${cat.key}`} hidden={!open}>
           {cat.groups.map((g) => <button key={g.key} type="button" className="ov-btn ov-disc" data-disc={g.key} aria-pressed={sel === g.key}
             style={{ '--n': g.n, '--c': g.color }} onClick={() => onSelect(g.key)}>
-            <Face g={g} view={view} todayIds={todayIds} />
+            <Face g={g} todayIds={todayIds} />
           </button>)}
         </div>
       </section>;
@@ -146,10 +126,9 @@ export function ShelfIndex({ g, todayIds }) {
   </section>;
 }
 
-export function ShelfLegend({ view }) {
+export function ShelfLegend() {
   return <ul className="shelf-legend small muted" aria-label="서재 읽는 법">
-    {view === 'waffle' ? <><li><i className="lg-cell" />공개된 글</li><li><i className="lg-cell plan" />준비 중</li><li><i className="lg-cell und" />이해 완료</li><li><i className="lg-today" />오늘 꺼낼 책</li></>
-      : <><li><i className="lg-cell" />공개</li><li><i className="lg-cell und" />이해 완료</li><li><i className="lg-cell plan" />준비 중(빈 부분)</li></>}
+    <li><i className="lg-cell" />공개된 글</li><li><i className="lg-cell plan" />준비 중</li><li><i className="lg-cell und" />이해 완료</li><li><i className="lg-today" />오늘 꺼낼 책</li>
     <li>색 = 분야</li>
   </ul>;
 }

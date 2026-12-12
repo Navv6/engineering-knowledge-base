@@ -15,7 +15,6 @@
     "이상이 드문 상황에서 경보의 정밀도가 낮아지는 이유를 기저율로 계산하고, 임계값을 운영 관점에서 정할 수 있다."
   ],
   "prerequisites": ["평균·분산·표준편차(STAT-BASE-001)", "통계적 공정관리(STAT-SPC-001)"],
-  "roles": ["Data Analyst", "Data Engineer", "AI Native Developer"],
   "tags": ["머신러닝", "이상 탐지", "이상치", "z-점수", "IQR", "Isolation Forest", "데이터 품질", "모니터링"],
   "status": "published",
   "version": 2,
@@ -333,7 +332,7 @@ result(+mz.toFixed(2));
 - **평가의 어려움:** 라벨이 없으면 재현율(놓친 이상 비율)을 알기 어렵다. 경보의 정밀도는 확인 결과로 잴 수 있으니 확인 기록을 남긴다.
 - **트레이드오프:** 임계값을 낮추면 놓침이 줄고 거짓 경보가 는다. 정답은 데이터가 아니라 "놓쳤을 때의 비용 vs 사람이 경보를 확인하는 비용"이 정한다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 값 10, 12, 11, 13, 50의 중앙값, MAD, 50의 수정 z-점수를 구하고 판정하라.</summary>
 

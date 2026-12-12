@@ -15,7 +15,6 @@
     "돈·수량·ID를 저장할 때 정수, 고정소수(DECIMAL), 문자열 중 무엇을 쓸지 판단할 수 있다."
   ],
   "prerequisites": ["지수와 로그(MATH-BASE-002)"],
-  "roles": ["Data Engineer", "AI Native Developer", "FDE"],
   "tags": ["컴퓨터과학", "부동소수점", "IEEE 754", "2진수", "수치 오차"],
   "status": "published",
   "version": 1,
@@ -244,7 +243,7 @@ PostgreSQL의 `numeric`은 정확한 10진 계산(속도는 느림), `real`/`dou
 - **NaN 전파:** NaN이 하나 섞이면 합계·평균이 모두 NaN이 된다. `NaN === NaN`은 거짓이라 일반 비교로 찾을 수 없고 `Number.isNaN`으로 확인한다.
 - **언어마다 다름:** Python의 `int`는 크기 제한이 없지만 `float`는 double이다. JavaScript는 `Number` 하나(double)와 `BigInt`가 있다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 2진수 1011을 10진수로, 10진수 0.75를 2진수로 바꾸면?</summary>
 

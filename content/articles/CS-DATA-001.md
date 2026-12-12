@@ -15,7 +15,6 @@
     "외부 파일을 받아들일 때 정규화 단계를 설계할 수 있다."
   ],
   "prerequisites": [],
-  "roles": ["Data Engineer", "FDE", "AI Native Developer"],
   "tags": ["인코딩", "UTF-8", "CSV", "XLSX", "데이터 정규화", "다리 놓기"],
   "status": "published",
   "version": 1,
@@ -214,7 +213,7 @@ Preflight의 정규화 모듈이 이 중 어디를 맡았는지는 기재가 없
 - **자동 감지의 한계:** 인코딩 자동 감지는 추측이다. 짧은 파일은 틀리기 쉬우므로 합의된 인코딩을 쓴다.
 - **정규화의 대가:** 공백 제거, 대소문자 통일이 실제로 다른 값을 같게 만들 수도 있다. 업무 규칙으로 확인한다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 한글 100자와 영문 100자로 된 텍스트를 UTF-8로 저장하면 몇 바이트인가?</summary>
 

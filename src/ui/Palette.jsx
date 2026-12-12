@@ -8,7 +8,7 @@ const PLACES = [
   ['오늘', '/'], ['서재 · 전체', '/library'], ['서재 · Foundations', '/library/foundations'], ['서재 · Engineering', '/library/engineering'],
   ['서재 · 기술 동향', '/library/trends'], ['서재 · 도메인 노트', '/library/domain'], ['지도 · 분야', '/map'], ['지도 · 개념 탐색', '/map/concepts'],
   ['복습 · 오늘 복습', '/review'], ['복습 · 문항 전체', '/review/questions'], ['복습 · 주간 복습', '/review/weekly'],
-  ['나 · 진행', '/me'], ['나 · Skill Gap', '/me/gap'], ['나 · 설정(글꼴·테마)', '/me/settings'], ['나 · 계정·백업', '/me/account'],
+  ['설정 · 계정·글꼴·테마', '/me'],
 ];
 
 export function Palette({ onClose }) {

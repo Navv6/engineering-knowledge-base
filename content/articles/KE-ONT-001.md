@@ -15,7 +15,6 @@
     "열린 세계 가정과 닫힌 세계 가정의 차이로 생기는 흔한 오해를 피할 수 있다."
   ],
   "prerequisites": ["관계형 데이터 모델링(DE-MODEL-001)", "집합과 명제논리(MATH-DM-001)", "그래프 이론 기초(MATH-GRAPH-001)"],
-  "roles": ["Ontology Developer", "FDE", "AI Application Engineer"],
   "tags": ["온톨로지", "지식 그래프", "RDF", "OWL", "SPARQL", "Graph RAG"],
   "status": "published",
   "version": 2,
@@ -236,7 +235,7 @@ Preflight가 "파일에서 빠진 행 = 삭제"로 보지 않고 "끝났다는 �
 - **식별이 가장 어렵다.** 서로 다른 시스템의 "같은 품목"을 같은 IRI로 묶는 일(개체 해소)이 품질을 좌우한다. Preflight의 행 식별·판정 키 문제와 같은 종류의 어려움이다.
 - **유지 비용.** 온톨로지는 업무가 바뀌면 함께 바뀌어야 한다. 도메인 전문가와 함께 관리하는 체계가 없으면 금방 낡는다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 온톨로지와 지식 그래프의 차이를 TBox/ABox로 설명하라.</summary>
 

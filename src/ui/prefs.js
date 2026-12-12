@@ -19,21 +19,17 @@ export const MONO_FONTS = {
   jetbrains: { label: 'JetBrains Mono', note: '0/O, 1/l 구분이 분명한 코드 글꼴', stack: '"JetBrains Mono", var(--font-system-mono)', load: () => Promise.all([import('@fontsource/jetbrains-mono/400.css'), import('@fontsource/jetbrains-mono/600.css')]) },
 };
 
-/** 글꼴을 바꿀 수 있는 자리 */
+/** 글꼴을 바꿀 수 있는 자리. 본문 글꼴은 제목·메뉴에도 같이 쓴다 */
 export const FONT_ROLES = [
-  { key: 'heading', label: '제목', hint: '페이지·글 제목, 절 제목', css: '--font-heading', list: FONTS },
-  { key: 'body', label: '본문 설명', hint: '설명집 본문, 정답 해설', css: '--font-body', list: FONTS },
-  { key: 'ui', label: '메뉴·부가 정보', hint: '메뉴, 버튼, 칩, 표, 캡션', css: '--font-ui', list: FONTS },
-  { key: 'mono', label: '코드·수치', hint: '코드, ID, 수치 읽기 값', css: '--font-mono', list: MONO_FONTS },
+  { key: 'body', label: '본문', hint: '제목·본문·메뉴', css: ['--font-heading', '--font-body', '--font-ui'], list: FONTS },
+  { key: 'mono', label: '코드·수치', hint: '코드, 수식 옆 수치', css: ['--font-mono'], list: MONO_FONTS },
 ];
 
 export const SIZES = [['s', '작게'], ['m', '보통'], ['l', '크게'], ['xl', '아주 크게']];
 export const LEADINGS = [['compact', '촘촘', 1.65], ['normal', '보통', 1.8], ['relaxed', '넉넉', 1.95]];
 export const THEMES = [['system', '시스템'], ['light', '밝게'], ['dark', '어둡게']];
-/** 홈 서재 보기 방식(같은 데이터, 다른 그림) */
-export const SHELF_VIEWS = [['waffle', '점 격자'], ['bars', '진도 막대'], ['tiles', '면적 타일'], ['rings', '진도 링']];
 
-const DEFAULT = { theme: 'system', size: 'm', leading: 'normal', shelfView: 'waffle', fonts: { heading: 'system', body: 'system', ui: 'system', mono: 'system' } };
+const DEFAULT = { theme: 'system', size: 'm', leading: 'normal', fonts: { body: 'system', mono: 'system' } };
 
 function read() {
   try {
@@ -44,7 +40,6 @@ function read() {
       theme: THEMES.some(([k]) => k === raw.theme) ? raw.theme : DEFAULT.theme,
       size: SIZES.some(([k]) => k === raw.size) ? raw.size : DEFAULT.size,
       leading: LEADINGS.some(([k]) => k === raw.leading) ? raw.leading : DEFAULT.leading,
-      shelfView: SHELF_VIEWS.some(([k]) => k === raw.shelfView) ? raw.shelfView : DEFAULT.shelfView,
       fonts,
     };
   } catch { return { ...DEFAULT, fonts: { ...DEFAULT.fonts } }; }
@@ -61,7 +56,7 @@ export function applyPrefs(p = prefs) {
   root.style.setProperty('--body-leading', String(LEADINGS.find(([k]) => k === p.leading)?.[2] ?? 1.8));
   for (const r of FONT_ROLES) {
     const f = r.list[p.fonts[r.key]] || r.list.system;
-    root.style.setProperty(r.css, f.stack);
+    for (const v of r.css) root.style.setProperty(v, f.stack);
     const id = `${r.key === 'mono' ? 'm' : 's'}:${p.fonts[r.key]}`;
     if (f.load && !loaded.has(id)) { loaded.add(id); f.load().catch((e) => { loaded.delete(id); console.warn('[curio] 글꼴을 불러오지 못해 대체 글꼴로 표시합니다', e); }); }
   }

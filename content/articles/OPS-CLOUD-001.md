@@ -16,7 +16,6 @@
     "사내 서버(온프레미스)와 클라우드 중 무엇을 고를지 데이터·비용·운영 인력 기준으로 판단할 수 있다."
   ],
   "prerequisites": ["네트워크와 HTTP 기초(CS-NET-001)", "배포와 환경 분리(OPS-DEPLOY-001)"],
-  "roles": ["FDE", "Data Engineer", "AI Native Developer"],
   "tags": ["클라우드", "IaaS", "PaaS", "SaaS", "서버리스", "오토스케일링", "공동 책임 모델"],
   "status": "published",
   "version": 2,
@@ -298,7 +297,7 @@ result(+cloud.toFixed(4));
 - **종속(lock-in):** 제공자 고유 서비스를 깊게 쓸수록 옮기기 어렵다. 이식성과 편의 사이의 트레이드오프다.
 - **서버리스의 한계:** 콜드 스타트 지연, 실행 시간 제한, 상태 보관 불가, 디버깅·로컬 재현의 어려움(구체적 제한값은 제공자·서비스별로 다르므로 확인 필요).
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. NIST가 정의한 클라우드의 다섯 가지 본질적 특성을 쓰라.</summary>
 

@@ -15,7 +15,6 @@
     "실제 업무 데이터(엑셀 업로드, 이력 관리)를 테이블 구조로 설계하는 판단 근거를 댈 수 있다."
   ],
   "prerequisites": ["알고리즘과 자료구조(CS-ALG-001)", "엑셀 표를 다뤄 본 경험"],
-  "roles": ["FDE", "Solution Engineer", "AI Application Engineer"],
   "tags": ["데이터베이스", "PostgreSQL", "정규화", "키 설계", "SQL"],
   "status": "published",
   "version": 2,
@@ -254,7 +253,7 @@ CREATE TABLE erp_rows (
 - **논리 삭제의 비용:** 모든 조회에 `WHERE status = 'active'` 같은 조건을 빠뜨리지 않아야 한다. 빠뜨리면 지운 줄이 다시 보인다.
 - **외래 키를 빼고 싶은 유혹:** 대량 적재 속도를 이유로 외래 키를 빼면, 존재하지 않는 대상을 가리키는 고아 데이터가 쌓일 수 있다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 기본 키와 외래 키의 차이를 주문·고객 예로 설명하라.</summary>
 

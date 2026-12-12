@@ -15,7 +15,6 @@
     "revert와 reset, force push의 위험, 비밀 정보 커밋 사고의 대응을 구분할 수 있다."
   ],
   "prerequisites": ["소프트웨어 테스트와 유지보수(SE-TEST-001)", "그래프 이론 기초(MATH-GRAPH-001)"],
-  "roles": ["AI Native Developer", "FDE", "Data Engineer"],
   "tags": ["Git", "버전 관리", "협업", "브랜치", "도구"],
   "status": "published",
   "version": 1,
@@ -219,7 +218,7 @@ E′는 해시가 E와 다르다. 아직 push하지 않은 내 커밋이라 reba
 - **큰 파일:** 동영상·모델 가중치 같은 큰 파일은 저장소를 무겁게 한다. 별도 저장소나 대용량 파일 확장 기능을 쓴다.
 - **merge 충돌:** 두 사람이 같은 줄을 바꾸면 Git은 자동으로 못 합친다. 작은 커밋을 자주 합치면 충돌이 작아진다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 과거 커밋 하나의 내용을 몰래 바꾸면 왜 들키는가?</summary>
 

@@ -15,7 +15,6 @@
     "401·403·404·429·5xx 같은 오류를 보고 원인 후보를 좁힐 수 있다."
   ],
   "prerequisites": [],
-  "roles": ["AI Native Developer", "FDE", "Data Engineer"],
   "tags": ["네트워크", "HTTP", "TCP", "DNS", "TLS", "다리 놓기"],
   "status": "published",
   "version": 2,
@@ -254,7 +253,7 @@ DeepVi처럼 답변 하나에 뉴스 검색, 기업 정보 검색, 메타 검색
 - **시간 초과 설정:** 너무 짧으면 정상 요청이 실패하고, 너무 길면 장애가 길게 번진다. 재시도와 함께 설계한다.
 - **재시도의 위험:** 멱등하지 않은 요청(POST)을 무작정 재시도하면 중복 처리가 생긴다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 처음 접속하는 HTTPS 사이트에 요청 하나를 보낼 때 필요한 왕복 횟수(DNS 제외, TLS 1.3 기준)와 각 왕복의 용도는?</summary>
 

@@ -15,7 +15,6 @@
     "사전 학습, 지시 미세조정, 사람 피드백 강화학습의 차이와 환각이 생기는 이유를 말할 수 있다."
   ],
   "prerequisites": ["임베딩(AI-EMB-001)", "행렬과 선형변환(MATH-LA-002)", "미분과 경사하강법(MATH-CALC-001)"],
-  "roles": ["AI Native Developer", "FDE"],
   "tags": ["LLM", "트랜스포머", "어텐션", "토큰", "temperature"],
   "status": "published",
   "version": 1,
@@ -260,7 +259,7 @@ result(+probs[0].toFixed(4));
 - **토큰 비용:** 비용·지연은 입력·출력 토큰 수에 비례한다. 한국어는 토큰이 더 많이 들 수 있어 비용 추정 때 실제로 세어 본다.
 - **세부 사양의 변화:** 모델별 컨텍스트 길이, 토크나이저, 가격은 자주 바뀐다(확인 필요).
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 어텐션 식에서 $\sqrt{d_k}$로 나누는 이유는?</summary>
 

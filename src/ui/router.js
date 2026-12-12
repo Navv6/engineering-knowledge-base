@@ -1,11 +1,11 @@
 // 해시 라우터: 정적 호스팅(GitHub Pages·Worker 정적 파일)에서 새로고침해도 404가 나지 않는다.
-//  새 주소: #/  #/library[/tab]  #/map[/mode]  #/field/DISC  #/review[/tab]  #/me[/tab]  #/a/ID
+//  새 주소: #/  #/library[/tab]  #/map[/mode]  #/field/DISC  #/review[/tab]  #/me  #/a/ID
 //  예전 주소(#a-ID, #today, #foundations …)는 새 주소로 바꿔 준다.
 import { useSyncExternalStore } from 'react';
 
 const LEGACY = {
   today: '/', library: '/library', foundations: '/library/foundations', engineering: '/library/engineering', trends: '/library/trends', domain: '/library/domain',
-  explore: '/map/concepts', map: '/map', review: '/review', interview: '/review/questions', gap: '/me/gap', prefs: '/me/settings',
+  explore: '/map/concepts', map: '/map', review: '/review', interview: '/review/questions', gap: '/me', prefs: '/me',
 };
 
 export function parseHash(hash = location.hash) {

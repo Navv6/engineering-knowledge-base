@@ -15,7 +15,6 @@
     "윈도 함수로 '그룹별 최신 한 건'을 고르고, 같은 일을 하는 pandas 코드와 대응시킬 수 있다."
   ],
   "prerequisites": ["관계형 데이터 모델링(DE-MODEL-001)", "집합과 명제논리(MATH-DM-001)"],
-  "roles": ["Data Engineer", "Data Analyst", "FDE"],
   "tags": ["SQL", "조인", "집계", "윈도 함수", "PostgreSQL"],
   "status": "published",
   "version": 2,
@@ -262,7 +261,7 @@ latest = df.groupby("indicator").first().reset_index()
 - **ORDER BY 없는 순서:** SQL은 순서를 보장하지 않는다. "첫 행"을 고르려면 반드시 정렬을 명시한다.
 - **성능:** 큰 표의 조인·정렬은 인덱스 설계에 따라 수천 배 차이가 난다(DE-DB-001, SE-API-001의 페이지네이션).
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. `SELECT sector, AVG(value) AS avg_v FROM … WHERE avg_v > 50 GROUP BY sector`는 왜 오류인가? 어떻게 고치나?</summary>
 

@@ -15,7 +15,6 @@
     "내 프로젝트(DeepVi, Preflight)에서 확인해 볼 점과 업그레이드 시 주의점을 정리할 수 있다."
   ],
   "prerequisites": ["SQL 조회·조인·집계(DE-SQL-001)", "트랜잭션과 ACID(DE-DB-002)"],
-  "roles": ["Data Engineer", "FDE", "AI Native Developer"],
   "tags": ["기술 동향", "PostgreSQL", "데이터베이스", "릴리스"],
   "related_articles": ["DE-SQL-001", "DE-DB-002", "DE-DB-001", "MATH-DM-001", "SE-AUTH-001", "DE-PIPE-001"],
   "as_of": "2026-11-28",
@@ -158,7 +157,7 @@ result(rows.filter((r) => r[2] === '남음').length);
 - **업그레이드 호환성:** 릴리스 노트의 "Migration to Version 19"에 호환성에 영향을 주는 변경 목록이 있다(예: `io_workers` 설정 제거와 대체, JIT 기본값 변경). 업그레이드 전에 이 목록을 확인한다.
 - **관리형 DB:** 클라우드 관리형 PostgreSQL이 19를 언제 지원할지는 제공사마다 다르다(확인 필요).
 
-## 7. 이해 확인 및 면접 질문
+## 7. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. PostgreSQL 19가 NOT IN을 안티조인으로 바꾸는 최적화를 "NULL이 없을 때만" 적용하는 이유는?</summary>
 

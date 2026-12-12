@@ -15,7 +15,6 @@
     "백업·복원과 RPO·RTO, 가용성 숫자의 의미를 계산으로 설명할 수 있다."
   ],
   "prerequisites": ["프로세스·스레드·동시성(CS-OS-001)", "소프트웨어 테스트와 유지보수(SE-TEST-001)"],
-  "roles": ["FDE", "AI Native Developer", "Data Engineer"],
   "tags": ["배포", "DevOps", "환경 분리", "롤백", "백업"],
   "status": "published",
   "version": 2,
@@ -232,7 +231,7 @@ $$
 - **환경 차이:** OS, DB 버전, 설정이 다르면 검증이 의미 없다. 컨테이너나 같은 설치 스크립트로 맞춘다.
 - **과잉 설계:** 사용자 열 명의 사내 도구에 쿠버네티스는 운영 부담이 이득보다 크다. 규모에 맞게 고른다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 가용성 99.9%인 서비스가 30일 동안 허용되는 중단 시간은?</summary>
 

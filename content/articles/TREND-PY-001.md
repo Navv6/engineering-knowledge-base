@@ -15,7 +15,6 @@
     "지연 import(lazy), frozendict, 새 프로파일러, JIT 개선을 '누가 신경 써야 하는가' 관점으로 나눠 말하고, 업그레이드 점검 항목을 정리할 수 있다."
   ],
   "prerequisites": ["파일 형식과 문자 인코딩(CS-DATA-001)", "배포와 환경 분리(OPS-DEPLOY-001)"],
-  "roles": ["AI Native Developer", "Data Engineer", "FDE"],
   "tags": ["기술 동향", "Python", "런타임", "릴리스", "UTF-8", "인코딩"],
   "related_articles": ["CS-DATA-001", "OPS-DEPLOY-001", "SE-TEST-001", "CS-HASH-001", "CS-OS-001", "OPS-OBS-001"],
   "as_of": "2026-12-12",
@@ -164,7 +163,7 @@ result(eager - lazy);
 - **UTF-8 기본의 범위:** 이 변경은 `encoding`을 적지 않은 경우에만 해당한다. 표준 입출력·파이프의 세부 동작과 윈도 콘솔에서의 표시는 PEP 540·686과 공식 문서를 확인한다.
 - **What's New 원문의 미래 항목:** 3.15 브랜치 문서에는 아직 나오지 않은 3.15.4의 예정 변경도 적혀 있다. 이 브리프는 출시된 판(3.15.0~3.15.3)의 내용만 다뤘다.
 
-## 7. 이해 확인 및 면접 질문
+## 7. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. PEP 686이 UTF-8 기본화의 영향을 "주로 윈도 사용자"라고 보는 이유는?</summary>
 

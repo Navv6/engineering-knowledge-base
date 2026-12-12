@@ -23,11 +23,6 @@
     "SQL SELECT/WHERE/ORDER BY",
     "이진 탐색"
   ],
-  "roles": [
-    "FDE",
-    "AI Application Engineer",
-    "Solution Engineer"
-  ],
   "tags": [
     "PostgreSQL",
     "인덱스",
@@ -295,7 +290,7 @@ Index Scan using idx_orders_customer_date on orders
 - **오해: "B-Tree는 이진 트리다."** B는 binary가 아니다. 자식이 수백 개인 다진(multiway) 트리다. 이름의 B가 무엇의 약자인지는 저자들이 밝힌 적이 없다(Balanced, Bayer, Boeing 등 추측만 있다).
 - **가정:** 위의 fan-out과 높이 계산은 정수 키를 가정한 대략값이다. 긴 문자열 키나 UUID는 항목이 커서 fan-out이 줄어든다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 데이터베이스 인덱스로 이진 탐색 트리가 아니라 B-Tree를 쓰는 이유는?</summary>
 

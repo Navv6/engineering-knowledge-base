@@ -15,7 +15,6 @@
     "학습률, 은닉층 크기, 과적합 같은 학습 설정이 결과에 주는 영향을 판단할 수 있다."
   ],
   "prerequisites": ["미분과 경사하강법(MATH-CALC-001)", "행렬과 선형변환(MATH-LA-002)"],
-  "roles": ["AI Native Developer", "Data Scientist"],
   "tags": ["머신러닝", "딥러닝", "신경망", "역전파", "활성화 함수"],
   "status": "published",
   "version": 2,
@@ -284,7 +283,7 @@ result(rows.filter((r) => r[3] === '맞음').length);
 - **해석의 어려움:** 수많은 가중치의 조합이라 "왜 이렇게 판단했는지" 설명하기 어렵다. 규칙이 명확해야 하는 판정에는 규칙 엔진이 낫다(규칙 엔진과 정책 분리, SE-RULE-001).
 - **비용:** 큰 망은 학습·추론에 GPU와 전력이 많이 든다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 활성화 함수 없이 선형 층 두 개($W_2(W_1 \mathbf{x})$)를 쌓으면 왜 층 하나와 같은가?</summary>
 

@@ -15,7 +15,6 @@
     "규칙을 순수 함수로 만들어 표 기반으로 시험하는 방법을 말할 수 있다."
   ],
   "prerequisites": ["집합과 명제논리(MATH-DM-001)", "소프트웨어 테스트와 유지보수(SE-TEST-001)", "의사결정나무와 앙상블(AI-TREE-001)"],
-  "roles": ["FDE", "AI Native Developer", "Ontology Developer"],
   "tags": ["규칙 엔진", "결정표", "정책", "설계", "테스트"],
   "status": "published",
   "version": 2,
@@ -236,7 +235,7 @@ function decide(x, policy) {
 - **우선순위 숨김:** 첫 번째 일치 방식에서 순서가 문서화되지 않으면, 규칙 추가가 기존 결과를 조용히 바꾼다(MATH-DM-001 Q3).
 - **업무 담당자 편집의 위험:** 비개발자가 직접 규칙을 바꾸게 하려면 시험 환경·검증·승인 절차가 함께 있어야 한다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 이진 조건 4개로 이루어진 결정표가 빈틈 없이 모든 경우를 덮는지 확인하려면 몇 개 조합을 검사해야 하나?</summary>
 

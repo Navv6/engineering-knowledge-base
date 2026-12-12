@@ -15,7 +15,6 @@
     "SPARQL의 OPTIONAL, FILTER NOT EXISTS, 집계, 속성 경로, CONSTRUCT를 작은 그래프로 따라갈 수 있다."
   ],
   "prerequisites": ["온톨로지와 Knowledge Graph(KE-ONT-001)"],
-  "roles": ["Ontology Developer", "Data Engineer"],
   "tags": ["RDF", "OWL", "SPARQL", "SHACL", "시맨틱 웹", "지식 그래프"],
   "status": "published",
   "version": 2,
@@ -294,7 +293,7 @@ SELECT ?x WHERE { :엔진 :부품+ ?x }
 - **성능:** 표현력 높은 OWL 추론은 데이터가 커지면 느려진다. 프로필(EL, QL, RL)을 고르거나 필요한 추론만 미리 계산한다.
 - **도구 생태계:** 관계형 DB보다 개발자와 도구가 적다. 팀의 유지보수 역량을 함께 따진다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. `:소유자 rdfs:domain :사람 .`이 있고 `:회사A :소유자 :건물1 .`이라는 트리플이 들어왔다. RDFS 추론 결과는?</summary>
 

@@ -17,7 +17,7 @@ const NAV = [
   ['library', '서재', '/library', 'M5 4h3v16H5zM10 4h3v16h-3zM15.5 4.6l2.9-.8 4.2 15.4-2.9.8z'],
   ['map', '지도', '/map', 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14'],
   ['review', '복습', '/review', 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4M12 8v4l3 2'],
-  ['me', '나', '/me', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'],
+  ['me', '설정', '/me', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.8H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.8-1.2V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'],
 ];
 const Icon = ({ d }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 
@@ -34,7 +34,7 @@ export function BrandMark({ size = 30 }) {
   </svg>;
 }
 
-const TITLES = { home: '오늘', news: '소식', library: '서재', map: '지도', field: '분야', review: '복습', me: '나' };
+const TITLES = { home: '오늘', news: '소식', library: '서재', map: '지도', field: '분야', review: '복습', me: '설정' };
 
 function StorageBadge() {
   useStoreVersion();
@@ -45,11 +45,11 @@ function StorageBadge() {
   const title = m === 'memory' ? '브라우저 저장소를 쓸 수 없어 새로고침하면 기록이 사라집니다. 나 → 계정·백업에서 내보내기로 백업하세요.'
     : err ? `서버 저장 실패(${store.syncError}). 이 브라우저에는 저장했습니다. 로그인이 만료되었으면 다시 로그인하세요.`
       : m === 'local' && srv?.login ? '로그인하면 기기 간 동기화됩니다.' : '';
-  return <a href={href('/me/account')} id="store-badge" className={`store-badge ${err ? 'memory' : m}`} title={title}>{text}</a>;
+  return <a href={href('/me')} id="store-badge" className={`store-badge ${err ? 'memory' : m}`} title={title}>{text}</a>;
 }
 function AccountLink() {
   const srv = useServer();
-  if (srv?.ok) return <a id="account-link" className="account-link" href={href('/me/account')} title="계정·AI 사용량">{srv.email || '내 계정'}</a>;
+  if (srv?.ok) return <a id="account-link" className="account-link" href={href('/me')} title="계정·AI 사용량">{srv.email || '내 계정'}</a>;
   if (srv?.login) return <a id="account-link" className="account-link" href={loginUrl()} title="AI 피드백과 기기 간 동기화는 로그인 후 사용">로그인 / 가입</a>;
   return null;
 }
@@ -85,7 +85,7 @@ export function App() {
   else if (page === 'map') view = <MapPage mode={route.sub} />;
   else if (page === 'field') view = <FieldPage d={route.sub} />;
   else if (page === 'review') view = <Review tab={route.sub} />;
-  else if (page === 'me') view = <Me tab={route.sub} />;
+  else if (page === 'me') view = <Me />;
   else if (page === 'news') view = <NewsPage />;
   else view = <Home />;
 

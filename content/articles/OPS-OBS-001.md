@@ -15,7 +15,6 @@
     "'조용한 실패'를 잡는 검사(건수, 신선도, 대사)를 설계할 수 있다."
   ],
   "prerequisites": ["배포와 환경 분리(OPS-DEPLOY-001)", "통계적 공정관리(STAT-SPC-001)"],
-  "roles": ["FDE", "Data Engineer", "AI Native Developer"],
   "tags": ["모니터링", "관측성", "로그", "알림", "SLO"],
   "status": "published",
   "version": 1,
@@ -213,7 +212,7 @@ SLO 99.9%, 30일 동안 요청 100만 건 예상 → 오류 예산 $= 0.001 \tim
 - **평균 지표:** 응답 시간은 백분위수로, 오류는 비율과 절대 건수로 함께 본다.
 - **측정의 영향:** 지나친 계측은 그 자체로 성능을 떨어뜨린다. 추적은 표본 추출을 쓴다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 네 가지 황금 신호는 무엇인가?</summary>
 

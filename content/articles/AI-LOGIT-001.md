@@ -15,7 +15,6 @@
     "판정 기준값(임계값) 선택과 확률 보정이 실무 판단에 주는 영향을 설명할 수 있다."
   ],
   "prerequisites": ["회귀분석 기초(STAT-REG-001)", "지수와 로그(MATH-BASE-002)", "확률, 조건부확률, 확률분포(STAT-PROB-001)"],
-  "roles": ["Data Analyst", "AI Native Developer", "Data Scientist"],
   "tags": ["머신러닝", "분류", "로지스틱 회귀", "오즈", "로그 손실"],
   "status": "published",
   "version": 1,
@@ -236,7 +235,7 @@ result(Math.round(loss * 1e4) / 1e4);
 - **불균형 데이터:** 양성이 1%면 모두 음성으로 예측해도 정확도 99%다. 정밀도·재현율로 평가하고 임계값을 조정한다(AI-EVAL-001).
 - **인과 아님:** 계수는 연관의 크기이고, 무작위 실험이 아니면 원인의 효과로 해석할 수 없다(STAT-CAUSAL-001).
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 확률 0.75의 오즈와 로그 오즈는?</summary>
 

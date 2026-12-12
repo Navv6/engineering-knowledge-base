@@ -15,7 +15,6 @@
     "역량 질문을 SPARQL 시험으로 바꿔 온톨로지를 검증·개선하는 절차를 설명할 수 있다."
   ],
   "prerequisites": ["RDF·OWL·SPARQL(KE-RDF-001)", "FDE와 솔루션 설계(PE-FDE-001)"],
-  "roles": ["Ontology Developer", "FDE"],
   "tags": ["온톨로지", "설계", "역량 질문", "모델링", "지식 그래프"],
   "status": "published",
   "version": 2,
@@ -229,7 +228,7 @@ SELECT ?task WHERE {
 - **이름 붙이기:** 사람이 읽는 이름(label)과 바뀌지 않는 식별자를 분리한다. 이름은 바뀐다.
 - **추론 비용:** 표현력 높은 OWL 제약은 계산 비용이 크다. 필요한 만큼만 쓴다(KE-RDF-001).
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. "주문 #5가 고객 김OO에게 2026-11-20에 상품 A 3개를 판매"를 표현하려면 단순 관계와 다항 관계 중 무엇이 적합한가?</summary>
 

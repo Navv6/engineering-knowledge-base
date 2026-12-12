@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { pickToday, weeklyReview, dateInTZ, dueCards, SRS_INTERVALS } from '../../core.js';
 import { DISCIPLINE_COLOR } from '../../viz.js';
-import { KB, DAYS, FOUNDATION_DISC, TRACK_KO, notePlacement } from '../data.js';
-import { useLearning, prog, priorities } from '../store-hook.js';
+import { KB, TZ, DAYS, FOUNDATION_DISC, TRACK_KO, notePlacement } from '../data.js';
+import { useLearning, prog } from '../store-hook.js';
 import { href } from '../router.js';
 import { ShelfOverview, ShelfIndex, ShelfLegend, shelfTree, CATEGORY_OF, pullBook } from '../Bookshelf.jsx';
-import { usePrefs, setPrefs, SHELF_VIEWS } from '../prefs.js';
 import { StatusPill, Minutes, ArticleDisc, BriefBadge, Html, artHref } from '../components.jsx';
 import { NewsStrip } from '../News.jsx';
 
@@ -47,32 +46,6 @@ function ReviewStat() {
   return <a className="stat review-card due" href={href('/review')}><span className="stat-k">오늘 복습</span><b className="stat-v">{due.length}<small>/ {total}문항</small></b><span className="small">오늘 복습할 문항 {due.length}개 · 먼저 떠올려 보고 정답을 펼친 뒤 스스로 채점하세요 →</span></a>;
 }
 
-const GEAR = 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z';
-
-/** 서재 보기 방식: 톱니바퀴 버튼 → 작은 메뉴(라디오). 바깥 누르기·Esc로 닫힘 */
-function ShelfViewMenu({ value }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const off = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
-    const esc = (e) => { if (e.key === 'Escape') { setOpen(false); ref.current?.querySelector('#shelf-gear')?.focus(); } };
-    document.addEventListener('pointerdown', off); document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
-  }, [open]);
-  const cur = SHELF_VIEWS.find(([v]) => v === value)?.[1];
-  return <div className="view-menu" ref={ref}>
-    <button type="button" id="shelf-gear" className="gear-btn" aria-expanded={open} aria-controls="shelf-view" onClick={() => setOpen((o) => !o)}>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d={GEAR} /></svg>
-      <span className="sr-only">서재 보기 설정, 현재 {cur}</span>
-    </button>
-    <fieldset id="shelf-view" className="view-pop" hidden={!open}>
-      <legend>서재 보기</legend>
-      {SHELF_VIEWS.map(([v, t]) => <label key={v}><input type="radio" name="shelf-view" value={v} checked={value === v} onChange={() => { setPrefs({ shelfView: v }); setOpen(false); ref.current?.querySelector('#shelf-gear')?.focus(); }} /><span>{t}</span></label>)}
-    </fieldset>
-  </div>;
-}
-
 /** 책갈피 꽂힌 책: 읽는 중 + 북마크 */
 function Bookmarks() {
   const s = useLearning();
@@ -95,15 +68,13 @@ export function Home() {
   const s = useLearning();
   const st = s.settings;
   const now = new Date();
-  const { ymd, weekday } = dateInTZ(now, st.timezone);
-  const pr = useMemo(() => priorities(), [s.savedAt]);
-  const pick = pickToday({ articles: KB.ARTICLES, order: KB.ORDER, progress: s.progress, priorities: pr, foundationCount: st.daily_foundation_count, engineeringCount: st.daily_engineering_count });
+  const { ymd, weekday } = dateInTZ(now, TZ);
+  const pick = pickToday({ articles: KB.ARTICLES, order: KB.ORDER, progress: s.progress, conceptRank: KB.CONCEPT_ORDER, foundationCount: st.daily_foundation_count, engineeringCount: st.daily_engineering_count });
   const todayIds = new Set([...pick.foundations, ...pick.engineering].map((x) => x.article.id));
   const done = KB.ARTICLES.filter((a) => prog(a.id).status === 'understood').length;
   const review = weeklyReview({ articles: KB.ARTICLES, progress: s.progress, now });
   const isReviewDay = weekday === st.weekly_review_day;
   const last = (KB.runs || []).find((r) => (r.created || []).length);
-  const ui = usePrefs();
   const tree = shelfTree();
   const firstD = KB.CON[(pick.foundations[0] || pick.engineering[0])?.article.concept]?.discipline || KB.DISC_ORDER[0];
   const [sel, setSel] = useState(() => (lastSel && KB.disciplines[lastSel] ? lastSel : firstD));
@@ -114,14 +85,14 @@ export function Home() {
   const totalPub = tree.reduce((n, c) => n + c.pub, 0);
   const picks = [...pick.foundations.map((x) => [x, '기초']), ...pick.engineering.map((x) => [x, '실무'])];
   const plannedF = KB.concepts.filter((c) => !KB.FIRST_ART[c.id] && FOUNDATION_DISC.includes(c.discipline)).sort((a, b) => KB.DEPTH[a.id] - KB.DEPTH[b.id]).slice(0, 3);
-  const plannedE = pr.filter((r) => !KB.FIRST_ART[r.concept_id] && !FOUNDATION_DISC.includes(KB.CON[r.concept_id].discipline) && !KB.DOMAIN_DISC.includes(KB.CON[r.concept_id].discipline)).slice(0, 3);
+  const plannedE = KB.CONCEPT_ORDER.filter((r) => !KB.FIRST_ART[r.concept_id] && !FOUNDATION_DISC.includes(KB.CON[r.concept_id].discipline) && !KB.DOMAIN_DISC.includes(KB.CON[r.concept_id].discipline)).slice(0, 3);
   const auto = KB.automation || {};
 
   return <div className="home">
     <NewsStrip />
     <section className="home-hero" aria-labelledby="today-h">
       <div className="hero-main">
-        <p className="eyebrow mono">{ymd} ({DAYS[weekday]}) · {st.timezone}</p>
+        <p className="eyebrow mono">{ymd} ({DAYS[weekday]})</p>
         <h1 id="today-h">오늘 꺼낼 책</h1>
         <p className="lede">기초 {st.daily_foundation_count}권과 실무 {st.daily_engineering_count}권을 각자의 순서로 골랐습니다.</p>
         <div className="today-books">
@@ -139,13 +110,12 @@ export function Home() {
     <section className="library-wall" aria-labelledby="wall-h">
       <div className="wall-head">
         <h2 id="wall-h">서재 <small>개념 {KB.concepts.length}개 · 공개 {totalPub}권 · 분야 {KB.DISC_ORDER.length}개</small></h2>
-        <ShelfViewMenu value={ui.shelfView} />
       </div>
       <div className="wall-sub">
         <p className="muted small">분류를 누르면 분야가 펼쳐지고, 분야를 누르면 아래에 학습 순서 목차가 나옵니다.</p>
-        <ShelfLegend view={ui.shelfView} />
+        <ShelfLegend />
       </div>
-      <ShelfOverview tree={tree} view={ui.shelfView} openCats={openCats} onToggle={onToggle} sel={selG.key} onSelect={onSelect} todayIds={todayIds} />
+      <ShelfOverview tree={tree} openCats={openCats} onToggle={onToggle} sel={selG.key} onSelect={onSelect} todayIds={todayIds} />
       <ShelfIndex g={selG} todayIds={todayIds} />
     </section>
 
@@ -154,8 +124,8 @@ export function Home() {
       {KB.BRIEFS.length ? <div className="news brief-today"><h2>최신 기술 동향 <small><a href={href('/library/trends')}>전체</a></small></h2><h3><a href={artHref(KB.BRIEFS[0].id)}>{KB.BRIEFS[0].title}</a></h3><div className="chips"><BriefBadge a={KB.BRIEFS[0]} /></div><Html className="prose small" html={KB.BRIEFS[0].summaryHtml} /></div> : null}
       {KB.NOTES.length ? <div className="news"><h2>최근 도메인 노트 <small><a href={href('/library/domain')}>전체</a></small></h2><h3><a href={artHref(KB.NOTES[0].id)}>{KB.NOTES[0].title}</a></h3><div className="chips"><ArticleDisc a={KB.NOTES[0]} />{notePlacement(KB.NOTES[0]).chapter ? <span className="chip">{notePlacement(KB.NOTES[0]).chapter}</span> : null}</div><Html className="prose small" html={KB.NOTES[0].summaryHtml} /></div> : null}
       <div className="news queue"><h2>입고 예정 <small>아직 쓰지 않은 책</small></h2>
-        <p className="muted small">{auto.status === 'connected' ? `예약 실행(${auto.schedule_text})이 선행 관계와 우선순위로 다음 책을 쓰고, 검증을 통과하면 서재에 꽂습니다.` : '자동 작성이 연결되어 있지 않습니다. 아래는 선행 관계와 우선순위로 계산한 다음 순서입니다.'}</p>
-        <div className="queue-cols"><ol>{plannedF.map((c) => <li key={c.id}>{c.title_ko} <span className="mono muted small">{c.planned_article || ''}</span></li>)}</ol><ol>{plannedE.map((r) => <li key={r.concept_id}>{KB.CON[r.concept_id].title_ko} <span className="mono muted small">{r.final}점</span></li>)}</ol></div>
+        <p className="muted small">{auto.status === 'connected' ? `예약 실행(${auto.schedule_text})이 선행 관계 순서로 다음 책을 쓰고, 검증을 통과하면 서재에 꽂습니다.` : '자동 작성이 연결되어 있지 않습니다. 아래는 선행 관계 순서로 계산한 다음 순서입니다.'}</p>
+        <div className="queue-cols"><ol>{plannedF.map((c) => <li key={c.id}>{c.title_ko} <span className="mono muted small">{c.planned_article || ''}</span></li>)}</ol><ol>{plannedE.map((r) => <li key={r.concept_id}>{KB.CON[r.concept_id].title_ko}</li>)}</ol></div>
       </div>
     </section>
 

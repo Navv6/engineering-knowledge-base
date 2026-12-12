@@ -15,7 +15,6 @@
     "모델 비교·A/B 테스트에서 효과 크기, 신뢰구간, 표본 크기를 함께 보고해야 하는 이유를 말할 수 있다."
   ],
   "prerequisites": ["모집단, 표본, 추정, 신뢰구간(STAT-INF-001)", "확률, 조건부확률, 확률분포(STAT-PROB-001)"],
-  "roles": ["Data Analyst", "AI Native Developer", "FDE"],
   "tags": ["통계", "가설검정", "p-value", "t검정", "A/B 테스트", "모델 비교"],
   "status": "published",
   "version": 2,
@@ -244,7 +243,7 @@ ASA 성명(2016)의 원칙을 중심으로 정리한다.
 - **p-hacking:** 여러 분석을 시도해 유의한 것만 보고하면 거짓 발견이 늘어난다. 분석 계획을 미리 정한다.
 - **가정:** 독립성(같은 사용자의 여러 행동을 독립 표본으로 세면 안 됨), 분포 가정, 무작위 배정.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. p-value의 정확한 정의를 말하라.</summary>
 

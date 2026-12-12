@@ -15,7 +15,6 @@
     "DAG(순환 없는 방향 그래프)와 위상 정렬이 의존 관계·순환 탐지에 어떻게 쓰이는지 말할 수 있다."
   ],
   "prerequisites": ["집합과 명제논리(MATH-DM-001)"],
-  "roles": ["Ontology Developer", "Data Engineer", "AI Native Developer"],
   "tags": ["이산수학", "그래프", "BFS", "DAG", "위상 정렬", "다리 놓기"],
   "status": "published",
   "version": 2,
@@ -255,7 +254,7 @@ A에서 E까지 최단 3단계(예: A→B→D→E). D를 C에서 다시 만났�
 - **그래프 시각화의 한계.** 정점이 수천 개를 넘으면 그림이 털뭉치처럼 엉킨다. 필터링, 군집 요약이 필요하다.
 - **저장 방식 트레이드오프:** 인접 행렬은 빠른 확인 대신 메모리 $O(|V|^2)$, 인접 리스트는 메모리 효율 대신 "A-B 연결 여부" 확인이 이웃 수에 비례한다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 무방향 그래프에 간선이 7개 있다. 모든 정점의 차수 합은?</summary>
 

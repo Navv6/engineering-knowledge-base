@@ -20,11 +20,11 @@ if (fs.existsSync(file)) { console.error(`${id}.md가 이미 있습니다.`); pr
 const dup = track !== 'trends' && articles.find((a) => a.meta.concept === concept && a.meta.track === track && !a.meta.scope);
 if (dup) { console.error(`같은 개념·트랙의 문서 ${dup.meta.id}가 이미 있습니다. 심화 문서라면 scope 필드로 범위를 구분하세요.`); process.exit(1); }
 const today = new Date().toISOString().slice(0, 10);
-const meta = { id, concept, track, title: c.title_ko, title_en: c.title_en, difficulty: '입문', depth: ['L1', 'L2'], reading_minutes: track === 'foundations' ? 20 : 10, objectives: [], prerequisites: [], roles: [], tags: [], status: 'draft', version: 1, created_at: today, updated_at: today, verified_at: null, sources: [] };
-if (track === 'domain') { meta.reading_minutes = 12; delete meta.roles; meta.related_articles = []; if (c.stage) meta.difficulty = STAGE_DIFFICULTY[c.stage]; }
+const meta = { id, concept, track, title: c.title_ko, title_en: c.title_en, difficulty: '입문', depth: ['L1', 'L2'], reading_minutes: track === 'foundations' ? 20 : 10, objectives: [], prerequisites: [], tags: [], status: 'draft', version: 1, created_at: today, updated_at: today, verified_at: null, sources: [] };
+if (track === 'domain') { meta.reading_minutes = 12; meta.related_articles = []; if (c.stage) meta.difficulty = STAGE_DIFFICULTY[c.stage]; }
 if (track === 'trends') { meta.reading_minutes = 12; Object.assign(meta, { scope: '', as_of: today, valid_until: '', related_articles: [] }); }
-const sections = ['핵심 요약', '개념과 등장 배경', '직관적 설명 및 기초 이론', '엄밀한 정의와 작동 원리', '수식 및 기호 설명', '단계별 계산 또는 동작 예제', '시각화와 해석', '기술 비교 및 선택 기준', '실무 사례', '기존 프로젝트와의 연결', '가정·한계·흔한 오해·트레이드오프', '이해 확인 및 면접 질문', '선행·후속 학습', '참고 자료'];
-if (track === 'trends') sections.splice(0, sections.length, '핵심 요약', '무엇이 바뀌었나', '기초 설명집과의 연결', '직접 해보기', '내 프로젝트와의 연결', '한계·확인 필요', '이해 확인 및 면접 질문', '선행·후속 학습', '참고 자료');
+const sections = ['핵심 요약', '개념과 등장 배경', '직관적 설명 및 기초 이론', '엄밀한 정의와 작동 원리', '수식 및 기호 설명', '단계별 계산 또는 동작 예제', '시각화와 해석', '기술 비교 및 선택 기준', '실무 사례', '기존 프로젝트와의 연결', '가정·한계·흔한 오해·트레이드오프', '이해 확인', '선행·후속 학습', '참고 자료'];
+if (track === 'trends') sections.splice(0, sections.length, '핵심 요약', '무엇이 바뀌었나', '기초 설명집과의 연결', '직접 해보기', '내 프로젝트와의 연결', '한계·확인 필요', '이해 확인', '선행·후속 학습', '참고 자료');
 // 학습 노트(회계·경제·경영·의료)는 '실무에서는' 절이 필수(이 지식이 산업 현장 어디에 쓰이는지)
 if (track === 'domain') sections.splice(0, sections.length, '핵심 요약', '배경과 맥락', '자세히 보기', '확실한 것과 논쟁 중인 것', ...(PRACTICE_DISCS.includes(c.discipline) ? ['실무에서는'] : []), '흔한 오해', '다른 지식과의 연결', '이해 확인 질문', '참고 자료');
 fs.mkdirSync(path.dirname(file), { recursive: true });

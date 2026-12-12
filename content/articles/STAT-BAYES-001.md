@@ -15,7 +15,6 @@
     "빈도주의 신뢰구간·p-value와 베이즈 신용구간·사후확률의 해석 차이를 말할 수 있다."
   ],
   "prerequisites": ["확률, 조건부확률, 확률분포(STAT-PROB-001)", "가설검정과 p-value(STAT-INF-002)"],
-  "roles": ["Data Analyst", "AI Native Developer"],
   "tags": ["통계", "베이즈", "사전분포", "사후분포", "기저율"],
   "status": "published",
   "version": 1,
@@ -245,7 +244,7 @@ result(+post.toFixed(4));
 - **모형 가정:** 사후확률은 모형(독립성, 분포 가정)이 맞을 때만 의미가 있다.
 - **계산:** 켤레가 아닌 복잡한 모형은 MCMC 같은 근사 계산이 필요하다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 기저율 5%, 민감도 0.8, 위양성률 0.1일 때 양성의 사후확률은?</summary>
 

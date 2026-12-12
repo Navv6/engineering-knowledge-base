@@ -15,7 +15,6 @@
     "t-SNE·UMAP 같은 비선형 방법의 그림을 해석할 때의 주의점을 말할 수 있다."
   ],
   "prerequisites": ["행렬과 선형변환(MATH-LA-002)", "평균·분산·표준편차(STAT-BASE-001)"],
-  "roles": ["AI Native Developer", "Data Analyst"],
   "tags": ["선형대수", "PCA", "차원 축소", "임베딩 시각화", "고유벡터"],
   "status": "published",
   "version": 2,
@@ -200,7 +199,7 @@ t-SNE·UMAP은 "원래 공간에서 가까운 점들이 그림에서도 가깝�
 - **해석의 어려움:** 주성분은 원래 변수의 섞음이라 이름 붙이기 어려울 수 있다.
 - **이상치 민감:** 분산 기반이라 극단값 하나가 주성분 방향을 바꿀 수 있다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 고유값이 각각 8, 1.5, 0.5인 3차원 데이터에서 첫 두 주성분의 누적 설명 비율은?</summary>
 

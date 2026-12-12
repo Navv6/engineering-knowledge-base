@@ -1,7 +1,7 @@
 // 콘텐츠 데이터 빌드: 검증 → 마크다운·수식 사전 렌더링 → 화면이 나눠 불러올 JSON 파일(ADR-009)
 //  public/data/index.json      : 첫 화면에 필요한 메타데이터(개념·관계·글 목록·요약·목차)
 //  public/data/search.json     : 본문 검색용 평문(검색을 열 때 불러옴)
-//  public/data/questions.json  : 이해 확인 문항(복습·Interview 화면에서 불러옴)
+//  public/data/questions.json  : 이해 확인 문항(복습 화면에서 불러옴)
 //  public/data/a/<ID>.json     : 글 본문 HTML(글을 열 때 불러옴)
 // Vite가 public/을 dist/로 복사한다. public/data는 빌드 산출물이라 저장소에 넣지 않는다.
 import fs from 'node:fs';
@@ -34,7 +34,7 @@ write('index.json', {
   generatedAt: new Date().toISOString(),
   disciplines: content.graph.disciplines, concepts: content.graph.concepts, relations: content.graph.relations,
   domainDisciplines: content.graph.domainDisciplines || [],
-  roles: content.roles.roles, articles, sourceChecks, draftCount: content.articles.length - pub.length,
+  articles, sourceChecks, draftCount: content.articles.length - pub.length,
   questionCount: questions.length, runs, automation, profile: profileSummary(content.profile),
   // 카드뉴스: 최근 작성일 순 60묶음까지(화면은 이번 주 것을 위에, 나머지는 지난 소식 목록에)
   news: content.news.map(({ file, ...n }) => n).sort((a, b) => b.published_at.localeCompare(a.published_at) || b.date.localeCompare(a.date) || a.id.localeCompare(b.id)).slice(0, 60),

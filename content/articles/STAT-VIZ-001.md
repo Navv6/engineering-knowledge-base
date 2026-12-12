@@ -15,7 +15,6 @@
     "글자 크기·색 대비 같은 접근성 기준을 계산으로 확인할 수 있다."
   ],
   "prerequisites": ["평균·분산·표준편차(STAT-BASE-001)", "시계열 분석 기초(STAT-TS-001)"],
-  "roles": ["Data Analyst", "FDE", "AI Native Developer"],
   "tags": ["시각화", "차트", "대시보드", "접근성", "커뮤니케이션"],
   "status": "published",
   "version": 2,
@@ -216,7 +215,7 @@ $$
 - **색 의존:** 빨강·초록만으로 구분하면 색각 이상인 사람이 읽지 못한다. 모양·라벨을 함께 쓴다.
 - **집계의 함정:** 평균만 보이면 분포·이상치·표본 크기가 사라진다(예제 4).
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. Cleveland와 McGill의 연구에 따르면 위치, 면적, 색 진하기 중 사람이 가장 정확하게 읽는 것은?</summary>
 

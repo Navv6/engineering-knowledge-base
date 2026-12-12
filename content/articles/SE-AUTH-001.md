@@ -15,7 +15,6 @@
     "토큰 만료·갱신·폐기, 저장 위치 같은 운영상의 선택을 판단할 수 있다."
   ],
   "prerequisites": ["웹 보안 기초(SE-SEC-001)", "REST API 설계(SE-API-001)"],
-  "roles": ["AI Native Developer", "FDE"],
   "tags": ["보안", "인증", "OAuth", "JWT", "SSO"],
   "status": "published",
   "version": 2,
@@ -217,7 +216,7 @@ OAuth 흐름은 사용자·앱·인가 서버·자원 서버 네 개의 세로�
 - **토큰 저장 위치:** 브라우저 저장소(localStorage)는 XSS에 취약하고, 쿠키는 `HttpOnly`·`Secure`·`SameSite` 설정과 CSRF 대비가 필요하다. 상황별 맞교환이다(세부 권장은 확인 필요).
 - **알고리즘 혼동 공격:** 검증 시 허용 알고리즘을 고정하지 않으면 위조 토큰이 통과할 수 있다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. JWT의 세 부분과 각각의 역할은?</summary>
 

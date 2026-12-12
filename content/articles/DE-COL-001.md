@@ -15,7 +15,6 @@
     "운영 DB(PostgreSQL)와 Parquet 파일을 언제 각각 쓰는지 판단할 수 있다."
   ],
   "prerequisites": ["파일 형식과 문자 인코딩(CS-DATA-001)", "데이터 웨어하우스와 차원 모델링(DE-DW-001)"],
-  "roles": ["Data Engineer", "Data Analyst", "FDE"],
   "tags": ["컬럼 저장", "열 지향", "Parquet", "압축", "인코딩", "분석 DB"],
   "status": "published",
   "version": 1,
@@ -334,7 +333,7 @@ result(total);
 - **단순 모델의 한계:** 6절의 바이트 수는 머리 정보·통계·범용 압축을 뺀 모델이다. 실제 크기는 도구와 설정에 따라 달라진다.
 - **최신성:** 업무 DB에서 내보낸 Parquet는 내보낸 시점의 사본이다. 기준 시각을 함께 기록한다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 행 20,000개, 칸 25개, 칸마다 값 4바이트인 표에서 3개 칸만 쓰는 집계를 한다. 단순 모델에서 열 지향 읽기량은 행 지향의 몇 %인가?</summary>
 

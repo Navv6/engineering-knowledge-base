@@ -4,7 +4,7 @@
 //     선행 깊이가 낮은 것 → 그 개념에 기대는 공개 설명집이 많은 것 순.
 //  2) 구멍이 없으면 공개 편수가 적은 트랙(동률이면 foundations)에서 고른다.
 //     foundations: 선행이 갖춰진 것 → 기초 설명집이 적은 학문 → 선행 깊이
-//     engineering: 목표 직무 우선순위 점수
+//     engineering: 학습 순서(선행 깊이 → 그 개념에 기대는 개념 수, core.conceptOrder)
 // 초안(draft)은 '공개 설명집 있음'으로 세지 않는다. 초안이 있는 개념은 그 초안 ID를 이어서 쓰도록 제안한다.
 // 출력: JSON { pick, reason, gaps[], foundations[], engineering[], remaining, open_reviews[] }
 //
@@ -17,7 +17,7 @@ import path from 'node:path';
 import { loadContent, planDomainNext, CONTENT } from './lib.mjs';
 import * as core from '../src/core.js';
 
-const { graph, roles, articles, reviews } = loadContent();
+const { graph, articles, reviews } = loadContent();
 const DOMAIN = new Set(graph.domainDisciplines || []);
 const domainMode = process.argv.includes('--domain');
 const pub = articles.filter((a) => a.meta.status === 'published');
@@ -83,11 +83,10 @@ const foundations = graph.concepts
   .filter((c) => FOUND.includes(c.discipline) && !covered.has(c.id))
   .sort((a, b) => (ready(b.id) - ready(a.id)) || (discCount(a.discipline) - discCount(b.discipline)) || (depth[a.id] - depth[b.id]) || (disc.indexOf(a.discipline) - disc.indexOf(b.discipline)) || a.id.localeCompare(b.id))
   .map((c) => describe(c));
-const pr = core.computePriorities({ concepts: graph.concepts, relations: graph.relations, roles: roles.roles, selectedRoles: roles.roles.map((r) => r.id), statusByConcept: {}, evidence: [], manual: {} });
-const engineering = pr
+const engineering = core.conceptOrder({ concepts: graph.concepts, relations: graph.relations })
   .filter((r) => !FOUND.includes(byId[r.concept_id].discipline) && !DOMAIN.has(byId[r.concept_id].discipline) && !covered.has(r.concept_id))
-  .map((r) => describe(byId[r.concept_id], { priority: r.score }))
-  .sort((a, b) => (b.prerequisites_covered - a.prerequisites_covered)); // 선행이 갖춰진 후보 먼저(안정 정렬이라 우선순위 순서는 유지)
+  .map((r) => describe(byId[r.concept_id], { dependents: r.dependents }))
+  .sort((a, b) => (b.prerequisites_covered - a.prerequisites_covered)); // 선행이 갖춰진 후보 먼저(안정 정렬이라 학습 순서는 유지)
 
 let pick = null, reason = '';
 if (gaps.length) {

@@ -99,7 +99,7 @@ await check('첫 화면(오늘): 오늘 꺼낼 책 두 권, 서재 개요(분류
   await shot(page, '01-home');
 });
 
-for (const [hash, h1, nav] of [['/library', '서재', 'library'], ['/library/foundations', '서재', 'library'], ['/map', '지도', 'map'], ['/map/concepts', '지도', 'map'], ['/field/ACC', '회계·재무 노선', 'map'], ['/review', '복습', 'review'], ['/me', '나', 'me'], ['/me/settings', '나', 'me']]) {
+for (const [hash, h1, nav] of [['/library', '서재', 'library'], ['/library/foundations', '서재', 'library'], ['/map', '지도', 'map'], ['/map/concepts', '지도', 'map'], ['/field/ACC', '회계·재무 노선', 'map'], ['/review', '복습', 'review'], ['/me', '설정', 'me'], ['/me/settings', '설정', 'me']]) {
   await check(`화면 이동 #${hash}`, async () => {
     await page.goto(`${BASE}#${hash}`);
     await page.waitForSelector(`main h1:has-text("${h1}")`);
@@ -109,7 +109,7 @@ for (const [hash, h1, nav] of [['/library', '서재', 'library'], ['/library/fou
 }
 
 await check('예전 주소를 새 주소로 바꿔 준다(#a-ID, #today, #foundations, #interview, #gap, #prefs, #explore)', async () => {
-  for (const [old, now] of [['a-CS-ALG-002', '#/a/CS-ALG-002'], ['today', '#/'], ['foundations', '#/library/foundations'], ['domain', '#/library/domain'], ['interview', '#/review/questions'], ['gap', '#/me/gap'], ['prefs', '#/me/settings'], ['explore', '#/map/concepts'], ['map', '#/map']]) {
+  for (const [old, now] of [['a-CS-ALG-002', '#/a/CS-ALG-002'], ['today', '#/'], ['foundations', '#/library/foundations'], ['domain', '#/library/domain'], ['interview', '#/review/questions'], ['gap', '#/me'], ['prefs', '#/me'], ['explore', '#/map/concepts'], ['map', '#/map']]) {
     await page.goto(`${BASE}#${old}`);
     await page.waitForSelector('main h1');
     const h = await page.evaluate(() => location.hash);
@@ -385,34 +385,17 @@ await check('개념 탐색: 분야별 목록, 개념 선택 → 학습 경로(�
   await shot(page, '07-explore');
 });
 
-const EXPECTED_JD = ['B-Tree', 'RAG', '온톨로지'];
-await check('Skill Gap: 공고 분석→저장→중복 방지→빈도 반영', async () => {
+await check('실무 기술 탭: 기초 학문처럼 학습 단계 배치, 직무·공고·우선순위 표시 없음', async () => {
+  await page.goto(`${BASE}#/library/engineering`);
+  await page.waitForSelector('#lib-results .row-step-h');
+  assert((await page.textContent('#lib-results .row-step-h')).includes('1단계'), '첫 단계 표시 없음');
+  const txt = await page.textContent('.library');
+  for (const w of ['우선순위', '공고', '직무']) assert(!txt.includes(w), `남은 문구: ${w}`);
+  assert(await page.locator('#lib-role, .prio, .planned-table').count() === 0, '직무 필터·우선순위 막대가 남음');
   await page.goto(`${BASE}#/me/gap`);
-  const before = await page.textContent('#gap-table tbody');
-  assert(before.includes('미확인'), '공고 없을 때 미확인 표시 누락');
-  const fillJD = async () => {
-    await page.fill('#jd-company', '예시회사'); await page.fill('#jd-title', 'AI Application Engineer');
-    await page.fill('#jd-text', '주요 업무\nLLM 서비스 개발\n자격요건\n- PostgreSQL 쿼리 최적화 경험\n- RAG 파이프라인 구축 경험\n우대사항\n- Knowledge Graph 경험');
-    await page.click('#jd-analyze');
-  };
-  await fillJD();
-  await page.waitForSelector('#jd-save');
-  // 개념이 늘면 매칭도 늘 수 있으므로 개수를 고정하지 않고, 기대한 개념 포함 + 저장 건수 일치를 본다
-  const previewText = await page.textContent('#jd-preview tbody');
-  const nMatch = (await page.$$('#jd-preview tbody tr')).length;
-  for (const k of EXPECTED_JD) assert(previewText.includes(k), `매칭 누락: ${k} / ${previewText}`);
-  await page.click('#jd-save');
-  await page.waitForSelector('h2:has-text("수집한 근거")');
-  let ev = await page.evaluate(() => window.__ekb.store.state.evidence.length);
-  assert(ev === nMatch, `근거 ${ev} ≠ 매칭 ${nMatch}`);
-  await fillJD();
-  assert((await page.textContent('#jd-msg')).includes('이미 있습니다'), '중복 경고 없음');
-  await page.click('#jd-save');
-  ev = await page.evaluate(() => window.__ekb.store.state.evidence.length);
-  assert(ev === nMatch, `재저장 시 중복 집계: ${ev}`);
-  const ragRow = await page.$eval('#gap-table', (t) => [...t.querySelectorAll('tr')].find((r) => r.textContent.includes('RAG 검색'))?.textContent || '');
-  assert(/100\s*\(1건\)/.test(ragRow), `빈도 반영 실패: ${ragRow}`);
-  await shot(page, '08-gap');
+  await page.waitForSelector('main h1');
+  assert((await page.textContent('main h1')).trim() === '설정' && await page.locator('#gap-table, #jd-form').count() === 0, '예전 Skill Gap 주소는 설정 화면으로');
+  await shot(page, '08-engineering');
 });
 
 await check('직접 해보기: 기본 결과, 슬라이더 실행, 무한 반복 시간 초과, 원래 코드 복구', async () => {
@@ -521,7 +504,8 @@ await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설�
   await page.waitForSelector('.line .station');
   assert((await page.textContent('.field-page')).includes('재무회계') && (await page.$$('.station.st-open, .station.st-done')).length >= 1, '회계 노선');
   await page.goto(`${BASE}#/library/engineering`);
-  assert(!(await page.locator('main table').textContent()).includes('회계 기초'), 'Engineering 표에 도메인 개념이 섞임');
+  await page.waitForSelector('#lib-results .row-step-h');
+  assert(!(await page.textContent('#lib-results')).includes('회계 기초'), '실무 기술 목록에 도메인 개념이 섞임');
   assert(!errors.length, errors.join(' | '));
 });
 
@@ -540,57 +524,38 @@ await check('Interview: 전체 문항 표시, 유형 필터, 답 접힘', async 
   assert((await page.$$('#iv-list details.picked')).length === 1, '무작위 선택');
 });
 
-await check('설정: 변경 저장, 내보내기→가져오기 왕복, 초기화는 2단계 확인', async () => {
-  await page.goto(`${BASE}#/me/settings`);
+await check('설정: 계정·매일 읽기·화면 한 화면, 변경 저장, 백업·진행·Skill Gap 화면 없음', async () => {
+  await page.goto(`${BASE}#/me`);
+  await page.waitForSelector('#prefs-form');
+  assert(await page.locator('#account-info').count() === 1, '계정 영역 없음');
+  assert(await page.locator('#ex-btn, #im-text, #reset-btn, .heatmap, #gap-table, #pf-tz, #pf-shelf, .me-page [role="tablist"]').count() === 0, '정리한 항목이 남음');
   await page.selectOption('#pf-rd', '3');
-  await page.goto(`${BASE}#/me/account`);
-  await page.click('#ex-btn');
-  const exported = JSON.parse(await page.inputValue('#ex-text'));
-  assert(exported.settings.weekly_review_day === 3 && exported.progress['CS-ALG-002'].status === 'understood', '내보내기 내용');
-  await page.click('#reset-btn');
-  assert(await page.evaluate(() => Object.keys(window.__ekb.store.state.progress).length) > 0, '1회 클릭에 초기화됨');
-  await page.click('#reset-btn');
-  assert(await page.evaluate(() => Object.keys(window.__ekb.store.state.progress).length) === 0, '초기화 실패');
-  await page.fill('#im-text', JSON.stringify(exported));
-  await page.click('#im-check'); await page.click('#im-apply');
-  const st = await page.evaluate(() => window.__ekb.store.state.progress['CS-ALG-002']?.status);
-  assert(st === 'understood', '가져오기 실패');
-  await page.fill('#im-text', '{bad json'); await page.click('#im-check');
-  assert((await page.textContent('#im-preview')).includes('올바르지 않습니다'), '잘못된 JSON 처리');
+  await page.reload(); await page.waitForSelector('#pf-rd');
+  assert(await page.inputValue('#pf-rd') === '3', '설정 저장 실패');
+  assert(await page.evaluate(() => window.__ekb.store.state.settings.weekly_review_day) === 3, '학습 설정 저장소 반영');
+  // 저장 구조는 그대로: 화면에서 뺀 필드도 남아 있다
+  assert(await page.evaluate(() => Array.isArray(window.__ekb.store.state.evidence) && 'manualPriority' in window.__ekb.store.state && Array.isArray(window.__ekb.store.state.settings.selected_roles)), '저장 구조가 바뀜');
 });
 
-
-await check('화면 설정: 역할별 글꼴(제목·본문)·테마·글자 크기·홈 서재 보기 적용, 새로고침 후 유지, 학습 기록과 분리', async () => {
-  await page.goto(`${BASE}#/me/settings`);
-  await page.selectOption('#font-heading', 'pretendard');
-  await page.selectOption('#font-body', 'serif');
+await check('화면 설정: 본문·코드 글꼴·테마·글자 크기 적용, 새로고침 후 유지, 학습 기록과 분리, 홈 서재는 점 격자 하나', async () => {
+  await page.goto(`${BASE}#/me`);
+  await page.selectOption('#font-body', 'pretendard');
+  await page.selectOption('#font-mono', 'jetbrains');
   await page.click('fieldset.seg label:has-text("어둡게")');
   await page.click('fieldset.seg label:has-text("크게")');
-  await page.click('#pf-shelf label:has-text("진도 링")');
   await page.waitForFunction(() => document.fonts.check('16px "Pretendard Variable"', '가'), null, { timeout: 8000 });
-  await page.reload(); await page.waitForSelector('#font-heading');
-  const v = await page.evaluate(() => ({ h: getComputedStyle(document.querySelector('main h1')).fontFamily, b: getComputedStyle(document.querySelector('.fp-b')).fontFamily, theme: document.documentElement.dataset.theme, size: document.documentElement.dataset.size }));
-  assert(v.h.includes('Pretendard') && v.b.includes('Noto Serif KR') && v.theme === 'dark' && v.size === 'l', JSON.stringify(v));
+  await page.reload(); await page.waitForSelector('#font-body');
+  const v = await page.evaluate(() => ({ h: getComputedStyle(document.querySelector('main h1')).fontFamily, b: getComputedStyle(document.querySelector('.fp-b')).fontFamily, m: getComputedStyle(document.querySelector('.fp-m')).fontFamily, theme: document.documentElement.dataset.theme, size: document.documentElement.dataset.size }));
+  assert(v.h.includes('Pretendard') && v.b.includes('Pretendard') && v.m.includes('JetBrains') && v.theme === 'dark' && v.size === 'l', JSON.stringify(v));
+  assert(await page.locator('#font-heading, #font-ui').count() === 0, '제목·메뉴 글꼴 선택이 남음');
   const inState = await page.evaluate(() => JSON.stringify(window.__ekb.store.state).includes('Pretendard'));
   assert(!inState, '화면 설정이 학습 기록에 섞임');
-  // 홈 서재 보기 방식: 설정값이 홈에 반영되고, 홈의 전환 버튼도 같은 설정을 바꾼다
   await page.goto(`${BASE}#/`);
-  await page.waitForSelector('.ov-rings');
-  // 홈의 보기 전환은 톱니바퀴 메뉴: 닫혀 있다가 누르면 열리고, 고르면 닫힌다. Esc로도 닫힌다
-  assert(await page.locator('#shelf-view').isHidden(), '보기 메뉴가 처음부터 열려 있음');
-  await page.click('#shelf-gear');
-  assert((await page.getAttribute('#shelf-gear', 'aria-expanded')) === 'true', 'aria-expanded');
-  await page.keyboard.press('Escape');
-  await page.waitForSelector('#shelf-view', { state: 'hidden' });
-  await page.click('#shelf-gear');
-  await page.click('#shelf-view label:has-text("진도 막대")');
-  await page.waitForSelector('.ov-bars');
-  await page.waitForSelector('#shelf-view', { state: 'hidden' });
-  await page.goto(`${BASE}#/me/settings`);
-  assert(await page.isChecked('#pf-shelf input[value="bars"]'), '홈에서 바꾼 보기가 설정에 반영되지 않음');
+  await page.waitForSelector('.ov-waffle');
+  assert(await page.locator('#shelf-gear, #shelf-view').count() === 0, '홈 서재 보기 전환이 남음');
+  await page.goto(`${BASE}#/me`);
   await page.click('button:has-text("화면 설정 기본값으로")');
   assert(await page.evaluate(() => !document.documentElement.dataset.theme && !document.documentElement.dataset.size), '기본값 복원');
-  assert(await page.isChecked('#pf-shelf input[value="waffle"]'), '서재 보기 기본값 복원');
 });
 
 /* ===== Interactive Knowledge Engine(선언형 viz 블록) ===== */

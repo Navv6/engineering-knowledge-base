@@ -15,7 +15,6 @@
     "운영 스크립트를 안전하게 만드는 습관(실패 시 멈춤, 되돌릴 길, 기록)을 판단할 수 있다."
   ],
   "prerequisites": ["파일 형식과 문자 인코딩(CS-DATA-001)"],
-  "roles": ["Data Engineer", "FDE", "AI Native Developer"],
   "tags": ["인프라", "리눅스", "셸", "bash", "운영 자동화"],
   "status": "published",
   "version": 2,
@@ -246,7 +245,7 @@ DB 접속이 실패해 `pg_dump`가 오류를 내도, 마지막 `gzip`은 빈 �
 - **줄바꿈 차이:** 윈도우에서 만든 스크립트(CRLF)를 리눅스에서 실행하면 이상한 오류가 난다(CS-DATA-001).
 - **이식성:** bash 전용 문법은 다른 셸(sh, zsh)에서 다르게 동작할 수 있다. 첫 줄(`#!/usr/bin/env bash`)로 어느 셸인지 명시한다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 권한 640은 rwx 글자로 무엇이며, 누가 무엇을 할 수 있는가?</summary>
 

@@ -4,8 +4,7 @@
 //  표지·이어 읽기·출처 카드는 데이터에서 자동으로 만든다(작성자는 본문 카드 1~4장만 쓴다).
 import { useEffect, useRef, useState } from 'react';
 import { dateInTZ } from '../core.js';
-import { KB } from './data.js';
-import { useLearning } from './store-hook.js';
+import { KB, TZ } from './data.js';
 import { href } from './router.js';
 import { artHref, PageHead } from './components.jsx';
 
@@ -96,8 +95,7 @@ export function NewsCards({ n, headId }) {
 
 /** 오늘 화면 맨 위 */
 export function NewsStrip() {
-  const s = useLearning();
-  const today = dateInTZ(new Date(), s.settings.timezone).ymd;
+  const today = dateInTZ(new Date(), TZ).ymd;
   const list = weekNews(today);
   const [sel, setSel] = useState(0);
   const n = list[Math.min(sel, list.length - 1)];

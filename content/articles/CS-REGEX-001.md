@@ -15,7 +15,6 @@
     "정규식이 맞는 곳과 맞지 않는 곳(중첩 구조, 의미 판단)을 구분할 수 있다."
   ],
   "prerequisites": ["상태 머신(CS-GEN-001)", "집합과 명제논리(MATH-DM-001)"],
-  "roles": ["AI Native Developer", "Data Engineer"],
   "tags": ["정규식", "문자열", "텍스트 처리", "분류 규칙", "다리 놓기"],
   "status": "published",
   "version": 2,
@@ -268,7 +267,7 @@ result(wrong);
 - **엔진 차이:** `\d`, `\b`, 유니코드 처리, 옵션 표기가 언어마다 다르다(확인 필요).
 - **성능:** 중첩 반복은 입력에 따라 시간이 폭증할 수 있다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. `^[A-Z]{2}-[0-9]{3}$`에 맞는 것은? "AB-123", "ab-123", "AB-1234", "XAB-123"</summary>
 

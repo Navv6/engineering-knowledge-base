@@ -9,7 +9,7 @@
 .chip.transfer, .chip.note-shelf-badge { border: 1px solid var(--line); border-radius: var(--r); padding: 0 6px; }
 .chip.disc { color: var(--ink); font-weight: 500; }
 .chip.disc::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dc); }
-.chip.req-required { border-color: var(--bad); } .chip.req-preferred { border-color: var(--warn); }
+
 /* 상태: 알약 대신 기호 + 글자(Status Glyph). 색만으로 구분하지 않는다 */
 .pill { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: var(--r); font-size: .78rem; font-weight: 500; border: 1px solid transparent; white-space: nowrap; }
 .pill[class*="st-"] { padding: 0; border: 0; }
@@ -38,7 +38,7 @@ label.inline { display: inline-flex; gap: 6px; align-items: center; }
 .card h3 a { color: var(--ink); text-decoration: none; }
 .card h3 a:hover { color: var(--accent); text-decoration: underline; }
 .card .en { margin: 0; color: var(--muted); font-size: .84rem; }
-.card-top { display: flex; gap: 8px; align-items: center; }
+
 .card .id { color: var(--muted); }
 .card .bm { color: var(--pencil); margin-left: auto; }
 .reason { margin: .4rem 0 0; font-size: .84rem; color: var(--pencil); }
@@ -189,11 +189,7 @@ table.rank tr.in-k td { background: var(--accent-soft); }
 /* 필터·양식 */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
 .filters .grow { flex: 1 1 260px; } .filters .grow input { width: 100%; padding: 8px 10px; }
-.role-picks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.jd-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; max-width: 900px; }
-.jd-form label { display: grid; gap: 4px; font-size: .86rem; color: var(--muted); }
-.jd-form .full { grid-column: 1 / -1; }
-@media (max-width: 640px) { .jd-form { grid-template-columns: minmax(0, 1fr); } }
+
 .prefs { max-width: 760px; }
 .prefs fieldset { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 16px 14px; margin: 0 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px 16px; background: var(--surface); }
 .prefs fieldset > p, .prefs fieldset > label.inline { grid-column: 1 / -1; margin: 0; }
@@ -296,7 +292,6 @@ table.ivz-static tr.ivz-sep th, table.ivz-static tr.ivz-sep td { border-top: 2px
 .domain-field { margin: 22px 0; }
 .domain-field h2 { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; margin: 0 0 10px; }
 .domain-field h2 small { font-weight: 400; font-size: .85rem; }
-
 
 .domain-shelf { margin: 0 0 14px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
 .domain-shelf > h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }

@@ -15,7 +15,6 @@
     "현장 데이터의 품질 문제와 운영 제약을 설계 초기에 드러내는 질문을 만들 수 있다."
   ],
   "prerequisites": ["목적함수와 제약조건(OR-OPT-001)", "관계형 데이터 모델링(DE-MODEL-001)"],
-  "roles": ["FDE", "Solutions Engineer", "AI Native Developer"],
   "tags": ["FDE", "요구사항", "솔루션 설계", "ADR", "현장"],
   "status": "published",
   "version": 2,
@@ -252,7 +251,7 @@ Preflight에서 실제로 나온 문제들을 "처음에 물었다면 좋았을 
 - **가중치 표의 함정:** 원하는 결론에 맞춰 가중치를 조정하기 쉽다. 가중치를 먼저 합의하고 점수를 매긴다.
 - **기록 비용:** 모든 결정에 ADR을 쓸 필요는 없다. 되돌리기 어렵거나 나중에 "왜?"라는 질문이 나올 결정에만 쓴다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. ADR에 꼭 들어가야 할 세 가지 요소와, '결과' 항목에 좋은 점만 적으면 안 되는 이유는?</summary>
 

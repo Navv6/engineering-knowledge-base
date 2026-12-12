@@ -77,7 +77,7 @@ function Explain({ a }) {
   const shown = live || fb?.text || '';
   return <section className="explain" aria-labelledby="explain-h">
     <h2 id="explain-h"><label htmlFor="explain">30초 설명</label></h2>
-    <p className="muted small">면접관에게 30초 안에 설명한다고 생각하고 자기 말로 써 보세요. 학습 목표를 다 덮었는지가 기준입니다.</p>
+    <p className="muted small">처음 듣는 사람에게 30초 안에 설명한다고 생각하고 자기 말로 써 보세요. 학습 목표를 다 덮었는지가 기준입니다.</p>
     <textarea id="explain" rows={4} value={text} onChange={(e) => onInput(e.target.value)} placeholder="예: Big-O는 입력이 커질 때 비용이 어떤 속도로 늘어나는지를 상수배를 빼고 비교하는 표기다. …" />
     <div className="row">
       {usable ? <button type="button" className="btn" id="explain-fb" disabled={busy} onClick={ask}>AI 피드백 받기{srv.model ? ` (${srv.model})` : ''}</button> : null}
@@ -99,7 +99,7 @@ function Notes({ id }) {
   useEffect(() => { if (!t.current && stored !== v) setV(stored); }, [stored]);
   useEffect(() => () => clearTimeout(t.current), []);
   return <section className="notes" aria-labelledby="notes-h"><h2 id="notes-h"><label htmlFor="notes">내 메모</label></h2>
-    <textarea id="notes" rows={4} value={v} placeholder="내 언어로 요약하거나, 면접에서 말할 문장을 적어 두세요."
+    <textarea id="notes" rows={4} value={v} placeholder="내 말로 요약하거나, 다시 볼 때 필요한 것을 적어 두세요."
       onChange={(e) => { const x = e.target.value; setV(x); setSt('입력 중…'); clearTimeout(t.current); t.current = setTimeout(() => { t.current = null; setProgress(id, { notes: x.slice(0, 5000) }); setSt('저장됨'); }, 600); }} />
     <p className="muted small" id="notes-state" aria-live="polite">{st}</p></section>;
 }
@@ -179,7 +179,7 @@ function ReadingSettings() {
       <Seg name="rd-font" id="rd-font" legend="본문 글꼴" value={ui.fonts.body === 'serif' ? 'serif' : 'sans'} options={[['sans', '고딕'], ['serif', '명조']]} onChange={(v) => setPrefs({ fonts: { body: v === 'serif' ? 'serif' : 'system' } })} />
       <Seg name="rd-size" id="rd-size" legend="글자 크기" value={ui.size} options={SIZES} onChange={(v) => setPrefs({ size: v })} />
       <Seg name="rd-lead" id="rd-lead" legend="줄 간격" value={ui.leading} options={LEADINGS.map(([k, t]) => [k, t])} onChange={(v) => setPrefs({ leading: v })} />
-      <p className="small"><a href={href('/me/settings')}>화면 설정 전체 →</a></p>
+      <p className="small"><a href={href('/me')}>화면 설정 전체 →</a></p>
     </div>
   </div>;
 }
@@ -324,7 +324,7 @@ export function Article({ id }) {
         <div className="art-badges"><ArticleDisc a={a} /><span className="chip">{a.difficulty}</span>{a.track === 'trends' ? <BriefBadge a={a} /> : null}<PendingPill a={a} /><StatusPill st={prog(id).status} /></div>
         <section className="learn-card" id="learn-info" aria-label="학습 정보" hidden={!info}>
           <div><h2>학습 목표</h2><ul>{a.objectives.map((o, k) => <li key={k}>{o}</li>)}</ul></div>
-          <div><h2>선행 지식</h2><ul>{(a.prerequisites || []).map((o, k) => <li key={k}>{o}</li>)}</ul>{(a.roles || []).length ? <><h2>관련 직무</h2><p>{a.roles.join(', ')}</p></> : null}</div>
+          <div><h2>선행 지식</h2><ul>{(a.prerequisites || []).map((o, k) => <li key={k}>{o}</li>)}</ul></div>
           <p className="learn-ver mono small">{a.id} · 깊이 {a.depth.join('·')} · v{a.version} · 검증 {a.verified_at}</p>
         </section>
       </header>

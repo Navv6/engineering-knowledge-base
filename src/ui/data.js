@@ -1,6 +1,6 @@
 // 콘텐츠 데이터: public/data/*.json을 나눠 불러온다(ADR-009).
 //  index.json은 시작할 때 한 번, 글 본문·문항·검색 평문은 필요할 때 불러와 캐시한다.
-import { buildSearchIndex, prerequisiteDepth, curriculumOrder } from '../core.js';
+import { buildSearchIndex, prerequisiteDepth, curriculumOrder, conceptOrder } from '../core.js';
 
 const url = (p) => new URL(`data/${p}`, document.baseURI).toString();
 async function getJSON(p) {
@@ -14,6 +14,8 @@ export const TRACK_KO = { foundations: 'Foundations', engineering: 'Engineering'
 export const STAGE_KO = { 1: '입문', 2: '자격 수준', 3: '전문가 수준' };
 export const TYPE_KO = { easy: '입문 확인', concept: '개념 설명형', judgment: '선택 근거형', applied: '실무 응용형' };
 export const LEVEL_KO = { 1: '입문', 2: '기본', 3: '심화' };
+/** 날짜 기준 시간대(한국 시간 고정) */
+export const TZ = 'Asia/Seoul';
 export const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 /** 전역 KB(불러온 뒤 채워짐). 화면 코드는 loadIndex()가 끝난 뒤에만 읽는다. */
@@ -32,6 +34,7 @@ export async function loadIndex() {
   KB.FIRST_ART = Object.fromEntries(Object.entries(KB.ART_BY_CONCEPT).map(([k, v]) => [k, v[0]]));
   KB.DISC_ORDER = Object.keys(raw.disciplines);
   KB.DEPTH = prerequisiteDepth(raw.concepts.map((c) => c.id), raw.relations);
+  KB.CONCEPT_ORDER = conceptOrder({ concepts: raw.concepts, relations: raw.relations });
   KB.ORDER = curriculumOrder(ARTICLES, KB.DEPTH, KB.DISC_ORDER, KB.CON);
   KB.DOMAIN_DISC = KB.DISC_ORDER.filter((d) => raw.disciplines[d].group === 'domain');
   KB.NOTES = ARTICLES.filter((a) => a.track === 'domain').sort((a, b) => b.updated_at.localeCompare(a.updated_at) || a.id.localeCompare(b.id));

@@ -15,7 +15,6 @@
     "pandas 3.0의 주요 변화(Copy-on-Write 항상 적용, 기본 문자열 타입)를 알고 코드에 미치는 영향을 판단할 수 있다."
   ],
   "prerequisites": ["SQL 조회·조인·집계(DE-SQL-001)"],
-  "roles": ["Data Engineer", "Data Analyst", "AI Native Developer"],
   "tags": ["데이터공학", "pandas", "데이터프레임", "Python", "결측값"],
   "status": "published",
   "version": 1,
@@ -249,7 +248,7 @@ pandas의 `df.plot()`은 matplotlib으로 빠르게 그림을 그린다. 탐색 
 - **반복문:** `iterrows`와 행 단위 `apply`는 느리다. 가능하면 열 단위 연산으로 바꾼다.
 - **버전 차이:** 3.0에서 복사 규칙과 문자열 타입이 바뀌어, 예전 코드의 연쇄 대입(`df[조건]["칸"] = 값`)은 원본을 바꾸지 않는다. 업그레이드 전에 경고와 테스트를 확인한다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 왼쪽 표의 키가 A, A, A, B이고 오른쪽 표의 키가 A, A, B, B일 때 inner merge의 결과 행 수는?</summary>
 

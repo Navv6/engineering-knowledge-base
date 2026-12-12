@@ -15,7 +15,6 @@
     "런타임 버전을 언제 올릴지 지원 일정·호환성·시험 관점에서 판단하고, Preflight에 적용할 점검 항목을 정리할 수 있다."
   ],
   "prerequisites": ["배포와 환경 분리(OPS-DEPLOY-001)", "소프트웨어 테스트와 유지보수(SE-TEST-001)"],
-  "roles": ["FDE", "AI Native Developer", "Data Engineer"],
   "tags": ["기술 동향", "Node.js", "JavaScript", "런타임", "릴리스", "LTS"],
   "related_articles": ["OPS-DEPLOY-001", "SE-TEST-001", "SE-SEC-001", "SE-API-001", "SE-GIT-001"],
   "as_of": "2026-12-05",
@@ -170,7 +169,7 @@ result(rows.filter((r) => r[2] === '지원 중').length);
 - **27의 일정:** 27의 Current·LTS 날짜는 일정표에 적힌 **계획**이며 바뀔 수 있다. 이 브리프는 "27부터 연 1회·전 버전 LTS"라는 정책 변경만 사실로 다룬다.
 - **프레임워크 지원:** Next.js·Express 등 사용하는 프레임워크가 Node.js 26을 공식 지원하는지는 각 프로젝트 문서에서 확인 필요.
 
-## 7. 이해 확인 및 면접 질문
+## 7. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. Node.js 26.13.0 릴리스에 26.12.1과 비교해 새 기능이 없는데도 중요한 이유는?</summary>
 

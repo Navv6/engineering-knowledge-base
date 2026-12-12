@@ -277,7 +277,6 @@ export function loadContent() {
   const base = JSON.parse(fs.readFileSync(path.join(CONTENT, 'concepts.json'), 'utf8'));
   const dfile = path.join(CONTENT, 'domain-concepts.json');
   const graph = mergeDomainGraph(base, fs.existsSync(dfile) ? JSON.parse(fs.readFileSync(dfile, 'utf8')) : null);
-  const roles = JSON.parse(fs.readFileSync(path.join(CONTENT, 'roles.json'), 'utf8'));
   const articles = [...readMd('articles'), ...readMd(DOMAIN_DIR)];
   const pfile = path.join(CONTENT, 'profile.json');
   const profile = fs.existsSync(pfile) ? JSON.parse(fs.readFileSync(pfile, 'utf8')) : { projects: [] };
@@ -289,7 +288,7 @@ export function loadContent() {
   const news = fs.existsSync(ndir) ? fs.readdirSync(ndir).filter((f) => f.endsWith('.json')).sort().map((f) => {
     try { return { file: f, ...JSON.parse(fs.readFileSync(path.join(ndir, f), 'utf8')) }; } catch (e) { return { file: f, parseError: e.message }; }
   }) : [];
-  return { graph, roles, articles, profile, reviews, news };
+  return { graph, articles, profile, reviews, news };
 }
 
 /**
@@ -411,7 +410,7 @@ export function prerequisiteDepth(nodes, edges) {
 }
 
 /** 전체 검증. 반환: { errors: [], warnings: [], rendered: Map(id → render) } */
-export function validateAll({ graph, roles, articles, profile = { projects: [] }, reviews = [], news = [] }) {
+export function validateAll({ graph, articles, profile = { projects: [] }, reviews = [], news = [] }) {
   const errors = [];
   const warnings = [];
   const conceptIds = new Set();
@@ -421,7 +420,7 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
     if (!graph.disciplines[c.discipline]) errors.push(`개념 ${c.id}: 알 수 없는 학문 분류 ${c.discipline}`);
     if (!c.title_ko || !c.title_en) errors.push(`개념 ${c.id}: 한글/영문 제목 누락`);
   }
-  // 별칭 충돌(서로 다른 개념이 같은 별칭을 쓰면 공고 매칭이 모호해짐)
+  // 별칭 충돌(서로 다른 개념이 같은 별칭을 쓰면 검색 결과가 모호해짐)
   const aliasOwner = new Map();
   for (const c of graph.concepts) {
     for (const a of [c.title_ko, c.title_en, ...(c.aliases || [])]) {
@@ -458,10 +457,6 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
   }
   const cycles = detectCycles([...conceptIds], graph.relations);
   for (const c of cycles) errors.push(`선행 관계 순환: ${c.join(' → ')}`);
-
-  for (const role of roles.roles) for (const cid of Object.keys(role.concepts)) {
-    if (!conceptIds.has(cid)) errors.push(`역할 ${role.id}: 없는 개념 ${cid}`);
-  }
 
   const ids = new Set();
   const scopeKeys = new Set();

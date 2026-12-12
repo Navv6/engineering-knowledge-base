@@ -15,7 +15,6 @@
     "오래된 값, 캐시 폭주, 개인정보 노출 같은 캐시의 위험을 말할 수 있다."
   ],
   "prerequisites": ["네트워크와 HTTP 기초(CS-NET-001)"],
-  "roles": ["AI Native Developer", "Data Engineer", "FDE"],
   "tags": ["캐시", "성능", "지연 시간", "LRU", "무효화"],
   "status": "published",
   "version": 2,
@@ -224,7 +223,7 @@ $t_{\text{hit}} = 1$ms, $t_{\text{miss}} = 100$ms.
 - **측정 착시:** 같은 요청을 반복해 성능을 재면 캐시 효과로 실제보다 빠르게 보인다.
 - **메모리 비용:** 캐시가 커질수록 메모리를 쓰고, 정작 다른 작업이 느려질 수 있다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 적중 시 2ms, 미스 시 200ms일 때 적중률 95%의 평균 응답 시간은?</summary>
 

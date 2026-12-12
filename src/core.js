@@ -1,13 +1,12 @@
 // 순수 로직(브라우저·Node 공용). UI·저장소에 의존하지 않으므로 단위 테스트 대상.
 
 export const STATUS = {
-  unread: { ko: '미학습', gap: 100 },
-  reading: { ko: '읽는 중', gap: 60 },
-  understood: { ko: '이해 완료', gap: 0 },
-  review: { ko: '복습 필요', gap: 50 },
+  unread: { ko: '미학습' },
+  reading: { ko: '읽는 중' },
+  understood: { ko: '이해 완료' },
+  review: { ko: '복습 필요' },
 };
 export const STATUS_KEYS = Object.keys(STATUS);
-export const WEIGHTS = { relevance: 0.35, frequency: 0.25, gap: 0.25, prereq: 0.15 };
 
 export function norm(s) {
   return String(s ?? '').normalize('NFC').toLowerCase();
@@ -130,60 +129,35 @@ export function curriculumOrder(articles, depthByConcept, disciplineOrder, conce
     .sort((a, b) => (depthByConcept[a.concept] - depthByConcept[b.concept]) || (dIdx(a) - dIdx(b)) || a.id.localeCompare(b.id));
 }
 
-/* ---------- 우선순위(명세 7장) ---------- */
-export function computePriorities({ concepts, relations, roles, selectedRoles, statusByConcept, evidence, manual }) {
+/* ---------- 학습 순서(지식 지도 기준) ---------- */
+/** 선행이 얕은 개념부터, 같은 깊이면 그 개념에 기대는 개념이 많은 것부터. 직무·공고는 쓰지 않는다. */
+export function conceptOrder({ concepts, relations }) {
   const ids = concepts.map((c) => c.id);
+  const depth = prerequisiteDepth(ids, relations);
   const desc = descendantCounts(ids, relations);
-  const maxDesc = Math.max(1, ...Object.values(desc));
-  const active = roles.filter((r) => selectedRoles.includes(r.id));
-  // 공고 빈도: 같은 공고(dedup_key)는 한 번만, 마감 공고 제외
-  const postingsByConcept = {};
-  const activePostings = new Set();
-  for (const e of evidence) {
-    if (e.posting_status === 'closed') continue;
-    activePostings.add(e.dedup_key);
-    (postingsByConcept[e.concept_id] ||= new Set()).add(e.dedup_key);
-  }
-  const totalPostings = activePostings.size;
-  const rows = concepts.map((c) => {
-    const relevance = active.length ? Math.max(0, ...active.map((r) => r.concepts[c.id] || 0)) : 0;
-    const freqKnown = totalPostings > 0;
-    const frequency = freqKnown ? Math.round(100 * (postingsByConcept[c.id]?.size || 0) / totalPostings) : null;
-    const gap = STATUS[statusByConcept[c.id] || 'unread'].gap;
-    const prereq = Math.round(100 * desc[c.id] / maxDesc);
-    let score;
-    if (frequency === null) {
-      // 공고 데이터 없음: 빈도 항을 제외하고 나머지 가중치를 재정규화(화면에 '미확인' 표시)
-      const w = WEIGHTS.relevance + WEIGHTS.gap + WEIGHTS.prereq;
-      score = (WEIGHTS.relevance * relevance + WEIGHTS.gap * gap + WEIGHTS.prereq * prereq) / w;
-    } else {
-      score = WEIGHTS.relevance * relevance + WEIGHTS.frequency * frequency + WEIGHTS.gap * gap + WEIGHTS.prereq * prereq;
-    }
-    const manualScore = manual?.[c.id];
-    const final = typeof manualScore === 'number' ? manualScore : score;
-    return { concept_id: c.id, relevance, frequency, gap, prereq, score: Math.round(score * 10) / 10, manual: typeof manualScore === 'number' ? manualScore : null, final: Math.round(final * 10) / 10, evidenceCount: postingsByConcept[c.id]?.size || 0 };
-  });
-  return rows.sort((a, b) => b.final - a.final || a.concept_id.localeCompare(b.concept_id));
+  return ids
+    .map((id) => ({ concept_id: id, depth: depth[id] || 0, dependents: desc[id] || 0 }))
+    .sort((a, b) => (a.depth - b.depth) || (b.dependents - a.dependents) || a.concept_id.localeCompare(b.concept_id));
 }
 
 /* ---------- 오늘의 읽기 ---------- */
 /**
  * Foundations: 커리큘럼 순서에서 '이해 완료'가 아닌 첫 문서(읽는 중이면 이어 읽기).
- * Engineering: 우선순위 점수가 가장 높은, 공개된 실무 문서 중 '이해 완료'가 아닌 것.
+ * Engineering: 학습 순서(conceptOrder)상 가장 앞선, 공개된 실무 문서 중 '이해 완료'가 아닌 것.
  */
-export function pickToday({ articles, order, progress, priorities, foundationCount = 1, engineeringCount = 1 }) {
+export function pickToday({ articles, order, progress, conceptRank, foundationCount = 1, engineeringCount = 1 }) {
   const st = (id) => progress[id]?.status || 'unread';
   const foundations = [];
   for (const a of order) {
     if (foundations.length >= foundationCount) break;
     if (st(a.id) !== 'understood') foundations.push({ article: a, reason: st(a.id) === 'reading' ? '이어 읽기' : (st(a.id) === 'review' ? '복습 필요로 표시됨' : '커리큘럼 순서상 다음') });
   }
-  const rank = Object.fromEntries(priorities.map((p, i) => [p.concept_id, { i, p }]));
+  const rank = Object.fromEntries(conceptRank.map((p, i) => [p.concept_id, i]));
   const eng = articles
     .filter((a) => a.track === 'engineering' && st(a.id) !== 'understood')
-    .sort((a, b) => (rank[a.concept]?.i ?? 999) - (rank[b.concept]?.i ?? 999))
+    .sort((a, b) => (rank[a.concept] ?? 1e9) - (rank[b.concept] ?? 1e9))
     .slice(0, engineeringCount)
-    .map((a) => ({ article: a, reason: rank[a.concept] ? `우선순위 점수 ${rank[a.concept].p.final}` : '우선순위 정보 없음' }));
+    .map((a) => ({ article: a, reason: st(a.id) === 'reading' ? '이어 읽기' : '학습 순서상 다음' }));
   return { foundations, engineering: eng };
 }
 
@@ -196,64 +170,6 @@ export function weeklyReview({ articles, progress, now = new Date(), days = 7 })
     if (p.review_due_at && Date.parse(p.review_due_at) <= now.getTime()) return true;
     return p.last_read_at && Date.parse(p.last_read_at) >= since;
   });
-}
-
-/* ---------- 채용공고 근거 매칭 ---------- */
-const REQ_HEAD = /(자격\s*요건|필수|지원\s*자격|requirements?|qualifications?|must[\s-]have|what you.?ll need)/i;
-const PREF_HEAD = /(우대|preferred|nice[\s-]to[\s-]have|bonus|plus)/i;
-const OTHER_HEAD = /(주요\s*업무|담당\s*업무|업무\s*내용|responsibilit|what you.?ll do|복지|혜택|benefits|회사\s*소개|about us)/i;
-
-function aliasRegex(alias) {
-  const esc = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  // 영문·숫자 별칭은 단어 경계 필요(예: "AX"가 "MAX"에 걸리지 않게). 한글은 부분 일치.
-  return /^[\x00-\x7F]+$/.test(alias) ? new RegExp(`(^|[^A-Za-z0-9])${esc}(?![A-Za-z0-9])`, alias.length <= 4 ? '' : 'i') : new RegExp(esc, 'i');
-}
-
-export function matchJobText(text, concepts) {
-  const lines = String(text).split(/\r?\n/);
-  let section = 'unknown';
-  const best = new Map();
-  const rankOf = { required: 3, preferred: 2, unknown: 1 };
-  const matchers = concepts.map((c) => ({ c, res: [c.title_ko, c.title_en, ...(c.aliases || [])].filter((a) => a && a.length >= 2).map((a) => ({ a, re: aliasRegex(a) })) }));
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (!line) continue;
-    const isHeading = line.length <= 40 && !/[.。]$/.test(line) && !/^[-*•·▪]|^\d+[.)]/.test(line); // 글머리표 줄은 제목이 아님
-    if (isHeading && PREF_HEAD.test(line)) { section = 'preferred'; continue; }
-    if (isHeading && REQ_HEAD.test(line)) { section = 'required'; continue; }
-    if (isHeading && OTHER_HEAD.test(line)) { section = 'unknown'; continue; }
-    // 같은 줄에서 모든 별칭 일치 위치를 모은 뒤, 다른 개념의 더 긴 일치 안에 포함된 짧은 일치는 버린다
-    // (예: "쿼리 최적화"의 "최적화", "Knowledge Graph"의 "Graph")
-    const hits = [];
-    for (const { c, res } of matchers) {
-      for (const { a, re } of res) {
-        const m = re.exec(line);
-        if (!m) continue;
-        const start = m.index + (m[1] && /^[\x00-\x7F]+$/.test(a) ? m[1].length : 0);
-        hits.push({ c, a, start, end: start + a.length });
-      }
-    }
-    const kept = hits.filter((x) => !hits.some((y) => y.c.id !== x.c.id && y.end - y.start > x.end - x.start && y.start <= x.start && x.end <= y.end));
-    const seen = new Set();
-    for (const { c, a } of kept.sort((x, y) => (y.end - y.start) - (x.end - x.start))) {
-      if (seen.has(c.id)) continue;
-      seen.add(c.id);
-      const prev = best.get(c.id);
-      if (!prev || rankOf[section] > rankOf[prev.requirement_type]) {
-        best.set(c.id, { concept_id: c.id, alias: a, requirement_type: section, evidence_text: line.slice(0, 200) });
-      }
-    }
-  }
-  return [...best.values()];
-}
-
-export function dedupKey({ company, title, text }) {
-  const k = compact(`${company || ''}|${title || ''}`);
-  if (k.length > 2) return `p:${k}`;
-  // 회사·제목이 없으면 본문 해시(FNV-1a)
-  let h = 0x811c9dc5;
-  for (const ch of compact(text || '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
-  return `t:${h.toString(16)}`;
 }
 
 /* ---------- 검색 평가 지표(AI-RAG-001) ---------- */

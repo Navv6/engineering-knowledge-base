@@ -15,7 +15,6 @@
     "상관과 인과를 구분하고, 피어슨과 스피어만 상관 중 무엇을 쓸지 판단할 수 있다."
   ],
   "prerequisites": ["평균·분산·표준편차(STAT-BASE-001)"],
-  "roles": ["Data Analyst", "Data Engineer", "AI Native Developer"],
   "tags": ["통계", "상관계수", "공분산", "피어슨", "스피어만"],
   "status": "published",
   "version": 1,
@@ -265,7 +264,7 @@ result(Math.round(r * 1e4) / 1e4);
 - **집계의 함정(생태학적 오류):** 지역 평균끼리의 상관이 높아도 개인 수준의 상관은 낮을 수 있다.
 - **이상치:** 피어슨은 이상치에 약하다. 스피어만과 함께 보고, 차이가 크면 산점도를 확인한다(예제 3).
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. x = 1, 2, 3, y = 2, 4, 6일 때 공분산과 상관계수는?</summary>
 

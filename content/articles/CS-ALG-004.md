@@ -15,7 +15,6 @@
     "재귀 깊이 한계와 반복문으로 바꾸는 방법을 말할 수 있다."
   ],
   "prerequisites": ["알고리즘과 자료구조(CS-ALG-001)", "Big-O와 시간·공간복잡도(CS-ALG-002)"],
-  "roles": ["AI Native Developer", "Data Engineer"],
   "tags": ["알고리즘", "재귀", "분할 정복", "정렬", "다리 놓기"],
   "status": "published",
   "version": 2,
@@ -244,7 +243,7 @@ function visit(u) {
 - **꼬리 재귀 최적화:** 일부 언어만 지원한다. Python과 대부분의 JavaScript 엔진은 기대하지 않는 것이 안전하다(확인 필요).
 - **메모이제이션의 메모리:** 저장할 부분 문제가 많으면 메모리를 많이 쓴다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 병합 정렬이 $O(n \log n)$인 이유를 한 문장으로 설명하라.</summary>
 

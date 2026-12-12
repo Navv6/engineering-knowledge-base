@@ -171,42 +171,22 @@ test('교차 검수 요청: 형식·대상·처리 결과 검사', () => {
   assert.ok(run([{ ...ok, file: 'x.json' }]).some((e) => e.includes('파일명')));
 });
 
-test('공고 매칭: 섹션별 필수/우대/미확인, 단어 경계', () => {
-  const concepts = loadContent().graph.concepts;
-  const jd = '주요 업무\nLLM 기반 서비스 개발\n자격요건\n- PostgreSQL 인덱스 설계 경험\n- RAG 파이프라인 구축 경험\n우대사항\n- 온톨로지 또는 Knowledge Graph 경험\n- MAX 성능 튜닝';
-  const m = core.matchJobText(jd, concepts);
-  const by = Object.fromEntries(m.map((x) => [x.concept_id, x.requirement_type]));
-  assert.equal(by['btree-index'], 'required');
-  assert.equal(by['rag-retrieval-eval'], 'required');
-  assert.equal(by['ontology-kg'], 'preferred');
-  assert.equal(by['fde-solution-design'], undefined, '"MAX"가 "AX"로 오인되면 안 됨');
-});
-
-test('우선순위: 공고 없으면 빈도 미확인, 동일 공고는 1회 집계, 마감 제외, 수동값 우선', () => {
-  const { graph, roles } = loadContent();
-  const base = { concepts: graph.concepts, relations: graph.relations, roles: roles.roles, selectedRoles: ['ai-app'], statusByConcept: {}, manual: {} };
-  const r0 = core.computePriorities({ ...base, evidence: [] });
-  assert.equal(r0[0].frequency, null);
-  const ev = [
-    { concept_id: 'rag-retrieval-eval', dedup_key: 'p:a', posting_status: 'active' },
-    { concept_id: 'rag-retrieval-eval', dedup_key: 'p:a', posting_status: 'active' },
-    { concept_id: 'btree-index', dedup_key: 'p:b', posting_status: 'active' },
-    { concept_id: 'ontology-kg', dedup_key: 'p:c', posting_status: 'closed' },
-  ];
-  const r1 = core.computePriorities({ ...base, evidence: ev, manual: { 'sets-logic': 99 } });
-  const get = (id) => r1.find((x) => x.concept_id === id);
-  assert.equal(get('rag-retrieval-eval').frequency, 50); // 활성 공고 2개 중 1개
-  assert.equal(get('rag-retrieval-eval').evidenceCount, 1);
-  assert.equal(get('ontology-kg').frequency, 0);
-  assert.equal(r1[0].concept_id, 'sets-logic');
+test('학습 순서: 선행이 얕은 개념이 먼저, 모든 선행 개념은 자기 뒤 개념보다 앞', () => {
+  const { graph } = loadContent();
+  const order = core.conceptOrder({ concepts: graph.concepts, relations: graph.relations });
+  assert.equal(order.length, graph.concepts.length);
+  const pos = Object.fromEntries(order.map((r, i) => [r.concept_id, i]));
+  for (let i = 1; i < order.length; i++) assert.ok(order[i - 1].depth <= order[i].depth, '깊이 오름차순');
+  for (const r of graph.relations.filter((x) => x.type === 'prerequisite')) assert.ok(pos[r.from] < pos[r.to], `${r.from} → ${r.to}`);
 });
 
 test('오늘의 읽기: 이해 완료는 건너뛰고 읽는 중은 이어 읽기', () => {
   const arts = [{ id: 'A', track: 'foundations', concept: 'x' }, { id: 'B', track: 'foundations', concept: 'y' }, { id: 'E', track: 'engineering', concept: 'z' }];
-  const t = core.pickToday({ articles: arts, order: arts.slice(0, 2), progress: { A: { status: 'understood' }, B: { status: 'reading' } }, priorities: [{ concept_id: 'z', final: 70 }] });
+  const t = core.pickToday({ articles: arts, order: arts.slice(0, 2), progress: { A: { status: 'understood' }, B: { status: 'reading' } }, conceptRank: [{ concept_id: 'z' }] });
   assert.equal(t.foundations[0].article.id, 'B');
   assert.equal(t.foundations[0].reason, '이어 읽기');
   assert.equal(t.engineering[0].article.id, 'E');
+  assert.equal(t.engineering[0].reason, '학습 순서상 다음');
 });
 
 test('검색: 한글·영문·별칭·공백 무시', () => {
@@ -221,20 +201,6 @@ test('KST 날짜·요일 계산', () => {
   const d = core.dateInTZ(new Date('2026-11-22T16:30:00Z'), 'Asia/Seoul'); // KST 11/23 01:30 (월)
   assert.equal(d.ymd, '2026-11-23');
   assert.equal(d.weekday, 1);
-});
-
-test('공고 매칭: 더 긴 별칭 안의 짧은 일치는 버림(최장 일치)', () => {
-  const concepts = loadContent().graph.concepts;
-  const m = core.matchJobText('자격요건\n- PostgreSQL 쿼리 최적화 경험\n우대사항\n- Knowledge Graph 경험\n- 그래프 이론 기반 경로 탐색', concepts).map((x) => x.concept_id).sort();
-  assert.deepEqual(m, ['btree-index', 'graph-theory', 'ontology-kg']);
-});
-
-test('공고 매칭: "필수"가 들어간 글머리표 줄은 섹션 제목으로 오인하지 않음', () => {
-  const concepts = loadContent().graph.concepts;
-  const m = core.matchJobText('우대사항\n- RAG 경험 필수는 아님\n- PostgreSQL 경험', concepts);
-  const by = Object.fromEntries(m.map((x) => [x.concept_id, x.requirement_type]));
-  assert.equal(by['rag-retrieval-eval'], 'preferred');
-  assert.equal(by['btree-index'], 'preferred');
 });
 
 test('간격 복습: 맞힘은 상자 상승, 틀림은 0으로, 기한 지난 카드만 복습 대상', () => {

@@ -15,7 +15,6 @@
     "상태 머신, 업무 흐름, 간격 반복, PageRank, 언어 모델과의 관계를 설명할 수 있다."
   ],
   "prerequisites": ["확률, 조건부확률, 확률분포(STAT-PROB-001)", "행렬과 선형변환(MATH-LA-002)"],
-  "roles": ["Data Analyst", "AI Native Developer"],
   "tags": ["확률", "마르코프 연쇄", "전이 행렬", "정상 분포", "다리 놓기"],
   "status": "published",
   "version": 2,
@@ -223,7 +222,7 @@ $$
 - **수렴 조건:** 서로 오갈 수 없는 상태 묶음이 있거나 주기가 있으면 정상 분포로 수렴하지 않을 수 있다.
 - **해석:** 정상 분포는 "아주 오래 지난 뒤의 비율"이지 내일 확률이 아니다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 2상태 연쇄에서 A → B 확률 0.2, B → A 확률 0.3이다. 정상 분포는?</summary>
 

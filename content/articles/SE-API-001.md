@@ -15,7 +15,6 @@
     "멱등성, 버전 관리, 인증·권한, 속도 제한을 API 설계에 반영할 수 있다."
   ],
   "prerequisites": ["네트워크와 HTTP 기초(CS-NET-001)", "관계형 데이터 모델링(DE-MODEL-001)"],
-  "roles": ["AI Native Developer", "FDE", "Data Engineer"],
   "tags": ["API", "REST", "HTTP", "설계", "페이지네이션"],
   "status": "published",
   "version": 1,
@@ -224,7 +223,7 @@ API 설계는 표 하나로 정리하면 검토가 쉽다: 엔드포인트, 메�
 - **과도한 세분화:** 화면 하나에 API 20번 호출이 필요하면 RTT가 쌓인다(CS-NET-001). 화면 단위 묶음 API를 둘 수 있다.
 - **버전 남발:** 버전이 많으면 유지보수 비용이 커진다. 깨지 않는 변경을 기본으로 한다.
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. PUT과 PATCH의 차이와 각각의 멱등성은?</summary>
 

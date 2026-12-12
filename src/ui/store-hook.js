@@ -2,7 +2,6 @@
 import { useSyncExternalStore } from 'react';
 import { createStore } from '../store.js';
 import { detectServer, serverStateDoc } from '../server.js';
-import { computePriorities } from '../core.js';
 import { KB } from './data.js';
 
 export const store = createStore();
@@ -43,4 +42,3 @@ export function statusByConcept() {
   }
   return r;
 }
-export const priorities = () => computePriorities({ concepts: KB.concepts, relations: KB.relations, roles: KB.roles, selectedRoles: store.state.settings.selected_roles, statusByConcept: statusByConcept(), evidence: store.state.evidence, manual: store.state.manualPriority });

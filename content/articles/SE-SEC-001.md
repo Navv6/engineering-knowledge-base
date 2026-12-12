@@ -15,7 +15,6 @@
     "LLM 기능에서 생기는 프롬프트 주입 위험과 방어의 기본을 말할 수 있다."
   ],
   "prerequisites": ["REST API 설계(SE-API-001)", "네트워크와 HTTP 기초(CS-NET-001)"],
-  "roles": ["AI Native Developer", "FDE", "Data Engineer"],
   "tags": ["보안", "OWASP", "인젝션", "XSS", "접근 제어"],
   "status": "published",
   "version": 2,
@@ -221,7 +220,7 @@ DeepVi는 뉴스 답변에 기사 제목·날짜·링크를 출처로 붙였다(
 - **오해: 프롬프트로 "지시를 무시하지 마"라고 쓰면 주입이 막힌다.** 지시만으로는 완전히 막을 수 없다. 권한 제한과 출력 검증이 필요하다.
 - **보안과 편의의 균형:** 지나친 통제는 사람들이 우회로(엑셀을 메일로 주고받기)를 만들게 한다. 현장 흐름을 해치지 않는 설계가 오히려 안전하다(PE-FDE-001).
 
-## 12. 이해 확인 및 면접 질문
+## 12. 이해 확인
 
 <details class="qa" data-type="concept"><summary>Q1. 매개변수화된 쿼리가 SQL 인젝션을 막는 원리는?</summary>
 
