@@ -6,7 +6,7 @@ import { useLearning, statusByConcept } from '../store-hook.js';
 import { href } from '../router.js';
 import { Tabs, PageHead, DiscChip, StatusPill, artHref } from '../components.jsx';
 
-const GROUPS = [['foundations', '기초 학문', '모든 분야의 바탕. 선행 관계가 깊다'], ['engineering', '실무 기술', '직무에서 바로 쓰는 기술'], ['domain', '도메인', '공학 밖 현장과 학습 분야']];
+const GROUPS = [['foundations', '기초 학문', '모든 분야의 바탕. 선행 관계가 깊다'], ['engineering', '실무 기술', '시스템을 만들고 운영할 때 쓰는 기술'], ['domain', '도메인', '공학 밖 현장과 학습 분야']];
 
 function Ring({ value, total }) {
   const r = 18, C = 2 * Math.PI * r, p = total ? value / total : 0;
@@ -52,7 +52,7 @@ function ExploreDetail({ id, onPick, stc }) {
     <p className="eyebrow"><DiscChip d={c.discipline} /> <span className="muted small">{(KB.DEPTH[id] || 0) + 1}단계</span></p>
     <h2>{c.title_ko}</h2><p className="en">{c.title_en}</p>
     {a ? <p><StatusPill st={stc[id]} /> <a className="btn small" href={artHref(a.id)}>책 펼치기</a></p> : <p className="muted">책 준비 중{c.planned_article ? ` (${c.planned_article})` : ''}</p>}
-    <h3>학습 경로 <small className="muted">{path.length ? `선행 ${path.length}개 · 책 ${pathArts.length}권 중 ${doneN}권 이해` : '선행 개념 없음, 바로 읽을 수 있습니다'}</small></h3>
+    <h3>학습 경로 <small className="muted">{path.length ? `선행 ${path.length}개 · 책 ${pathArts.length}편 중 ${doneN}편 이해` : '선행 개념 없음, 바로 읽을 수 있습니다'}</small></h3>
     {nextUp ? <p className="small">다음에 읽을 것: <a href={artHref(KB.FIRST_ART[nextUp].id)}>{KB.CON[nextUp].title_ko}</a></p> : null}
     {path.length ? <ol className="ex-path">{path.map((x) => <li key={x} className={stc[x] === 'understood' ? 'done' : ''}><Pick cid={x} /> {KB.FIRST_ART[x] ? <StatusPill st={stc[x]} /> : <span className="pill ghost">준비 중</span>} <small className="muted">{(KB.DEPTH[x] || 0) + 1}단계</small></li>)}<li className="here"><b>{c.title_ko}</b></li></ol> : null}
     <dl className="kv"><dt>바로 위 선행</dt><dd><Chips ids={nb.prerequisites} /></dd><dt>다음에 배울 개념</dt><dd><Chips ids={nb.next} /></dd><dt>응용</dt><dd><Chips ids={nb.applications} /></dd><dt>관련</dt><dd><Chips ids={[...nb.related, ...nb.appliedFrom]} /></dd></dl>
@@ -84,7 +84,7 @@ function Explore() {
     return <details key={d} className="ex-disc" data-disc={d} open>
       <summary><i className="dot" style={{ background: `var(${DISCIPLINE_COLOR[d]})` }} /><b>{KB.disciplines[d].ko}</b><span className="muted small">이해 {done} / 책 {withArt} / 개념 {cs.length}</span><span className="ex-bar" aria-hidden="true"><i style={{ width: `${withArt ? Math.round((done / withArt) * 100) : 0}%` }} /></span></summary>
       <ul className="ex-items">{vis.map((c) => <li key={c.id} data-cid={c.id} data-planned={KB.FIRST_ART[c.id] ? undefined : '1'}>
-        <button type="button" className="ex-item" data-cid={c.id} aria-pressed={sel === c.id} onClick={() => pick(c.id, true)}><span className="ex-t">{c.title_ko}</span><span className="ex-meta">{KB.FIRST_ART[c.id] ? <StatusPill st={stc[c.id]} /> : <span className="pill ghost">준비 중</span>}<small className="muted">단계 {KB.DEPTH[c.id]}</small></span></button>
+        <button type="button" className="ex-item" data-cid={c.id} aria-pressed={sel === c.id} onClick={() => pick(c.id, true)}><span className="ex-t">{c.title_ko}</span><span className="ex-meta">{KB.FIRST_ART[c.id] ? <StatusPill st={stc[c.id]} /> : <span className="pill ghost">준비 중</span>}<small className="muted">{(KB.DEPTH[c.id] || 0) + 1}단계</small></span></button>
       </li>)}</ul>
     </details>;
   });
@@ -124,7 +124,7 @@ export function FieldPage({ d }) {
   const withArt = all.filter((c) => KB.FIRST_ART[c.id]).length;
   const done = all.filter((c) => stc[c.id] === 'understood').length;
   return <div className="field-page" style={{ '--dc': `var(${DISCIPLINE_COLOR[d]})` }}>
-    <PageHead eyebrow={<a href={href('/map')}>← 지도</a>} title={`${disc.ko} 노선`} lede={`${disc.en} · 개념 ${all.length}개 · 책 ${withArt}권 · 이해 ${done}권. 정거장은 ${declared.length ? '단계(입문 → 자격 수준 → 전문가 수준)' : '선행 깊이'} 순서이고, 환승 표시는 다른 분야와 이어진 개념입니다.`} />
+    <PageHead eyebrow={<a href={href('/map')}>← 지도</a>} title={`${disc.ko} 노선`} lede={`${disc.en} · 개념 ${all.length}개 · 책 ${withArt}편 · 이해 ${done}편. 정거장은 ${declared.length ? '단계(입문 → 자격 수준 → 전문가 수준)' : '선행 깊이'} 순서이고, 환승 표시는 다른 분야와 이어진 개념입니다.`} />
     <ul className="line-legend small muted"><li><i className="st done" />이해</li><li><i className="st open" />책 있음</li><li><i className="st plan" />준비 중</li></ul>
     {subs.map((sf) => {
       const cs = all.filter((c) => (c.subfield || '') === sf).sort((x, y) => (x.stage || 1) - (y.stage || 1) || (KB.DEPTH[x.id] || 0) - (KB.DEPTH[y.id] || 0) || x.title_ko.localeCompare(y.title_ko, 'ko'));

@@ -342,7 +342,7 @@ await check('검색: 한글·영문·별칭·띄어쓰기 무시', async () => {
   assert((await q('없는주제xyz')).length === 0, '무관 검색 결과');
   await page.fill('#lib-q', ''); await page.click('.tab[href="#/library/engineering"]');
   await page.waitForFunction(() => location.hash === '#/library/engineering');
-  await page.waitForFunction((n) => document.querySelector('#lib-count')?.textContent.startsWith(`${n}권`), await page.evaluate(() => window.__ekb.KB.ARTICLES.filter((a) => a.track === 'engineering').length));
+  await page.waitForFunction((n) => document.querySelector('#lib-count')?.textContent.startsWith(`${n}편`), await page.evaluate(() => window.__ekb.KB.ARTICLES.filter((a) => a.track === 'engineering').length));
   const engN = await page.evaluate(() => window.__ekb.KB.articles.filter((a) => a.track === 'engineering' && a.status === 'published').length);
   assert((await page.$$('#lib-results .card')).length === engN, '트랙 필터');
   await page.click('.tab[href="#/library"]'); await page.check('#lib-bm');
@@ -429,7 +429,7 @@ await check('기술 동향: 기준일·유효기간 표시, 설명집 연결, �
   assert(await page.locator('.domain-field[data-disc="IND"]').count() === 0, '분야 고정이 안 됨');
   await page.click('.tab[href="#/library/trends"]');
   const nTr = await page.evaluate(() => window.__ekb.KB.ARTICLES.filter((a) => a.track === 'trends').length);
-  await page.waitForFunction((n) => document.querySelector('#lib-count')?.textContent.startsWith(`${n}권`), nTr);
+  await page.waitForFunction((n) => document.querySelector('#lib-count')?.textContent.startsWith(`${n}편`), nTr);
   await page.goto(`${BASE}#/`);
   await page.waitForSelector('.brief-today');
   await page.goto(`${BASE}#a-TREND-DB-001`);
@@ -496,7 +496,7 @@ await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설�
   await page.reload(); // 앞 테스트의 검색어·북마크 필터(메모리 상태) 초기화
   await page.waitForSelector('#lib-q');
   await page.fill('#lib-q', 'ERP');
-  await page.waitForFunction(() => /^\d+권/.test(document.querySelector('#lib-count')?.textContent || ''));
+  await page.waitForFunction(() => /^\d+편/.test(document.querySelector('#lib-count')?.textContent || ''));
   const ids = await page.$$eval('#lib-results .card', (els) => els.map((e) => e.dataset.id));
   assert(ids.length >= 1 && ids.some((t) => t.includes('IND-ERP-001')), `서재 검색 결과 ${ids.join(',')}`);
   await page.fill('#lib-q', '');
@@ -900,8 +900,9 @@ await check('카드뉴스: 이번 주 묶음이 오늘 화면 맨 위에 카드�
   await b.page.clock.setFixedTime(new Date('2026-12-13T03:00:00Z'));
   await b.page.goto(BASE);
   await b.page.waitForSelector('.nw .nw-card');
-  const firstSection = await b.page.evaluate(() => document.querySelector('main .home > *')?.className);
-  assert(firstSection === 'nw', `카드뉴스가 맨 위가 아님: ${firstSection}`);
+  // 첫 구획(.home-top)에 오늘 꺼낼 책 배너와 카드뉴스가 나란히 놓인다
+  const firstSection = await b.page.evaluate(() => { const f = document.querySelector('main .home > *'); return [f?.className, !!f?.querySelector('.hero-book'), !!f?.querySelector(':scope > .nw')]; });
+  assert(firstSection[0] === 'home-top' && firstSection[1] && firstSection[2], `카드뉴스가 첫 구획에 없음: ${firstSection}`);
   const n = await b.page.locator('.nw-strip > .nw-card').count();
   assert(n === 6, `카드 수(표지+본문 3+이어 읽기+출처) ${n}`);
   assert((await b.page.textContent('.nw-count')).trim() === '1 / 6', await b.page.textContent('.nw-count'));

@@ -6,33 +6,55 @@ import { KB, TZ, DAYS, FOUNDATION_DISC, TRACK_KO, notePlacement } from '../data.
 import { useLearning, prog } from '../store-hook.js';
 import { href } from '../router.js';
 import { ShelfOverview, ShelfIndex, ShelfLegend, shelfTree, CATEGORY_OF, pullBook } from '../Bookshelf.jsx';
-import { StatusPill, Minutes, ArticleDisc, BriefBadge, Html, artHref } from '../components.jsx';
+import { ArticleDisc, BriefBadge, Html, artHref } from '../components.jsx';
 import { NewsStrip } from '../News.jsx';
 
 let lastSel = null; let lastCats = null; // 홈을 다시 열어도 고른 분야·펼친 분류 유지
 
 const fmtDue = (iso) => { const d = Math.round((Date.parse(iso) - Date.now()) / 86400000); return d <= 0 ? '오늘' : `${d}일 뒤`; };
 
-/** 오늘 꺼낼 책. 누르면 그 분야 서가를 펼치고 같은 책을 선반에서 꺼낸다 */
-function TodayBook({ x, lane, primary, onOpen }) { // onOpen: 그 분야 목차를 펼친다
+/** 서재에서 같은 책을 꺼내 보여 준다(그 분야 목차를 펼치고 책등을 뽑는 움직임) */
+function showOnShelf(e, a, onOpen) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  flushSync(() => onOpen(KB.CON[a.concept].discipline));
+  const spine = document.querySelector(`.spine[data-id="${a.id}"]`);
+  if (!spine) { location.hash = `/a/${a.id}`; return; }
+  spine.scrollIntoView({ block: 'center', behavior: 'instant' });
+  pullBook(spine, a.id);
+}
+
+/** 오늘의 책 배너: 제목·학습 목표·읽기 버튼, 오른쪽에 이 책의 목차 노선 */
+function HeroBook({ x, lane, dateText, onOpen }) {
   const a = x.article;
   const d = KB.CON[a.concept].discipline;
-  return <article className={`today-book${primary ? ' primary' : ''}`} data-id={a.id} style={{ '--dc': `var(${DISCIPLINE_COLOR[d]})` }}>
-    <div className="today-body">
-      <p className="eyebrow">{lane} · {x.reason}</p>
-      <h3><a href={artHref(a.id)} onClick={(e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault();
-        flushSync(() => onOpen(d));
-        const spine = document.querySelector(`.spine[data-id="${a.id}"]`);
-        if (!spine) { location.hash = `/a/${a.id}`; return; }
-        spine.scrollIntoView({ block: 'center', behavior: 'instant' });
-        pullBook(spine, a.id);
-      }}>{a.title}</a></h3>
-      <p className="en">{a.title_en}</p>
-      <div className="chips"><ArticleDisc a={a} /><span className="chip">{a.difficulty}</span><Minutes a={a} /><StatusPill st={prog(a.id).status} /></div>
-      {primary ? <Html className="summary small" html={a.summaryHtml} /> : null}
+  const reading = prog(a.id).status === 'reading';
+  const toc = (a.toc || []).slice(0, 9);
+  return <article className="today-book hero-book" data-id={a.id}>
+    <div className="hero-copy">
+      <p className="hero-eyebrow"><span>{dateText}</span><span aria-hidden="true">|</span><span>{lane} · {KB.disciplines[d].ko} · {a.difficulty}</span></p>
+      <h2 className="hero-title"><a href={artHref(a.id)}>{a.title}</a></h2>
+      <p className="hero-en">{a.title_en}</p>
+      <p className="hero-obj">{a.objectives?.[0] || x.reason}</p>
+      <div className="hero-actions">
+        <a className="hero-cta" href={artHref(a.id)}>{reading ? '이어 읽기' : '읽기 시작'}<span aria-hidden="true">→</span></a>
+        <a className="hero-link" href={artHref(a.id)} onClick={(e) => showOnShelf(e, a, onOpen)}>서재에서 위치 보기</a>
+        <span className="hero-meta">{a.reading_minutes}분 · {x.reason}</span>
+      </div>
     </div>
+    {toc.length ? <ol className="hero-toc" aria-hidden="true">{toc.map((s) => <li key={s.id}><b>{String(s.num).padStart(2, '0')}</b>{s.text.replace(/\s*\(.*?\)\s*$/, '')}</li>)}</ol> : null}
+  </article>;
+}
+
+/** 배너 아래: 오늘 함께 꺼낸 다음 책 */
+function NextBook({ x, lane, onOpen }) {
+  const a = x.article;
+  const d = KB.CON[a.concept].discipline;
+  return <article className="today-book next-book" data-id={a.id} style={{ '--dc': `var(${DISCIPLINE_COLOR[d]})` }}>
+    <span className="next-k">함께 꺼낸 책 · {lane}</span>
+    <h3><a href={artHref(a.id)}>{a.title}</a></h3>
+    <span className="next-meta"><ArticleDisc a={a} /> {a.difficulty} · {a.reading_minutes}분</span>
+    <a className="next-go" href={artHref(a.id)} onClick={(e) => showOnShelf(e, a, onOpen)} aria-label={`${a.title} 서재에서 위치 보기`}>→</a>
   </article>;
 }
 
@@ -60,7 +82,7 @@ function Bookmarks() {
         <span className="muted small">{p.status === 'reading' ? '읽는 중' : '책갈피'}{p.last_read_at ? ` · ${new Date(p.last_read_at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} 읽음` : ''}</span>
       </li>;
     })}</ul> : <p className="muted small">아직 꽂아 둔 책갈피가 없습니다. 글을 열고 "책갈피"를 누르거나 상태를 "읽는 중"으로 두면 여기에서 이어 읽을 수 있습니다.</p>}
-    {list.length > 6 ? <p className="small"><a href={href('/library?bm=1')}>책갈피 {list.length}권 모두 보기</a></p> : null}
+    {list.length > 6 ? <p className="small"><a href={href('/library?bm=1')}>책갈피 {list.length}편 모두 보기</a></p> : null}
   </section>;
 }
 
@@ -87,29 +109,29 @@ export function Home() {
   const plannedF = KB.concepts.filter((c) => !KB.FIRST_ART[c.id] && FOUNDATION_DISC.includes(c.discipline)).sort((a, b) => KB.DEPTH[a.id] - KB.DEPTH[b.id]).slice(0, 3);
   const plannedE = KB.CONCEPT_ORDER.filter((r) => !KB.FIRST_ART[r.concept_id] && !FOUNDATION_DISC.includes(KB.CON[r.concept_id].discipline) && !KB.DOMAIN_DISC.includes(KB.CON[r.concept_id].discipline)).slice(0, 3);
   const auto = KB.automation || {};
+  // 새로 꽂힌 책: 옆 칸(최신 기술 동향·도메인 노트)에 이미 나온 글은 빼서 같은 글이 두 번 보이지 않게
+  const shownElsewhere = new Set([KB.BRIEFS[0]?.id, KB.NOTES[0]?.id]);
+  const fresh = last ? last.created.filter((id) => KB.ART[id] && !shownElsewhere.has(id)) : [];
 
   return <div className="home">
-    <NewsStrip />
-    <section className="home-hero" aria-labelledby="today-h">
-      <div className="hero-main">
-        <p className="eyebrow mono">{ymd} ({DAYS[weekday]})</p>
-        <h1 id="today-h">오늘 꺼낼 책</h1>
-        <p className="lede">기초 {st.daily_foundation_count}권과 실무 {st.daily_engineering_count}권을 각자의 순서로 골랐습니다.</p>
-        <div className="today-books">
-          {picks.map(([x, lane], i) => <TodayBook key={x.article.id} x={x} lane={lane} primary={i === 0} onOpen={onSelect} />)}
-          {!picks.length ? <p className="empty">서재의 책을 모두 이해 완료로 표시했습니다. 새 책이 꽂히면 여기에 나타납니다.</p> : null}
-        </div>
+    <section className="home-top" aria-labelledby="today-h">
+      <div className="hero-col">
+        <h1 id="today-h" className="sr-only">오늘 꺼낼 책</h1>
+        {picks.length ? <HeroBook x={picks[0][0]} lane={picks[0][1]} dateText={`${ymd.slice(5).replace('-', '.')} (${DAYS[weekday]}) 오늘 꺼낼 책`} onOpen={onSelect} />
+          : <div className="hero-book hero-empty"><div className="hero-copy"><p className="hero-eyebrow"><span>오늘 꺼낼 책</span></p><h2 className="hero-title">서재의 책을 모두 이해했습니다</h2><p className="hero-obj">새 책이 꽂히면 여기에 나타납니다.</p></div></div>}
+        {picks.slice(1).map(([x, lane]) => <NextBook key={x.article.id} x={x} lane={lane} onOpen={onSelect} />)}
       </div>
-      <aside className="hero-side" aria-label="내 학습 요약">
-        <div className="stat"><span className="stat-k">이해 완료</span><b className="stat-v">{done}<small>/ {KB.ARTICLES.length}권</small></b><span className="meter" aria-hidden="true"><i style={{ width: `${(done / Math.max(1, KB.ARTICLES.length)) * 100}%` }} /></span></div>
-        <ReviewStat />
-        <Bookmarks />
-      </aside>
+      <NewsStrip compact />
+    </section>
+    <section className="home-stats" aria-label="내 학습 요약">
+      <div className="stat"><span className="stat-k">이해 완료</span><b className="stat-v">{done}<small>/ {KB.ARTICLES.length}편</small></b><span className="meter" aria-hidden="true"><i style={{ width: `${(done / Math.max(1, KB.ARTICLES.length)) * 100}%` }} /></span></div>
+      <ReviewStat />
+      <Bookmarks />
     </section>
 
     <section className="library-wall" aria-labelledby="wall-h">
       <div className="wall-head">
-        <h2 id="wall-h">서재 <small>개념 {KB.concepts.length}개 · 공개 {totalPub}권 · 분야 {KB.DISC_ORDER.length}개</small></h2>
+        <h2 id="wall-h">서재 <small>개념 {KB.concepts.length}개 · 글이 있는 개념 {totalPub}개 · 분야 {KB.DISC_ORDER.length}개</small></h2>
       </div>
       <div className="wall-sub">
         <p className="muted small">분류를 누르면 분야가 펼쳐지고, 분야를 누르면 아래에 학습 순서 목차가 나옵니다.</p>
@@ -120,18 +142,18 @@ export function Home() {
     </section>
 
     <section className="home-grid" aria-label="새 소식">
-      {last ? <div className="news new-in"><h2>새로 꽂힌 책 <small className="mono">{String(last.started_at).slice(0, 10)}</small></h2><ul className="plain-list">{last.created.filter((id) => KB.ART[id]).map((id) => <li key={id}><a href={artHref(id)}>{KB.ART[id].title}</a> <span className="muted small">{TRACK_KO[KB.ART[id].track]}</span></li>)}</ul></div> : null}
+      {fresh.length ? <div className="news new-in"><h2>새로 꽂힌 책 <small className="mono">{String(last.started_at).slice(0, 10)}</small></h2><ul className="plain-list">{fresh.map((id) => <li key={id}><a href={artHref(id)}>{KB.ART[id].title}</a> <span className="muted small">{TRACK_KO[KB.ART[id].track]}</span></li>)}</ul></div> : null}
       {KB.BRIEFS.length ? <div className="news brief-today"><h2>최신 기술 동향 <small><a href={href('/library/trends')}>전체</a></small></h2><h3><a href={artHref(KB.BRIEFS[0].id)}>{KB.BRIEFS[0].title}</a></h3><div className="chips"><BriefBadge a={KB.BRIEFS[0]} /></div><Html className="prose small" html={KB.BRIEFS[0].summaryHtml} /></div> : null}
       {KB.NOTES.length ? <div className="news"><h2>최근 도메인 노트 <small><a href={href('/library/domain')}>전체</a></small></h2><h3><a href={artHref(KB.NOTES[0].id)}>{KB.NOTES[0].title}</a></h3><div className="chips"><ArticleDisc a={KB.NOTES[0]} />{notePlacement(KB.NOTES[0]).chapter ? <span className="chip">{notePlacement(KB.NOTES[0]).chapter}</span> : null}</div><Html className="prose small" html={KB.NOTES[0].summaryHtml} /></div> : null}
       <div className="news queue"><h2>입고 예정 <small>아직 쓰지 않은 책</small></h2>
         <p className="muted small">{auto.status === 'connected' ? `예약 실행(${auto.schedule_text})이 선행 관계 순서로 다음 책을 쓰고, 검증을 통과하면 서재에 꽂습니다.` : '자동 작성이 연결되어 있지 않습니다. 아래는 선행 관계 순서로 계산한 다음 순서입니다.'}</p>
-        <div className="queue-cols"><ol>{plannedF.map((c) => <li key={c.id}>{c.title_ko} <span className="mono muted small">{c.planned_article || ''}</span></li>)}</ol><ol>{plannedE.map((r) => <li key={r.concept_id}>{KB.CON[r.concept_id].title_ko}</li>)}</ol></div>
+        <ol className="queue-list">{[...plannedF.map((c) => [c.id, '기초']), ...plannedE.map((r) => [r.concept_id, '실무'])].map(([id, k]) => <li key={id}>{KB.CON[id].title_ko} <span className="muted small">{k}</span></li>)}</ol>
       </div>
     </section>
 
     <section className={`review weekly ${isReviewDay ? 'is-day' : ''}`} aria-labelledby="weekly-h">
       <h2 id="weekly-h">주간 복습 <small>{isReviewDay ? '오늘이 복습 요일입니다' : `복습 요일: ${DAYS[st.weekly_review_day]}요일`}</small></h2>
-      {review.length ? <p className="small">최근 7일 안에 읽었거나 복습 필요로 표시한 책 {review.length}권 · <a href={href('/review/weekly')}>요약 다시 보기</a></p>
+      {review.length ? <p className="small">최근 7일 안에 읽었거나 복습 필요로 표시한 책 {review.length}편 · <a href={href('/review/weekly')}>요약 다시 보기</a></p>
         : <p className="muted small">최근 7일 안에 읽었거나 복습 필요로 표시한 책이 없습니다. 책을 열면 읽은 기록이 남습니다.</p>}
     </section>
   </div>;

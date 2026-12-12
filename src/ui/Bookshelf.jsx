@@ -66,7 +66,7 @@ function Cells({ items, todayIds }) {
     data-ribbon={x.ribbon || undefined} style={{ '--c': dcol(x.d) }} />)}</span>;
 }
 const Count = ({ g }) => <span className="ov-count mono">{g.pub}/{g.n}{g.und ? <> · 이해 {g.und}</> : null}</span>;
-const SrDesc = ({ g }) => <span className="sr-only">: 개념 {g.n}개 중 공개 {g.pub}권, 이해 {g.und}권</span>;
+const SrDesc = ({ g }) => <span className="sr-only">: 개념 {g.n}개 중 공개 {g.pub}편, 이해 {g.und}편</span>;
 
 function Face({ g, cat, todayIds, open }) {
   const name = <b className="ov-name">{cat ? <span className="chev" aria-hidden="true">{open ? '▾' : '▸'}</span> : null}{g.label}</b>;
@@ -99,7 +99,7 @@ export function ShelfIndex({ g, todayIds }) {
   return <section className="shelf-index" aria-labelledby="six-h" data-shelf={d} style={{ '--c': g.color }}>
     <div className="shelf-head">
       <h3 id="six-h">{g.label} <span className="muted">학습 순서</span></h3>
-      <span className="muted small">개념 {g.n}개 · 공개 {g.pub}권 · 이해 {g.und}권{g.n - g.pub ? ` · 준비 중 ${g.n - g.pub}` : ''}</span>
+      <span className="muted small">개념 {g.n}개 · 공개 {g.pub}편 · 이해 {g.und}편{g.n - g.pub ? ` · 준비 중 ${g.n - g.pub}` : ''}</span>
       <a className="small shelf-more" href={href(`/field/${d}`)}>{g.label} 노선 보기</a>
     </div>
     <ol className="ix">

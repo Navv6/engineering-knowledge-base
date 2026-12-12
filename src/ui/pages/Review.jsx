@@ -58,7 +58,7 @@ function Weekly() {
   const review = weeklyReview({ articles: KB.ARTICLES, progress: s.progress, now: new Date() });
   return <>
     <p className="lede small">최근 7일 안에 읽었거나 "복습 필요"로 표시한 책의 핵심 요약과 다음 개념입니다. 복습 요일: {DAYS[s.settings.weekly_review_day]}요일.</p>
-    {review.length ? review.map((a) => <details key={a.id} className="review-item"><summary><span className="mono id">{a.id}</span> {a.title} <StatusPill st={prog(a.id).status} /></summary>
+    {review.length ? review.map((a) => <details key={a.id} className="review-item"><summary><span className="ri-t">{a.title}</span> <StatusPill st={prog(a.id).status} /></summary>
       <Html className="prose small" html={a.summaryHtml} />
       <p><a href={artHref(a.id)}>책 펼치기</a> · 연결: {neighbors(a.concept, KB.relations).next.map((x, i) => <span key={x}>{i ? ', ' : ''}<ConceptLink cid={x} /></span>)}{neighbors(a.concept, KB.relations).next.length ? '' : '없음'}</p>
     </details>) : <p className="empty">최근 7일 안에 읽었거나 복습 필요로 표시한 책이 없습니다. 책을 열면 읽은 기록이 남고, 여기에서 핵심 요약과 다음 개념을 다시 볼 수 있습니다.</p>}

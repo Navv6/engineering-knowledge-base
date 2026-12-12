@@ -43,7 +43,7 @@ function AllView({ arts }) {
   // 분야 안에서는 설명집(학습 순서)이 먼저, 기술 동향 브리프는 뒤에
   const by = KB.DISC_ORDER.map((d) => [d, arts.filter((a) => KB.CON[a.concept].discipline === d).sort((x, y) => Number(x.track === 'trends') - Number(y.track === 'trends'))]).filter(([, xs]) => xs.length);
   return <div id="lib-results" className="row-groups">{by.map(([d, xs]) => <section key={d} className="row-group" style={{ '--dc': `var(${DISCIPLINE_COLOR[d]})` }}>
-    <GroupHead title={KB.disciplines[d].ko} sub={`${xs.length}권 · ${mins(xs)}분`} />
+    <GroupHead title={KB.disciplines[d].ko} sub={`${xs.length}편 · ${mins(xs)}분`} />
     <ol className="rows">{xs.map((a, i) => <ArticleRow key={a.id} a={a} n={i + 1} />)}</ol>
   </section>)}</div>;
 }
@@ -69,7 +69,7 @@ function StepsView({ arts, disc, plain, track }) {
     if (!blocks.length) return null;
     const xs = arts.filter((a) => KB.CON[a.concept].discipline === d);
     return <section key={d} className="row-group" style={{ '--dc': `var(${DISCIPLINE_COLOR[d]})` }}>
-      <GroupHead title={KB.disciplines[d].ko} sub={<>{xs.length}권 · {mins(xs)}분 · <a href={href(`/field/${d}`)}>노선 보기</a></>} />{blocks}
+      <GroupHead title={KB.disciplines[d].ko} sub={<>{xs.length}편 · {mins(xs)}분 · <a href={href(`/field/${d}`)}>노선 보기</a></>} />{blocks}
     </section>;
   })}</div>;
 }
@@ -157,7 +157,7 @@ function Finder({ track, initialQ, initialBm, initialDisc, tabs, lede }) {
       <div className="lib-main">
         <div className="lib-head">
           <div><h2>{f.disc ? KB.disciplines[f.disc].ko : SIDE_H[track || '']}</h2>
-            <p className="muted" id="lib-count" aria-live="polite">{res.length}{track === 'domain' ? '편' : '권'} · {total}분{shaped ? ` · ${VIEW_NOTE[track || '']}` : ''}{f.q ? ` · "${f.q}" 검색 결과${KB.fullText ? '' : ' (본문 색인을 불러오는 중, 제목·요약 기준)'}` : ''}</p></div>
+            <p className="muted" id="lib-count" aria-live="polite">{res.length}편 · {total}분{shaped ? ` · ${VIEW_NOTE[track || '']}` : ''}{f.q ? ` · "${f.q}" 검색 결과${KB.fullText ? '' : ' (본문 색인을 불러오는 중, 제목·요약 기준)'}` : ''}</p></div>
           <div className="lib-head-tools">
             <label className="inline small" htmlFor="lib-bm"><input id="lib-bm" type="checkbox" checked={f.bm} onChange={set('bm')} /> 책갈피만</label>
             <button type="button" className="linkish" aria-expanded={more} aria-controls="lib-form" onClick={() => setMore((x) => !x)}>상세 조건 {more ? '−' : '+'}</button>

@@ -94,15 +94,15 @@ export function NewsCards({ n, headId }) {
 }
 
 /** 오늘 화면 맨 위 */
-export function NewsStrip() {
+export function NewsStrip({ compact = false }) {
   const today = dateInTZ(new Date(), TZ).ymd;
   const list = weekNews(today);
   const [sel, setSel] = useState(0);
   const n = list[Math.min(sel, list.length - 1)];
-  return <section className="nw" aria-labelledby="nw-h">
+  return <section className={`nw${compact ? ' nw-compact' : ''}`} aria-labelledby="nw-h">
     <div className="nw-head">
       <h2 id="nw-h">이번 주 소식</h2>
-      {n ? <span className="muted small">{md(n.published_at)} · {NEWS_FIELD_KO[n.field]}</span> : null}
+      {n && !compact ? <span className="muted small">{md(n.published_at)} · {NEWS_FIELD_KO[n.field]}</span> : null}
       <a className="small nw-all" href={href('/news')}>지난 소식</a>
     </div>
     {list.length > 1 ? <div className="nw-tabs" role="tablist" aria-label="이번 주 소식 묶음">
