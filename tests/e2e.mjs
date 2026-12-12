@@ -842,7 +842,7 @@ await check('로그인 전(Access가 /api를 로그인 페이지로 302): 학습
   const href = await b.page.getAttribute('#explain-setup a.login-link', 'href');
   assert(href === `${BASE}api/login?next=${encodeURIComponent('/#/a/CS-ALG-002')}`, href);
   assert((await b.page.textContent('#account-link')) === '로그인 / 가입', '사이드바 로그인 링크');
-  assert((await b.page.textContent('#store-badge')) === '이 브라우저에 저장', '배지');
+  assert(await b.page.locator('#store-badge').count() === 0, '정상 저장인데 배지가 보임');
   await b.page.goto(`${BASE}#/me/account`);
   await b.page.waitForFunction(() => document.getElementById('account-info')?.textContent.includes('로그인한 회원만'));
   assert((await b.page.getAttribute('#account-link', 'href')).endsWith(encodeURIComponent('/#/me/account')), '상단 로그인 링크가 현재 화면으로 갱신되지 않음');
@@ -851,12 +851,13 @@ await check('로그인 전(Access가 /api를 로그인 페이지로 302): 학습
   await b.ctx.close();
 });
 
-await check('서버 동기화: 서버 기록이 더 새로우면 가져오고, 편집은 /api/state로 저장(배지 "계정(동기화)")', async () => {
+await check('서버 동기화: 서버 기록이 더 새로우면 가져오고, 편집은 /api/state로 저장(정상일 때 배지 없음)', async () => {
   const b = await newPage(browser);
   const remote = { v: 1, savedAt: '2099-01-01T00:00:00.000Z', progress: { 'CS-ALG-002': { status: 'understood', notes: '다른 기기 메모', explanation: '' } }, evidence: [], readLog: [], cards: {}, settings: {} };
   const log = await mockServer(b.ctx, { stored: remote });
   await b.page.goto(`${BASE}#a-CS-ALG-002`);
-  await b.page.waitForFunction(() => document.getElementById('store-badge')?.textContent === '계정에 저장');
+  await b.page.waitForFunction(() => window.__ekb.store.mode === 'server');
+  assert(await b.page.locator('#store-badge').count() === 0, '정상 동기화인데 배지가 보임');
   await b.page.waitForFunction(() => document.getElementById('notes')?.value === '다른 기기 메모', null, { timeout: 5000 });
   await b.page.fill('#notes', '이 기기에서 고친 메모');
   await b.page.waitForFunction(() => document.getElementById('notes-state').textContent === '저장됨');
@@ -872,7 +873,7 @@ await check('서버 동기화 실패(PUT 401)는 배지로 알리고 이 브라�
   const b = await newPage(browser);
   await mockServer(b.ctx, { putStatus: 401 });
   await b.page.goto(`${BASE}#a-CS-ALG-002`);
-  await b.page.waitForFunction(() => ['계정에 저장', '동기화 실패'].includes(document.getElementById('store-badge')?.textContent));
+  await b.page.waitForFunction(() => window.__ekb.store.mode === 'server');
   await b.page.fill('#notes', '실패해도 남아야 하는 메모');
   await b.page.waitForFunction(() => document.getElementById('notes-state').textContent === '저장됨');
   await b.page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
@@ -887,7 +888,7 @@ await check('로그인 안 됨(/api/me 401)이면 서버 기능 없이 이 브�
   const log = await mockServer(b.ctx, { meStatus: 401 });
   await b.page.goto(`${BASE}#a-CS-ALG-002`);
   await b.page.waitForSelector('#explain-setup', { state: 'visible' });
-  assert((await b.page.textContent('#store-badge')) === '이 브라우저에 저장', await b.page.textContent('#store-badge'));
+  assert(await b.page.locator('#store-badge').count() === 0, '정상 저장인데 배지가 보임');
   assert(log.puts.length === 0 && log.feedback.length === 0, '서버 호출됨');
   assert(b.errors.length === 0, b.errors.join(' | '));
   await b.ctx.close();

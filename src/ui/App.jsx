@@ -36,16 +36,16 @@ export function BrandMark({ size = 30 }) {
 
 const TITLES = { home: '오늘', news: '소식', library: '서재', map: '지도', field: '분야', review: '복습', me: '설정' };
 
+/** 저장에 문제가 있을 때만 알린다(정상일 때는 아무것도 보이지 않음) */
 function StorageBadge() {
   useStoreVersion();
-  const srv = useServer();
   const m = store.mode;
   const err = m === 'server' && store.syncError;
-  const text = { server: err ? '동기화 실패' : '계정에 저장', local: '이 브라우저에 저장', memory: '저장 안 됨' }[m] || '확인 중';
-  const title = m === 'memory' ? '브라우저 저장소를 쓸 수 없어 새로고침하면 기록이 사라집니다. 나 → 계정·백업에서 내보내기로 백업하세요.'
-    : err ? `서버 저장 실패(${store.syncError}). 이 브라우저에는 저장했습니다. 로그인이 만료되었으면 다시 로그인하세요.`
-      : m === 'local' && srv?.login ? '로그인하면 기기 간 동기화됩니다.' : '';
-  return <a href={href('/me')} id="store-badge" className={`store-badge ${err ? 'memory' : m}`} title={title}>{text}</a>;
+  if (m !== 'memory' && !err) return null;
+  const text = m === 'memory' ? '저장 안 됨' : '동기화 실패';
+  const title = m === 'memory' ? '브라우저 저장소를 쓸 수 없어 새로고침하면 기록이 사라집니다. 사생활 보호 모드나 저장소 차단을 풀어 주세요.'
+    : `서버 저장 실패(${store.syncError}). 이 브라우저에는 저장했습니다. 로그인이 만료되었으면 다시 로그인하세요.`;
+  return <a href={href('/me')} id="store-badge" className="store-badge memory" title={title}>{text}</a>;
 }
 function AccountLink() {
   const srv = useServer();
