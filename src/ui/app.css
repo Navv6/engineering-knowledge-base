@@ -707,3 +707,34 @@ details.qa > :not(summary) { font-family: var(--font-body); }
 /* 좁은 화면에서 파일 선택이 화면 밖으로 밀리지 않게 */
 .row .inline { max-width: 100%; flex-wrap: wrap; }
 .row input[type="file"] { max-width: 100%; }
+
+/* ---------- 질문 게시판(시안, pages/Ask.jsx) ----------
+   홈: 한 줄 소개 + 질문 입력 + 최근 답변 3줄. 목록·상세는 서재 목록·카드뉴스 상세와 같은 모양. */
+.ask-home { margin: 8px 0 32px; padding-top: 28px; border-top: 1px solid var(--text-primary); }
+.ask-lead h2 { margin: 0; font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); letter-spacing: -.02em; word-break: keep-all; }
+.ask-lead p { margin: 6px 0 0; }
+.ask-form { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+.ask-form input, .ask-form textarea { flex: 1 1 320px; min-width: 0; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--text-primary); font: inherit; font-size: 1rem; }
+.ask-form textarea { resize: vertical; }
+.ask-form input:focus, .ask-form textarea:focus { outline: 2px solid var(--accent-primary); outline-offset: 1px; }
+.ask-form .btn { min-height: 50px; padding: 0 22px; font-weight: 650; }
+.ask-form:not(.compact) .btn { align-self: flex-end; }
+.ask-note { flex-basis: 100%; margin: 0; color: var(--text-secondary); }
+.ask-recent { margin-top: 26px; }
+.ask-recent .row-group-h { padding-top: 0; }
+.ask-recent .row-group-h h3 { margin: 0; font-size: 1rem; }
+.ask-row .row-n { font-weight: 700; }
+.ask-row.is-wait .row-sum { -webkit-line-clamp: 1; }
+.home-progress { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 28px; padding: 12px 0; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); }
+.home-progress b { color: var(--text-primary); }
+.home-progress a { margin-left: auto; font-weight: 600; }
+.ask-page .ask-form { margin-bottom: 8px; max-width: 860px; }
+.ask-mock { margin: 8px 0 0; color: var(--text-secondary); }
+.ask-short b { display: block; margin-bottom: 6px; font-family: var(--font-mono); font-size: .76rem; letter-spacing: .08em; }
+.ask-go-card { display: grid; gap: 6px; margin-top: 10px; padding: 16px; border: 1px solid var(--border-subtle); border-left: 3px solid var(--accent-primary); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--text-primary); text-decoration: none; }
+.ask-go-card b { font-size: 1.1rem; line-height: 1.35; }
+.ask-go-card:hover { border-color: var(--accent-primary); }
+.ask-go-card:hover b { text-decoration: underline; }
+.ask-go-cta { margin-top: 4px; font-weight: 650; color: var(--accent-primary); font-size: .9rem; }
+.ask-detail .ask-mock { margin-top: 32px; }
+.ask-row h3 { word-break: keep-all; }

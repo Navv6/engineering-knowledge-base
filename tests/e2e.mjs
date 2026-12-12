@@ -958,6 +958,22 @@ await check('카드뉴스: 홈은 표지 한 장(둘 이상이면 자동 넘김)
   await c.ctx.close();
 });
 
+await check('질문 게시판 시안: #/?mock=ask 홈 질문 영역, #/ask 목록, #/ask/ID 짧은 답·상세·설명집 바로가기', async () => {
+  const b = await newPage(browser);
+  await b.page.goto(`${BASE}#/?mock=ask`);
+  await b.page.waitForSelector('.ask-home .ask-form input');
+  assert(await b.page.locator('.ask-home .ask-row').count() === 3, '최근 답변 3줄');
+  assert(await b.page.locator('.ov-waffle').count() === 0, '시안 홈에 서재 점 격자가 남음');
+  await b.page.click('.ask-home a[href="#/ask"]');
+  await b.page.waitForSelector('.ask-page .ask-row');
+  await b.page.click('.ask-row[data-ask="q-positive-test"] h3 a');
+  await b.page.waitForSelector('.ask-detail .ask-short');
+  assert(await b.page.locator('.ask-detail .mag-sec').count() === 3, '상세 절 3개');
+  assert((await b.page.getAttribute('.ask-go-card', 'href')) === '#/a/STAT-BAYES-001', '설명집 바로가기');
+  assert(b.errors.length === 0, b.errors.join(' | '));
+  await b.ctx.close();
+});
+
 await browser.close();
 server.close();
 console.log(failed ? `E2E 실패 ${failed}건` : `E2E 전체 통과 (${results.length}건)`);

@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { pickToday, weeklyReview, dateInTZ, dueCards, SRS_INTERVALS } from '../../core.js';
 import { KB, TZ, DAYS, FOUNDATION_DISC, TRACK_KO, notePlacement } from '../data.js';
 import { useLearning, prog } from '../store-hook.js';
-import { href } from '../router.js';
+import { href, useRoute } from '../router.js';
 import { ShelfOverview, ShelfIndex, ShelfLegend, shelfTree, CATEGORY_OF } from '../Bookshelf.jsx';
 import { ArticleDisc, BriefBadge, Html, artHref } from '../components.jsx';
 import { NewsStrip } from '../News.jsx';
+import { AskForm, AskRow, answered } from './Ask.jsx';
 import { useAutoplay, PlayToggle } from '../autoplay.jsx';
 
 let lastSel = null; let lastCats = null; // 홈을 다시 열어도 고른 분야·펼친 분류 유지
@@ -88,7 +89,11 @@ export function Home() {
   const { ymd, weekday } = dateInTZ(now, TZ);
   const pick = pickToday({ articles: KB.ARTICLES, order: KB.ORDER, progress: s.progress, conceptRank: KB.CONCEPT_ORDER, foundationCount: st.daily_foundation_count, engineeringCount: st.daily_engineering_count });
   const todayIds = new Set([...pick.foundations, ...pick.engineering].map((x) => x.article.id));
+  const mock = useRoute().query.get('mock') === 'ask'; // 시안: #/?mock=ask 에서만 질문 중심 홈
   const done = KB.ARTICLES.filter((a) => prog(a.id).status === 'understood').length;
+  const dueN = dueCards(s.cards || {}).length;
+  const reading = KB.ARTICLES.filter((a) => prog(a.id).status === 'reading').sort((x, y) => (prog(y.id).last_read_at || '').localeCompare(prog(x.id).last_read_at || ''))[0];
+  const active = done > 0 || dueN > 0 || !!reading; // 기록이 있을 때만 내 진도 한 줄
   const review = weeklyReview({ articles: KB.ARTICLES, progress: s.progress, now });
   const isReviewDay = weekday === st.weekly_review_day;
   const last = (KB.runs || []).find((r) => (r.created || []).length);
@@ -117,6 +122,21 @@ export function Home() {
       </div>
       <NewsStrip />
     </section>
+    {mock ? <>
+    <section className="ask-home" aria-labelledby="ask-h">
+      <div className="ask-lead">
+        <h2 id="ask-h">일상에서 궁금했던 것, 물어보세요</h2>
+        <p className="muted">매일 아침 짧은 답과 자세한 설명을 달고, 더 깊이 읽을 설명집으로 이어 드립니다.</p>
+      </div>
+      <AskForm compact />
+      <div className="ask-recent">
+        <div className="row-group-h"><h3>최근 답변</h3><a className="small" href={href('/ask')}>질문 전체 보기</a></div>
+        <ol className="rows">{answered().slice(0, 3).map((x) => <AskRow key={x.id} x={x} />)}</ol>
+        <p className="ask-mock small">시안: 질문과 답은 화면 구성을 보여 주기 위한 예시입니다.</p>
+      </div>
+    </section>
+    {active ? <p className="home-progress small"><span>이해 완료 <b>{done}</b>편</span><span>오늘 복습 <b>{dueN}</b>문항</span>{reading ? <a href={artHref(reading.id)}>이어 읽기 · {reading.title} →</a> : null}</p> : null}
+    </> : <>
     <section className="home-stats" aria-label="내 학습 요약">
       <div className="stat"><span className="stat-k">이해 완료</span><b className="stat-v">{done}<small>/ {KB.ARTICLES.length}편</small></b><span className="meter" aria-hidden="true"><i style={{ width: `${(done / Math.max(1, KB.ARTICLES.length)) * 100}%` }} /></span></div>
       <ReviewStat />
@@ -150,5 +170,6 @@ export function Home() {
       {review.length ? <p className="small">최근 7일 안에 읽었거나 복습 필요로 표시한 책 {review.length}편 · <a href={href('/review/weekly')}>요약 다시 보기</a></p>
         : <p className="muted small">최근 7일 안에 읽었거나 복습 필요로 표시한 책이 없습니다. 책을 열면 읽은 기록이 남습니다.</p>}
     </section>
+    </>}
   </div>;
 }

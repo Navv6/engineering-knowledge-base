@@ -11,6 +11,7 @@ import { Review } from './pages/Review.jsx';
 import { Me } from './pages/Me.jsx';
 import { MapPage, FieldPage } from './pages/Map.jsx';
 import { NewsPage, NewsArticle } from './News.jsx';
+import { AskPage, AskDetail } from './pages/Ask.jsx';
 
 const NAV = [
   ['home', '오늘', '/', 'M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z'],
@@ -34,7 +35,7 @@ export function BrandMark({ size = 30 }) {
   </svg>;
 }
 
-const TITLES = { home: '오늘', news: '소식', library: '서재', map: '지도', field: '분야', review: '복습', me: '설정' };
+const TITLES = { home: '오늘', news: '소식', ask: '질문', library: '서재', map: '지도', field: '분야', review: '복습', me: '설정' };
 
 function AccountLink() {
   const srv = useServer();
@@ -49,7 +50,7 @@ export function App() {
   const mainRef = useRef(null);
   const first = useRef(true);
   const page = route.page === 'a' ? 'article' : route.page;
-  const navKey = page === 'article' ? 'library' : page === 'field' ? 'map' : page === 'news' ? 'home' : page;
+  const navKey = page === 'article' ? 'library' : page === 'field' ? 'map' : page === 'news' || page === 'ask' ? 'home' : page;
 
   useEffect(() => {
     if (page !== 'article') document.title = `${TITLES[page] || '오늘'} · Curio`;
@@ -63,6 +64,7 @@ export function App() {
       const typing = /input|textarea|select/i.test(document.activeElement?.tagName || '') || document.activeElement?.isContentEditable;
       if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); setPalette((v) => !v); }
       else if (e.key === '/' && !typing) { e.preventDefault(); setPalette(true); }
+      else if (e.key === 'Escape') setPalette(false); // 입력칸에 초점이 가기 전에 Esc를 눌러도 닫힌다
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -75,6 +77,7 @@ export function App() {
   else if (page === 'field') view = <FieldPage d={route.sub} />;
   else if (page === 'review') view = <Review tab={route.sub} />;
   else if (page === 'me') view = <Me />;
+  else if (page === 'ask') view = route.sub ? <AskDetail key={route.sub} id={route.sub} /> : <AskPage />;
   else if (page === 'news') view = route.sub ? <NewsArticle key={route.sub} id={route.sub} /> : <NewsPage />;
   else view = <Home />;
 
