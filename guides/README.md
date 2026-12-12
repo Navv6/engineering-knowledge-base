@@ -7,7 +7,7 @@
 | 담당 | 쓰는 것 | 고칠 수 있는 파일 | 절차서 |
 |---|---|---|---|
 | **Claude** 예약 작업 (매일 05:44 KST) | 공학 설명집: 기초·실무·기술 동향. 보안까지 포함 | `content/articles/`, `content/concepts.json`, `content/runs/`, 공학 문서 대상 검수 요청 처리 | `AUTOMATION.md` |
-| **GPT** 예약 작업 (매일 13:44 KST 권장) | 도메인 노트: 산업·경제·심리·역사·교양·생활 | `content/domain/`, `content/domain-concepts.json`, `content/domain-runs/`, `content/reviews/`(요청 작성), 도메인 노트 대상 검수 요청 처리 | `guides/DOMAIN_AUTOMATION.md` |
+| **GPT** 예약 작업 (매일 13:44 KST 권장) | 도메인 노트: 산업(허브)과 학습 분야(회계·재무, 경제, 경영, 의료·보건, 인문·교양) | `content/domain/`, `content/domain-concepts.json`, `content/domain-runs/`, `content/reviews/`(요청 작성), 도메인 노트 대상 검수 요청 처리 | `guides/DOMAIN_AUTOMATION.md` |
 | 사용자 | 방향 결정, GPT PR 병합, `needs-human` 판단 | 전부 | — |
 
 - 서로 상대 영역의 파일을 고치지 않는다. 상대 영역에서 오류를 발견하면 **검수 요청**을 남긴다(`guides/REVIEWS.md`).
@@ -27,12 +27,19 @@
 
 | discipline | 분야 | 가이드 |
 |---|---|---|
-| `IND` | 산업 도메인(제조·물류·기업 시스템) | `fields/industry.md` |
-| `ECON` | 경제·경영 | `fields/economics-business.md` |
-| `PSY` | 심리·사회 | `fields/psychology-society.md` |
-| `HIST` | 역사 | `fields/history.md` |
-| `GEN` | 교양·기타(과학 교양·문화 등) | `fields/general.md` |
-| `LIFE` | 생활·건강 | `fields/life-health.md` |
+| `IND` | 산업 도메인(현장·업종 허브: 공통·제조·금융·유통·물류·IT·SaaS·공공·의료) | `fields/industry.md` |
+| `ACC` | 회계·재무(재무회계·원가·관리회계·세무·감사·재무관리) | `fields/accounting-finance.md` |
+| `ECON` | 경제(미시·거시, 국제경제·무역) | `fields/economics.md` |
+| `MGT` | 경영(조직·인사, 마케팅, 전략·기업과 사회) | `fields/management.md` |
+| `MED` | 의료·보건(공중보건, 의료 체계·보건행정, 의학 교양, 의료 데이터) — 민감 분야 | `fields/medicine-health.md` |
+| `HUM` | 인문·교양(역사, 철학·사상, 문학, 심리, 과학 교양) | `fields/humanities.md` |
+
+### 산업 노트와 학습 노트 (2026-12-12 사용자 결정)
+
+- **산업 노트(IND)**가 중심이다. 학습 분야(ACC·ECON·MGT·MED·HUM)의 노트는 각자 자기 분야에 쌓이고, 관계 그래프로 산업 노트와 이어진다.
+- 학습 개념에는 `subfield`(세부 분야)와 `stage`(1 입문 · 2 자격 수준 · 3 전문가 수준)가 있다. 노트의 `difficulty`는 단계에 맞춘다(입문 / 중급 / 심화). 각 분야 가이드에 "자격 수준"이 어떤 시험·교재 수준인지 적어 두었다.
+- ACC·ECON·MGT·MED 학습 노트는 `## n. 실무에서는` 절과, 산업 개념으로 가는 `application` 관계가 하나 이상 필요하다(검증기 확인).
+- 출처는 사용자 소장 도서로 한정하지 않고 각 분야의 표준 교재·기준 원문을 쓴다.
 
 여러 분야에 걸치면 **주 분야 하나**를 `discipline`으로 정하고, 보조 분야는 `tags`와 본문 `다른 지식과의 연결` 절에 적는다. 분야를 새로 만들지 말고 가장 가까운 분야에 넣는다. 질문이 계속 쌓이는 분야만 나중에 사용자와 상의해 세분화한다.
 

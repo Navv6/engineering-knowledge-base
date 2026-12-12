@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as core from '../src/core.js';
-import { detectCycles, protectMath, renderArticleBody, validateAll, loadContent } from '../scripts/lib.mjs';
+import { detectCycles, protectMath, renderArticleBody, validateAll, loadContent, planDomainNext } from '../scripts/lib.mjs';
 
 test('IR 지표: 설명집 6장 예제 값과 일치', () => {
   const m = core.irMetrics(['d3', 'd2', 'd8', 'd5', 'd1'], ['d2', 'd5', 'd7'], 5);
@@ -79,7 +79,7 @@ test('콘텐츠 전체 검증 통과 + 중복 문서 생성 거부', () => {
   assert.ok(validateAll(dup).errors.some((e) => e.includes('중복 생성 금지')));
 });
 
-test('도메인 노트: 개념·폴더·트랙 짝 검사, 필수 절, 생활·건강 안내 문구', () => {
+test('도메인 노트: 개념·폴더·트랙 짝 검사, 필수 절, 의료·보건 전문가 안내 문구', () => {
   const content = loadContent();
   const note = content.articles.find((a) => a.meta.id === 'IND-ERP-001');
   assert.ok(note && note.dir === 'domain' && note.meta.track === 'domain');
@@ -91,7 +91,7 @@ test('도메인 노트: 개념·폴더·트랙 짝 검사, 필수 절, 생활·�
   assert.ok(run((c) => { c.articles.find((a) => a.meta.id === 'IND-ERP-001').meta.concept = 'caching'; }).some((e) => e.includes('domain-concepts.json의 개념만')));
   // 필수 절 누락
   assert.ok(run((c) => { const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001'); a.body = a.body.replace('## 4. 확실한 것과 논쟁 중인 것', '## 4. 정리'); }).some((e) => e.includes('확실한 것과 논쟁 중인 것')));
-  // 생활·건강 분야는 전문가 상담 안내가 필요
+  // 의료·보건 분야는 전문가 상담 안내가 필요
   assert.ok(run((c) => { const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001'); a.meta.concept = 'sleep-science'; a.body = a.body.replace(/전문가/g, '담당자'); }).some((e) => e.includes('전문가 상담')));
   // related_articles는 공개 문서만
   assert.ok(run((c) => { c.articles.find((a) => a.meta.id === 'IND-ERP-001').meta.related_articles = ['INT-FILE-001']; }).some((e) => e.includes('공개된 문서가 아님')));
@@ -120,6 +120,42 @@ test('도메인 노트 품질 하한: 새 노트는 오류, 기존 노트(qualit
   // 새 날짜 노트에 플래그를 붙이면 거부
   const abuse = run((c) => { const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001'); a.meta.quality_pending = true; a.meta.created_at = '2026-12-20'; });
   assert.ok(abuse.errors.some((e) => e.includes('quality_pending은')));
+});
+
+test('학습 분야: 세부 분야·단계 필수, 단계↔난이도, 실무 절과 현장(IND) 응용 연결', () => {
+  const content = loadContent();
+  const g = content.graph;
+  for (const d of ['IND', 'ACC', 'ECON', 'MGT', 'MED', 'HUM']) assert.ok(g.domainDisciplines.includes(d), d);
+  const run = (mut) => { const c = structuredClone(content); mut(c); return validateAll(c); };
+  // 단계 없는 학습 개념, 목록에 없는 세부 분야는 거부
+  assert.ok(run((c) => { delete c.graph.concepts.find((x) => x.id === 'cost-concepts').stage; }).errors.some((e) => e.includes('cost-concepts')));
+  assert.ok(run((c) => { c.graph.concepts.find((x) => x.id === 'cost-concepts').subfield = '없는분야'; }).errors.some((e) => e.includes('cost-concepts')));
+  // application은 학습 개념 → 산업(IND) 개념만
+  assert.ok(run((c) => { c.graph.relations.push({ from: 'cost-concepts', to: 'cvp-analysis', type: 'application' }); }).errors.some((e) => e.includes('application')));
+  // 학습 노트: 난이도는 단계와 같아야 하고, 실무에서는 절이 있어야 함
+  const asLearning = (c, mut) => { const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001'); a.meta.concept = 'cost-concepts'; mut(a); };
+  assert.ok(run((c) => asLearning(c, (a) => { a.meta.difficulty = '심화'; })).errors.some((e) => e.includes('difficulty는 "입문"')));
+  assert.ok(run((c) => asLearning(c, (a) => { a.meta.difficulty = '입문'; })).errors.some((e) => e.includes('실무에서는')));
+});
+
+test('도메인 순서: 보강 → 산업 1편 → 그 산업에 쓰이는 학습 1~2편', () => {
+  const content = loadContent();
+  const { graph, articles } = content;
+  // 보강 대기 노트가 있으면 보강이 먼저
+  if (articles.some((a) => a.meta.quality_pending)) assert.equal(planDomainNext({ graph, articles, history: [] }).mode, 'upgrade');
+  const noPending = articles.map((a) => ({ ...a, meta: { ...a.meta, quality_pending: false } }));
+  const indId = (cid) => noPending.find((a) => a.meta.concept === cid)?.meta.id;
+  // 직전 기록이 산업 노트면 학습 차례
+  const afterInd = planDomainNext({ graph, articles: noPending, history: [indId('erp-business-flow')] });
+  assert.equal(afterInd.mode, 'learning');
+  assert.notEqual(afterInd.pick.discipline, 'IND');
+  assert.equal(afterInd.pick.closeness, 2); // 방금 쓴 ERP 현장에 쓰이는 지식이 먼저
+  // 산업 다음 학습 2편이 지나면 다시 산업
+  const learnIds = noPending.filter((a) => a.meta.track === 'domain' && graph.concepts.find((c) => c.id === a.meta.concept)?.discipline !== 'IND').map((a) => a.meta.id);
+  assert.ok(learnIds.length >= 1, '학습 노트가 1편 이상 있어야 함');
+  const afterTwo = planDomainNext({ graph, articles: noPending, history: [indId('erp-business-flow'), learnIds[0], learnIds[learnIds.length - 1]] });
+  assert.equal(afterTwo.mode, 'industry');
+  assert.equal(afterTwo.pick.discipline, 'IND');
 });
 
 test('교차 검수 요청: 형식·대상·처리 결과 검사', () => {

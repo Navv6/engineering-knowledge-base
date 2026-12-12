@@ -1,32 +1,107 @@
 {
-  "_note": "도메인 노트(공학 밖 지식)의 개념 목록. GPT 예약 작업이 관리한다(guides/DOMAIN_AUTOMATION.md). 공학 개념은 concepts.json(Claude 담당)에 있다. 관계는 공학 개념을 가리켜도 된다.",
+  "_note": "공학 밖 지식의 개념 목록(GPT 예약 작업 관리, guides/DOMAIN_AUTOMATION.md). 큰 분야(disciplines)마다 세부 분야(subfields)가 있고, 학습 분야 개념은 stage(1 입문 · 2 자격 수준 · 3 전문가 수준)로 0→100 사다리를 만든다. 관계: prerequisite(먼저 알아야 함), application(이 지식이 쓰이는 산업 현장, 산업 도메인 개념을 가리킴), related(분야를 가로지르는 연결). 공학 개념(concepts.json)을 가리켜도 된다.",
   "disciplines": {
     "IND": {
       "ko": "산업 도메인",
-      "en": "Industry Domains"
+      "en": "Industry Domains",
+      "subfields": [
+        "공통",
+        "제조",
+        "금융",
+        "유통·물류",
+        "IT·SaaS",
+        "공공",
+        "의료"
+      ]
+    },
+    "ACC": {
+      "ko": "회계·재무",
+      "en": "Accounting & Finance",
+      "subfields": [
+        "재무회계",
+        "원가·관리회계",
+        "세무",
+        "감사",
+        "재무관리"
+      ]
     },
     "ECON": {
-      "ko": "경제·경영",
-      "en": "Economics & Business"
+      "ko": "경제",
+      "en": "Economics",
+      "subfields": [
+        "미시·거시 경제",
+        "국제경제·무역"
+      ]
     },
-    "PSY": {
-      "ko": "심리·사회",
-      "en": "Psychology & Society"
+    "MGT": {
+      "ko": "경영",
+      "en": "Management",
+      "subfields": [
+        "조직·인사",
+        "마케팅",
+        "전략·기업과 사회"
+      ]
     },
-    "HIST": {
-      "ko": "역사",
-      "en": "History"
+    "MED": {
+      "ko": "의료·보건",
+      "en": "Medicine & Health",
+      "subfields": [
+        "공중보건",
+        "의료 체계·보건행정",
+        "의학 교양",
+        "의료 데이터"
+      ]
     },
-    "GEN": {
-      "ko": "교양·기타",
-      "en": "General Knowledge"
-    },
-    "LIFE": {
-      "ko": "생활·건강",
-      "en": "Life & Health"
+    "HUM": {
+      "ko": "인문·교양",
+      "en": "Humanities",
+      "subfields": [
+        "역사",
+        "철학·사상",
+        "문학",
+        "심리",
+        "과학 교양"
+      ]
     }
   },
   "concepts": [
+    {
+      "id": "supply-chain-management",
+      "title_ko": "공급망 관리 기초",
+      "title_en": "Supply Chain Management",
+      "aliases": [
+        "SCM",
+        "재고 관리",
+        "리드타임",
+        "채찍 효과"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "서재:공통",
+        "목차:조달과 재고",
+        "물류"
+      ],
+      "planned_article": "IND-SCM-001",
+      "subfield": "공통"
+    },
+    {
+      "id": "erp-business-flow",
+      "title_ko": "ERP의 구조와 업무 흐름",
+      "title_en": "ERP and Business Processes",
+      "aliases": [
+        "ERP",
+        "전사적 자원 관리",
+        "구매-생산-판매 흐름"
+      ],
+      "discipline": "IND",
+      "tags": [
+        "서재:공통",
+        "목차:시스템과 데이터",
+        "기업 시스템"
+      ],
+      "planned_article": "IND-ERP-001",
+      "subfield": "공통"
+    },
     {
       "id": "manufacturing-operations",
       "title_ko": "제조 운영 기초",
@@ -43,7 +118,8 @@
         "목차:생산 계획과 실행",
         "제조"
       ],
-      "planned_article": "IND-MFG-001"
+      "planned_article": "IND-MFG-001",
+      "subfield": "제조"
     },
     {
       "id": "bom-routing",
@@ -61,7 +137,8 @@
         "목차:생산 계획과 실행",
         "제조"
       ],
-      "planned_article": "IND-BOM-001"
+      "planned_article": "IND-BOM-001",
+      "subfield": "제조"
     },
     {
       "id": "oee",
@@ -80,7 +157,8 @@
         "제조",
         "지표"
       ],
-      "planned_article": "IND-OEE-001"
+      "planned_article": "IND-OEE-001",
+      "subfield": "제조"
     },
     {
       "id": "quality-management-system",
@@ -99,205 +177,8 @@
         "제조",
         "품질"
       ],
-      "planned_article": "IND-QMS-001"
-    },
-    {
-      "id": "supply-chain-management",
-      "title_ko": "공급망 관리 기초",
-      "title_en": "Supply Chain Management",
-      "aliases": [
-        "SCM",
-        "재고 관리",
-        "리드타임",
-        "채찍 효과"
-      ],
-      "discipline": "IND",
-      "tags": [
-        "서재:공통",
-        "목차:조달과 재고",
-        "물류"
-      ],
-      "planned_article": "IND-SCM-001"
-    },
-    {
-      "id": "erp-business-flow",
-      "title_ko": "ERP의 구조와 업무 흐름",
-      "title_en": "ERP and Business Processes",
-      "aliases": [
-        "ERP",
-        "전사적 자원 관리",
-        "구매-생산-판매 흐름"
-      ],
-      "discipline": "IND",
-      "tags": [
-        "서재:공통",
-        "목차:시스템과 데이터",
-        "기업 시스템"
-      ],
-      "planned_article": "IND-ERP-001"
-    },
-    {
-      "id": "accounting-basics",
-      "title_ko": "회계 기초",
-      "title_en": "Accounting Basics",
-      "aliases": [
-        "손익계산서",
-        "재무상태표",
-        "현금흐름표",
-        "복식부기"
-      ],
-      "discipline": "ECON",
-      "tags": [
-        "회계"
-      ],
-      "planned_article": "ECON-ACC-001"
-    },
-    {
-      "id": "unit-economics",
-      "title_ko": "단위 경제",
-      "title_en": "Unit Economics",
-      "aliases": [
-        "CAC",
-        "LTV",
-        "공헌이익",
-        "마진"
-      ],
-      "discipline": "ECON",
-      "tags": [
-        "사업 모델"
-      ],
-      "planned_article": "ECON-UNIT-001"
-    },
-    {
-      "id": "supply-and-demand",
-      "title_ko": "수요와 공급",
-      "title_en": "Supply and Demand",
-      "aliases": [
-        "수요 곡선",
-        "공급 곡선",
-        "가격 탄력성",
-        "균형 가격"
-      ],
-      "discipline": "ECON",
-      "tags": [
-        "미시경제"
-      ],
-      "planned_article": "ECON-MICRO-001"
-    },
-    {
-      "id": "saas-business-model",
-      "title_ko": "SaaS 사업 모델",
-      "title_en": "SaaS Business Model",
-      "aliases": [
-        "구독 모델",
-        "ARR",
-        "이탈률",
-        "churn"
-      ],
-      "discipline": "ECON",
-      "tags": [
-        "사업 모델",
-        "IT 산업"
-      ],
-      "planned_article": "ECON-SAAS-001"
-    },
-    {
-      "id": "cognitive-biases",
-      "title_ko": "인지 편향",
-      "title_en": "Cognitive Biases",
-      "aliases": [
-        "확증 편향",
-        "앵커링",
-        "가용성 휴리스틱",
-        "휴리스틱과 편향"
-      ],
-      "discipline": "PSY",
-      "tags": [
-        "심리",
-        "의사결정"
-      ],
-      "planned_article": "PSY-BIAS-001"
-    },
-    {
-      "id": "memory-and-learning",
-      "title_ko": "기억과 학습의 심리학",
-      "title_en": "Psychology of Memory and Learning",
-      "aliases": [
-        "망각 곡선",
-        "간격 반복",
-        "인출 연습",
-        "작업 기억"
-      ],
-      "discipline": "PSY",
-      "tags": [
-        "심리",
-        "학습"
-      ],
-      "planned_article": "PSY-MEM-001"
-    },
-    {
-      "id": "industrial-revolution",
-      "title_ko": "산업혁명",
-      "title_en": "Industrial Revolution",
-      "aliases": [
-        "1차 산업혁명",
-        "증기기관",
-        "공장제"
-      ],
-      "discipline": "HIST",
-      "tags": [
-        "근대사",
-        "기술사"
-      ],
-      "planned_article": "HIST-IND-001"
-    },
-    {
-      "id": "history-of-computing",
-      "title_ko": "컴퓨터의 역사",
-      "title_en": "History of Computing",
-      "aliases": [
-        "에니악",
-        "튜링",
-        "폰 노이만",
-        "컴퓨터 발전사"
-      ],
-      "discipline": "HIST",
-      "tags": [
-        "기술사"
-      ],
-      "planned_article": "HIST-COMP-001"
-    },
-    {
-      "id": "scientific-method",
-      "title_ko": "과학적 방법과 증거의 수준",
-      "title_en": "Scientific Method and Levels of Evidence",
-      "aliases": [
-        "반증 가능성",
-        "재현성",
-        "증거 수준",
-        "메타분석"
-      ],
-      "discipline": "GEN",
-      "tags": [
-        "과학 교양"
-      ],
-      "planned_article": "GEN-SCI-001"
-    },
-    {
-      "id": "sleep-science",
-      "title_ko": "수면의 과학",
-      "title_en": "Science of Sleep",
-      "aliases": [
-        "수면 주기",
-        "렘수면",
-        "일주기 리듬",
-        "수면 부족"
-      ],
-      "discipline": "LIFE",
-      "tags": [
-        "건강"
-      ],
-      "planned_article": "LIFE-SLEEP-001"
+      "planned_article": "IND-QMS-001",
+      "subfield": "제조"
     },
     {
       "id": "material-requirements-planning",
@@ -314,7 +195,8 @@
         "생산계획",
         "발주"
       ],
-      "planned_article": "IND-MRP-001"
+      "planned_article": "IND-MRP-001",
+      "subfield": "제조"
     },
     {
       "id": "lot-traceability",
@@ -331,7 +213,8 @@
         "품질",
         "이력"
       ],
-      "planned_article": "IND-TRACE-001"
+      "planned_article": "IND-TRACE-001",
+      "subfield": "제조"
     },
     {
       "id": "production-capacity-bottleneck",
@@ -348,7 +231,8 @@
         "생산계획",
         "공정"
       ],
-      "planned_article": "IND-CAP-001"
+      "planned_article": "IND-CAP-001",
+      "subfield": "제조"
     },
     {
       "id": "semiconductor-manufacturing-flow",
@@ -368,7 +252,8 @@
         "패키징",
         "수율"
       ],
-      "planned_article": "IND-SEMI-001"
+      "planned_article": "IND-SEMI-001",
+      "subfield": "제조"
     },
     {
       "id": "automotive-vehicle-production",
@@ -388,7 +273,8 @@
         "의장 조립",
         "최종 검사"
       ],
-      "planned_article": "IND-AUTO-001"
+      "planned_article": "IND-AUTO-001",
+      "subfield": "제조"
     },
     {
       "id": "card-payment-lifecycle",
@@ -407,7 +293,984 @@
         "청산",
         "가맹점 정산"
       ],
-      "planned_article": "IND-PAY-001"
+      "planned_article": "IND-PAY-001",
+      "subfield": "금융"
+    },
+    {
+      "id": "banking-operations",
+      "title_ko": "은행 업무의 구조",
+      "title_en": "Banking Operations",
+      "aliases": [
+        "은행 업무",
+        "여신",
+        "수신",
+        "코어뱅킹"
+      ],
+      "discipline": "IND",
+      "subfield": "금융",
+      "tags": [
+        "서재:금융",
+        "목차:은행"
+      ],
+      "planned_article": "IND-BANK-001"
+    },
+    {
+      "id": "retail-distribution",
+      "title_ko": "유통 산업의 구조",
+      "title_en": "Retail and Distribution",
+      "aliases": [
+        "유통",
+        "소매",
+        "도매",
+        "물류센터",
+        "판매 채널"
+      ],
+      "discipline": "IND",
+      "subfield": "유통·물류",
+      "tags": [
+        "서재:유통·물류",
+        "목차:유통 구조"
+      ],
+      "planned_article": "IND-RETAIL-001"
+    },
+    {
+      "id": "software-saas-industry",
+      "title_ko": "IT·SaaS 기업의 운영 구조",
+      "title_en": "Software and SaaS Business Operations",
+      "aliases": [
+        "소프트웨어 산업",
+        "SaaS 운영",
+        "구독 서비스 운영"
+      ],
+      "discipline": "IND",
+      "subfield": "IT·SaaS",
+      "tags": [
+        "서재:IT·SaaS",
+        "목차:사업 구조"
+      ],
+      "planned_article": "IND-SAAS-001"
+    },
+    {
+      "id": "public-sector-operations",
+      "title_ko": "공공기관 업무와 예산",
+      "title_en": "Public Sector Operations",
+      "aliases": [
+        "공공기관",
+        "정부 예산",
+        "조달",
+        "행정 업무"
+      ],
+      "discipline": "IND",
+      "subfield": "공공",
+      "tags": [
+        "서재:공공",
+        "목차:공공 행정"
+      ],
+      "planned_article": "IND-PUB-001"
+    },
+    {
+      "id": "hospital-operations",
+      "title_ko": "병원 운영의 구조",
+      "title_en": "Hospital Operations",
+      "aliases": [
+        "병원 운영",
+        "진료 흐름",
+        "원무",
+        "EMR"
+      ],
+      "discipline": "IND",
+      "subfield": "의료",
+      "tags": [
+        "서재:의료",
+        "목차:의료기관"
+      ],
+      "planned_article": "IND-HOSP-001"
+    },
+    {
+      "id": "accounting-basics",
+      "title_ko": "회계 기초",
+      "title_en": "Accounting Basics",
+      "aliases": [
+        "손익계산서",
+        "재무상태표",
+        "복식부기"
+      ],
+      "discipline": "ACC",
+      "tags": [
+        "회계"
+      ],
+      "planned_article": "ECON-ACC-001",
+      "subfield": "재무회계",
+      "stage": 1
+    },
+    {
+      "id": "double-entry-bookkeeping",
+      "title_ko": "복식부기와 분개",
+      "title_en": "Double-entry Bookkeeping",
+      "aliases": [
+        "분개",
+        "차변",
+        "대변",
+        "회계 등식",
+        "시산표"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 1,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-002"
+    },
+    {
+      "id": "financial-statements-structure",
+      "title_ko": "재무제표의 구조와 연결",
+      "title_en": "Structure of Financial Statements",
+      "aliases": [
+        "재무제표",
+        "포괄손익계산서",
+        "자본변동표",
+        "주석"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 1,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-003"
+    },
+    {
+      "id": "accrual-basis",
+      "title_ko": "발생주의와 수익·비용 대응",
+      "title_en": "Accrual Basis Accounting",
+      "aliases": [
+        "발생주의",
+        "현금주의",
+        "수익비용 대응",
+        "선급비용",
+        "미지급비용"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 1,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-004"
+    },
+    {
+      "id": "closing-adjusting-entries",
+      "title_ko": "결산과 수정분개",
+      "title_en": "Closing and Adjusting Entries",
+      "aliases": [
+        "결산",
+        "수정분개",
+        "마감",
+        "결산 일정"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 1,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-005"
+    },
+    {
+      "id": "conceptual-framework",
+      "title_ko": "재무보고 개념체계",
+      "title_en": "Conceptual Framework for Financial Reporting",
+      "aliases": [
+        "개념체계",
+        "목적적합성",
+        "표현충실성",
+        "질적 특성"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-006"
+    },
+    {
+      "id": "inventory-accounting",
+      "title_ko": "재고자산 회계",
+      "title_en": "Inventory Accounting",
+      "aliases": [
+        "선입선출법",
+        "가중평균법",
+        "저가법",
+        "재고자산 평가"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-007"
+    },
+    {
+      "id": "ppe-depreciation",
+      "title_ko": "유형자산과 감가상각",
+      "title_en": "Property, Plant and Equipment and Depreciation",
+      "aliases": [
+        "유형자산",
+        "감가상각",
+        "정액법",
+        "정률법",
+        "손상"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-008"
+    },
+    {
+      "id": "intangible-assets",
+      "title_ko": "무형자산",
+      "title_en": "Intangible Assets",
+      "aliases": [
+        "무형자산",
+        "개발비",
+        "영업권",
+        "상각"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-009"
+    },
+    {
+      "id": "revenue-recognition",
+      "title_ko": "수익 인식",
+      "title_en": "Revenue Recognition",
+      "aliases": [
+        "수익 인식 5단계",
+        "K-IFRS 1115",
+        "IFRS 15",
+        "수행의무",
+        "계약부채"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-010"
+    },
+    {
+      "id": "financial-assets",
+      "title_ko": "금융자산",
+      "title_en": "Financial Assets",
+      "aliases": [
+        "금융자산 분류",
+        "상각후원가",
+        "공정가치 측정",
+        "IFRS 9"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-011"
+    },
+    {
+      "id": "liabilities-provisions",
+      "title_ko": "부채와 충당부채",
+      "title_en": "Liabilities and Provisions",
+      "aliases": [
+        "충당부채",
+        "우발부채",
+        "제품보증충당부채"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-012"
+    },
+    {
+      "id": "bonds-payable",
+      "title_ko": "사채",
+      "title_en": "Bonds Payable",
+      "aliases": [
+        "사채",
+        "유효이자율법",
+        "사채할인발행차금"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-013"
+    },
+    {
+      "id": "equity-accounting",
+      "title_ko": "자본",
+      "title_en": "Shareholders’ Equity",
+      "aliases": [
+        "자본금",
+        "자본잉여금",
+        "이익잉여금",
+        "자기주식",
+        "배당"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-014"
+    },
+    {
+      "id": "cash-flow-statement",
+      "title_ko": "현금흐름표",
+      "title_en": "Statement of Cash Flows",
+      "aliases": [
+        "영업활동 현금흐름",
+        "간접법",
+        "직접법"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-015"
+    },
+    {
+      "id": "financial-statement-analysis",
+      "title_ko": "재무비율 분석",
+      "title_en": "Financial Statement Analysis",
+      "aliases": [
+        "재무비율",
+        "유동비율",
+        "부채비율",
+        "ROE",
+        "듀퐁 분석"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-016"
+    },
+    {
+      "id": "equity-method",
+      "title_ko": "관계기업과 지분법",
+      "title_en": "Equity Method",
+      "aliases": [
+        "지분법",
+        "관계기업",
+        "유의적인 영향력"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 3,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-017"
+    },
+    {
+      "id": "consolidation",
+      "title_ko": "연결재무제표",
+      "title_en": "Consolidated Financial Statements",
+      "aliases": [
+        "연결",
+        "지배력",
+        "비지배지분",
+        "내부거래 제거"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 3,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-018"
+    },
+    {
+      "id": "lease-accounting",
+      "title_ko": "리스 회계",
+      "title_en": "Lease Accounting",
+      "aliases": [
+        "리스",
+        "사용권자산",
+        "리스부채",
+        "IFRS 16"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 3,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-019"
+    },
+    {
+      "id": "income-tax-accounting",
+      "title_ko": "법인세 회계",
+      "title_en": "Accounting for Income Taxes",
+      "aliases": [
+        "이연법인세",
+        "일시적차이",
+        "이연법인세자산"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 3,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-020"
+    },
+    {
+      "id": "share-based-payment",
+      "title_ko": "주식기준보상",
+      "title_en": "Share-based Payment",
+      "aliases": [
+        "주식선택권",
+        "스톡옵션 회계",
+        "IFRS 2"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 3,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-021"
+    },
+    {
+      "id": "foreign-currency-translation",
+      "title_ko": "외화환산",
+      "title_en": "Foreign Currency Translation",
+      "aliases": [
+        "외화환산",
+        "기능통화",
+        "표시통화",
+        "외환차이"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 3,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-022"
+    },
+    {
+      "id": "derivatives-hedge-accounting",
+      "title_ko": "파생상품과 위험회피회계",
+      "title_en": "Derivatives and Hedge Accounting",
+      "aliases": [
+        "파생상품",
+        "위험회피회계",
+        "공정가치위험회피",
+        "현금흐름위험회피"
+      ],
+      "discipline": "ACC",
+      "subfield": "재무회계",
+      "stage": 3,
+      "tags": [
+        "회계",
+        "재무회계"
+      ],
+      "planned_article": "ACC-FA-023"
+    },
+    {
+      "id": "cost-concepts",
+      "title_ko": "원가의 개념과 분류",
+      "title_en": "Cost Concepts and Classification",
+      "aliases": [
+        "변동비",
+        "고정비",
+        "직접비",
+        "간접비",
+        "원가 행태"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 1,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-001"
+    },
+    {
+      "id": "cost-flow",
+      "title_ko": "원가의 흐름",
+      "title_en": "Cost Flow",
+      "aliases": [
+        "재공품",
+        "제품",
+        "매출원가",
+        "제조원가명세서"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 1,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-002"
+    },
+    {
+      "id": "cvp-analysis",
+      "title_ko": "손익분기점 분석",
+      "title_en": "Cost-Volume-Profit Analysis",
+      "aliases": [
+        "CVP",
+        "손익분기점",
+        "공헌이익률",
+        "안전한계"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 1,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-003"
+    },
+    {
+      "id": "job-order-costing",
+      "title_ko": "개별원가계산",
+      "title_en": "Job-order Costing",
+      "aliases": [
+        "개별원가계산",
+        "작업원가표",
+        "주문생산 원가"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-004"
+    },
+    {
+      "id": "process-costing",
+      "title_ko": "종합원가계산",
+      "title_en": "Process Costing",
+      "aliases": [
+        "종합원가계산",
+        "완성품환산량",
+        "평균법",
+        "선입선출법 원가"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-005"
+    },
+    {
+      "id": "overhead-allocation",
+      "title_ko": "제조간접비 배부",
+      "title_en": "Manufacturing Overhead Allocation",
+      "aliases": [
+        "제조간접비",
+        "예정배부율",
+        "배부차이",
+        "보조부문 원가"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-006"
+    },
+    {
+      "id": "standard-costing-variance",
+      "title_ko": "표준원가와 차이분석",
+      "title_en": "Standard Costing and Variance Analysis",
+      "aliases": [
+        "표준원가",
+        "원가차이",
+        "가격차이",
+        "능률차이",
+        "조업도차이"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-007"
+    },
+    {
+      "id": "variable-vs-absorption-costing",
+      "title_ko": "변동원가계산과 전부원가계산",
+      "title_en": "Variable and Absorption Costing",
+      "aliases": [
+        "변동원가계산",
+        "전부원가계산",
+        "초변동원가계산"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-008"
+    },
+    {
+      "id": "activity-based-costing",
+      "title_ko": "활동기준원가",
+      "title_en": "Activity-based Costing",
+      "aliases": [
+        "ABC",
+        "활동기준원가계산",
+        "원가동인"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-009"
+    },
+    {
+      "id": "master-budget",
+      "title_ko": "종합예산",
+      "title_en": "Master Budget",
+      "aliases": [
+        "종합예산",
+        "판매예산",
+        "제조예산",
+        "현금예산",
+        "변동예산"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-010"
+    },
+    {
+      "id": "relevant-costing-decisions",
+      "title_ko": "관련원가와 의사결정",
+      "title_en": "Relevant Costs and Decision Making",
+      "aliases": [
+        "관련원가",
+        "기회원가",
+        "매몰원가",
+        "특별주문",
+        "자가제조 외부구입"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 2,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-011"
+    },
+    {
+      "id": "joint-byproduct-costing",
+      "title_ko": "결합원가와 부산물",
+      "title_en": "Joint and By-product Costing",
+      "aliases": [
+        "결합원가",
+        "부산물",
+        "분리점",
+        "순실현가치법"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 3,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-012"
+    },
+    {
+      "id": "responsibility-accounting",
+      "title_ko": "책임회계와 성과평가",
+      "title_en": "Responsibility Accounting and Performance Evaluation",
+      "aliases": [
+        "책임회계",
+        "ROI",
+        "잔여이익",
+        "EVA",
+        "균형성과표"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 3,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-013"
+    },
+    {
+      "id": "transfer-pricing",
+      "title_ko": "대체가격",
+      "title_en": "Transfer Pricing",
+      "aliases": [
+        "대체가격",
+        "이전가격",
+        "사내 거래 가격"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 3,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-014"
+    },
+    {
+      "id": "strategic-cost-management",
+      "title_ko": "전략적 원가관리",
+      "title_en": "Strategic Cost Management",
+      "aliases": [
+        "목표원가",
+        "수명주기원가",
+        "품질원가",
+        "카이젠 원가"
+      ],
+      "discipline": "ACC",
+      "subfield": "원가·관리회계",
+      "stage": 3,
+      "tags": [
+        "회계",
+        "원가·관리회계"
+      ],
+      "planned_article": "ACC-CM-015"
+    },
+    {
+      "id": "supply-and-demand",
+      "title_ko": "수요와 공급",
+      "title_en": "Supply and Demand",
+      "aliases": [
+        "수요 곡선",
+        "공급 곡선",
+        "가격 탄력성",
+        "균형 가격"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "미시경제"
+      ],
+      "planned_article": "ECON-MICRO-001",
+      "subfield": "미시·거시 경제",
+      "stage": 1
+    },
+    {
+      "id": "unit-economics",
+      "title_ko": "단위 경제",
+      "title_en": "Unit Economics",
+      "aliases": [
+        "CAC",
+        "LTV",
+        "공헌이익",
+        "마진"
+      ],
+      "discipline": "MGT",
+      "tags": [
+        "사업 모델"
+      ],
+      "planned_article": "MGT-UNIT-001",
+      "subfield": "전략·기업과 사회",
+      "stage": 1
+    },
+    {
+      "id": "saas-business-model",
+      "title_ko": "SaaS 사업 모델",
+      "title_en": "SaaS Business Model",
+      "aliases": [
+        "구독 모델",
+        "ARR",
+        "이탈률",
+        "churn"
+      ],
+      "discipline": "MGT",
+      "tags": [
+        "사업 모델",
+        "IT 산업"
+      ],
+      "planned_article": "MGT-SAAS-001",
+      "subfield": "전략·기업과 사회",
+      "stage": 2
+    },
+    {
+      "id": "sleep-science",
+      "title_ko": "수면의 과학",
+      "title_en": "Science of Sleep",
+      "aliases": [
+        "수면 주기",
+        "렘수면",
+        "일주기 리듬",
+        "수면 부족"
+      ],
+      "discipline": "MED",
+      "tags": [
+        "건강"
+      ],
+      "planned_article": "MED-SLEEP-001",
+      "subfield": "의학 교양",
+      "stage": 1
+    },
+    {
+      "id": "industrial-revolution",
+      "title_ko": "산업혁명",
+      "title_en": "Industrial Revolution",
+      "aliases": [
+        "1차 산업혁명",
+        "증기기관",
+        "공장제"
+      ],
+      "discipline": "HUM",
+      "tags": [
+        "근대사",
+        "기술사"
+      ],
+      "planned_article": "HUM-INDREV-001",
+      "subfield": "역사",
+      "stage": 1
+    },
+    {
+      "id": "history-of-computing",
+      "title_ko": "컴퓨터의 역사",
+      "title_en": "History of Computing",
+      "aliases": [
+        "에니악",
+        "튜링",
+        "폰 노이만",
+        "컴퓨터 발전사"
+      ],
+      "discipline": "HUM",
+      "tags": [
+        "기술사"
+      ],
+      "planned_article": "HUM-COMP-001",
+      "subfield": "역사",
+      "stage": 1
+    },
+    {
+      "id": "cognitive-biases",
+      "title_ko": "인지 편향",
+      "title_en": "Cognitive Biases",
+      "aliases": [
+        "확증 편향",
+        "앵커링",
+        "가용성 휴리스틱",
+        "휴리스틱과 편향"
+      ],
+      "discipline": "HUM",
+      "tags": [
+        "심리",
+        "의사결정"
+      ],
+      "planned_article": "HUM-BIAS-001",
+      "subfield": "심리",
+      "stage": 1
+    },
+    {
+      "id": "memory-and-learning",
+      "title_ko": "기억과 학습의 심리학",
+      "title_en": "Psychology of Memory and Learning",
+      "aliases": [
+        "망각 곡선",
+        "간격 반복",
+        "인출 연습",
+        "작업 기억"
+      ],
+      "discipline": "HUM",
+      "tags": [
+        "심리",
+        "학습"
+      ],
+      "planned_article": "HUM-MEM-001",
+      "subfield": "심리",
+      "stage": 1
+    },
+    {
+      "id": "scientific-method",
+      "title_ko": "과학적 방법과 증거의 수준",
+      "title_en": "Scientific Method and Levels of Evidence",
+      "aliases": [
+        "반증 가능성",
+        "재현성",
+        "증거 수준",
+        "메타분석"
+      ],
+      "discipline": "HUM",
+      "tags": [
+        "과학 교양"
+      ],
+      "planned_article": "HUM-SCI-001",
+      "subfield": "과학 교양",
+      "stage": 1
     }
   ],
   "relations": [
@@ -438,11 +1301,6 @@
     },
     {
       "from": "manufacturing-operations",
-      "to": "erp-business-flow",
-      "type": "related"
-    },
-    {
-      "from": "accounting-basics",
       "to": "erp-business-flow",
       "type": "related"
     },
@@ -550,6 +1408,451 @@
       "type": "related",
       "from": "erp-business-flow",
       "to": "card-payment-lifecycle"
+    },
+    {
+      "from": "accounting-basics",
+      "to": "double-entry-bookkeeping",
+      "type": "prerequisite"
+    },
+    {
+      "from": "double-entry-bookkeeping",
+      "to": "erp-business-flow",
+      "type": "application"
+    },
+    {
+      "from": "double-entry-bookkeeping",
+      "to": "financial-statements-structure",
+      "type": "prerequisite"
+    },
+    {
+      "from": "financial-statements-structure",
+      "to": "accrual-basis",
+      "type": "prerequisite"
+    },
+    {
+      "from": "accrual-basis",
+      "to": "software-saas-industry",
+      "type": "application"
+    },
+    {
+      "from": "accrual-basis",
+      "to": "closing-adjusting-entries",
+      "type": "prerequisite"
+    },
+    {
+      "from": "double-entry-bookkeeping",
+      "to": "closing-adjusting-entries",
+      "type": "prerequisite"
+    },
+    {
+      "from": "closing-adjusting-entries",
+      "to": "erp-business-flow",
+      "type": "application"
+    },
+    {
+      "from": "financial-statements-structure",
+      "to": "conceptual-framework",
+      "type": "prerequisite"
+    },
+    {
+      "from": "closing-adjusting-entries",
+      "to": "inventory-accounting",
+      "type": "prerequisite"
+    },
+    {
+      "from": "inventory-accounting",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "inventory-accounting",
+      "to": "retail-distribution",
+      "type": "application"
+    },
+    {
+      "from": "inventory-accounting",
+      "to": "supply-chain-management",
+      "type": "application"
+    },
+    {
+      "from": "closing-adjusting-entries",
+      "to": "ppe-depreciation",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ppe-depreciation",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "ppe-depreciation",
+      "to": "intangible-assets",
+      "type": "prerequisite"
+    },
+    {
+      "from": "intangible-assets",
+      "to": "software-saas-industry",
+      "type": "application"
+    },
+    {
+      "from": "accrual-basis",
+      "to": "revenue-recognition",
+      "type": "prerequisite"
+    },
+    {
+      "from": "conceptual-framework",
+      "to": "revenue-recognition",
+      "type": "prerequisite"
+    },
+    {
+      "from": "revenue-recognition",
+      "to": "software-saas-industry",
+      "type": "application"
+    },
+    {
+      "from": "revenue-recognition",
+      "to": "retail-distribution",
+      "type": "application"
+    },
+    {
+      "from": "conceptual-framework",
+      "to": "financial-assets",
+      "type": "prerequisite"
+    },
+    {
+      "from": "financial-assets",
+      "to": "banking-operations",
+      "type": "application"
+    },
+    {
+      "from": "conceptual-framework",
+      "to": "liabilities-provisions",
+      "type": "prerequisite"
+    },
+    {
+      "from": "liabilities-provisions",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "liabilities-provisions",
+      "to": "bonds-payable",
+      "type": "prerequisite"
+    },
+    {
+      "from": "financial-statements-structure",
+      "to": "equity-accounting",
+      "type": "prerequisite"
+    },
+    {
+      "from": "accrual-basis",
+      "to": "cash-flow-statement",
+      "type": "prerequisite"
+    },
+    {
+      "from": "financial-statements-structure",
+      "to": "cash-flow-statement",
+      "type": "prerequisite"
+    },
+    {
+      "from": "cash-flow-statement",
+      "to": "financial-statement-analysis",
+      "type": "prerequisite"
+    },
+    {
+      "from": "financial-statement-analysis",
+      "to": "banking-operations",
+      "type": "application"
+    },
+    {
+      "from": "financial-assets",
+      "to": "equity-method",
+      "type": "prerequisite"
+    },
+    {
+      "from": "equity-accounting",
+      "to": "equity-method",
+      "type": "prerequisite"
+    },
+    {
+      "from": "equity-method",
+      "to": "consolidation",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ppe-depreciation",
+      "to": "lease-accounting",
+      "type": "prerequisite"
+    },
+    {
+      "from": "bonds-payable",
+      "to": "lease-accounting",
+      "type": "prerequisite"
+    },
+    {
+      "from": "lease-accounting",
+      "to": "retail-distribution",
+      "type": "application"
+    },
+    {
+      "from": "liabilities-provisions",
+      "to": "income-tax-accounting",
+      "type": "prerequisite"
+    },
+    {
+      "from": "equity-accounting",
+      "to": "share-based-payment",
+      "type": "prerequisite"
+    },
+    {
+      "from": "share-based-payment",
+      "to": "software-saas-industry",
+      "type": "application"
+    },
+    {
+      "from": "financial-assets",
+      "to": "foreign-currency-translation",
+      "type": "prerequisite"
+    },
+    {
+      "from": "financial-assets",
+      "to": "derivatives-hedge-accounting",
+      "type": "prerequisite"
+    },
+    {
+      "from": "foreign-currency-translation",
+      "to": "derivatives-hedge-accounting",
+      "type": "prerequisite"
+    },
+    {
+      "from": "derivatives-hedge-accounting",
+      "to": "banking-operations",
+      "type": "application"
+    },
+    {
+      "from": "accounting-basics",
+      "to": "cost-concepts",
+      "type": "prerequisite"
+    },
+    {
+      "from": "cost-concepts",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "cost-concepts",
+      "to": "cost-flow",
+      "type": "prerequisite"
+    },
+    {
+      "from": "double-entry-bookkeeping",
+      "to": "cost-flow",
+      "type": "prerequisite"
+    },
+    {
+      "from": "cost-flow",
+      "to": "bom-routing",
+      "type": "application"
+    },
+    {
+      "from": "cost-flow",
+      "to": "erp-business-flow",
+      "type": "application"
+    },
+    {
+      "from": "cost-concepts",
+      "to": "cvp-analysis",
+      "type": "prerequisite"
+    },
+    {
+      "from": "cvp-analysis",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "cvp-analysis",
+      "to": "software-saas-industry",
+      "type": "application"
+    },
+    {
+      "from": "cvp-analysis",
+      "to": "unit-economics",
+      "type": "related"
+    },
+    {
+      "from": "cost-flow",
+      "to": "job-order-costing",
+      "type": "prerequisite"
+    },
+    {
+      "from": "job-order-costing",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "cost-flow",
+      "to": "process-costing",
+      "type": "prerequisite"
+    },
+    {
+      "from": "process-costing",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "process-costing",
+      "to": "semiconductor-manufacturing-flow",
+      "type": "application"
+    },
+    {
+      "from": "job-order-costing",
+      "to": "overhead-allocation",
+      "type": "prerequisite"
+    },
+    {
+      "from": "overhead-allocation",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "overhead-allocation",
+      "to": "standard-costing-variance",
+      "type": "prerequisite"
+    },
+    {
+      "from": "standard-costing-variance",
+      "to": "oee",
+      "type": "application"
+    },
+    {
+      "from": "standard-costing-variance",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "standard-costing-variance",
+      "to": "spc",
+      "type": "related"
+    },
+    {
+      "from": "overhead-allocation",
+      "to": "variable-vs-absorption-costing",
+      "type": "prerequisite"
+    },
+    {
+      "from": "cvp-analysis",
+      "to": "variable-vs-absorption-costing",
+      "type": "prerequisite"
+    },
+    {
+      "from": "overhead-allocation",
+      "to": "activity-based-costing",
+      "type": "prerequisite"
+    },
+    {
+      "from": "activity-based-costing",
+      "to": "software-saas-industry",
+      "type": "application"
+    },
+    {
+      "from": "activity-based-costing",
+      "to": "supply-chain-management",
+      "type": "application"
+    },
+    {
+      "from": "cvp-analysis",
+      "to": "master-budget",
+      "type": "prerequisite"
+    },
+    {
+      "from": "cost-flow",
+      "to": "master-budget",
+      "type": "prerequisite"
+    },
+    {
+      "from": "master-budget",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "master-budget",
+      "to": "public-sector-operations",
+      "type": "application"
+    },
+    {
+      "from": "cvp-analysis",
+      "to": "relevant-costing-decisions",
+      "type": "prerequisite"
+    },
+    {
+      "from": "variable-vs-absorption-costing",
+      "to": "relevant-costing-decisions",
+      "type": "prerequisite"
+    },
+    {
+      "from": "relevant-costing-decisions",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "relevant-costing-decisions",
+      "to": "objective-constraints",
+      "type": "related"
+    },
+    {
+      "from": "process-costing",
+      "to": "joint-byproduct-costing",
+      "type": "prerequisite"
+    },
+    {
+      "from": "joint-byproduct-costing",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "master-budget",
+      "to": "responsibility-accounting",
+      "type": "prerequisite"
+    },
+    {
+      "from": "standard-costing-variance",
+      "to": "responsibility-accounting",
+      "type": "prerequisite"
+    },
+    {
+      "from": "responsibility-accounting",
+      "to": "transfer-pricing",
+      "type": "prerequisite"
+    },
+    {
+      "from": "activity-based-costing",
+      "to": "strategic-cost-management",
+      "type": "prerequisite"
+    },
+    {
+      "from": "standard-costing-variance",
+      "to": "strategic-cost-management",
+      "type": "prerequisite"
+    },
+    {
+      "from": "strategic-cost-management",
+      "to": "quality-management-system",
+      "type": "application"
+    },
+    {
+      "from": "accounting-basics",
+      "to": "erp-business-flow",
+      "type": "application"
+    },
+    {
+      "from": "saas-business-model",
+      "to": "software-saas-industry",
+      "type": "application"
+    },
+    {
+      "from": "unit-economics",
+      "to": "software-saas-industry",
+      "type": "application"
     }
   ]
 }

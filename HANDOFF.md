@@ -287,6 +287,16 @@ dist/               빌드 결과(index.html, artifact.html)
 - 기존 12편은 `quality_pending: true`(경고만, 화면에 "보강 예정" 표시). `next-candidates --domain`이 `mode: "upgrade"`로 이들을 먼저 하루 1편씩 보강시키고, 보강이 끝나면 플래그를 지운다. 2026-12-12 이후 작성 노트에는 플래그를 쓸 수 없다.
 - `guides/DOMAIN_AUTOMATION.md` 전면 개정: 한 실행 1편, 기준 글 두 편 정독, 절별 작성 지침, 자체 검수 체크리스트, PR 본문에 품질 지표. GPT가 서재 UI(서재·업종·목차 태그)를 추가한 것은 사용자 결정으로 유지(주말 재디자인 예정).
 
+### 8-8. 분야 재편 + 관계 그래프 + 산업 중심 순서 (2026-12-12, 브랜치 `claude/field-graph`)
+
+- 사용자 결정: 공부해 온 분야를 0~100(입문 → 자격 수준 → 전문가 수준)으로 채운다. 산업 노트가 중심이고 학습 노트는 각자 분야에 쌓여 그래프로 연결된다. 순서는 산업 1편 → 학습 1~2편. 출처는 소장 도서로 한정하지 않는다. 항해사·수상레저 제외.
+- 분야: IND(허브, 서재 7개) · ACC(재무회계, 원가·관리회계, 세무, 감사, 재무관리) · ECON(미시·거시, 국제경제·무역) · MGT(조직·인사, 마케팅, 전략·기업과 사회) · MED(공중보건, 의료 체계·보건행정, 의학 교양, 의료 데이터) · HUM(역사, 철학·사상, 문학, 심리, 과학 교양). 옛 PSY/HIST/GEN/LIFE 개념은 HUM·MED로 옮기고 계획 ID도 바꿈(공개된 ECON-ACC-001은 링크 유지를 위해 ID 유지).
+- 커리큘럼 등록: 재무회계 23개(ACC-FA), 원가·관리회계 15개(ACC-CM), 산업 허브 5개(유통, 은행, SaaS, 공공, 병원). 도메인 개념 64 · 관계 116.
+- 검증(`scripts/lib.mjs`): 분야별 `subfields`, 학습 개념 `stage` 필수, `application`은 학습 → 산업(IND)만, 학습 노트 difficulty = 단계, ACC·ECON·MGT·MED 노트는 `실무에서는` 절 + application 관계 필수(보강 대기 노트는 경고), MED는 전문가 상담 안내.
+- 순서(`planDomainNext`): 보강 대기 → 산업/학습 교대. `next-candidates --domain`이 `content/domain-runs/*.json`의 `created`로 직전 산업 노트를 찾는다.
+- 화면: 학습 분야는 세부 분야 × 단계 사다리(공개 링크·준비 중 표시), 산업은 GPT가 만든 서재 그대로(주말 재디자인 예정). 글 상세에 그래프 기반 "연결된 지식"(먼저 읽을 것 · 다음 단계 · 쓰이는 곳 · 이 현장에서 쓰이는 지식 · 함께 보면 좋은 것 · 공학 설명집 연결). 공학 설명집에는 도메인 쪽 연결만 보임.
+- 가이드: `guides/fields/` 재편(accounting-finance, economics, management, medicine-health, humanities, industry), `DOMAIN_AUTOMATION.md` §0-1·§2 모드·실무에서는 절.
+
 ## 9. 다음 우선순위 제안
 
 1. 출처 링크 확인(§5) — 정확성 기준 충족에 필요

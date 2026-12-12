@@ -84,18 +84,76 @@ function renderDomainShelves(notes) {
   return groups + (unplaced.length ? `<div class="cards">${unplaced.map(noteCard).join('')}</div>` : '');
 }
 
+// 학습 분야(회계·재무, 경제 등)는 세부 분야 → 단계(입문·자격 수준·전문가 수준) 사다리로 보여 준다
+const STAGE_KO = { 1: '입문', 2: '자격 수준', 3: '전문가 수준' };
+const ladderItem = (c) => {
+  const a = FIRST_ART[c.id];
+  return a
+    ? `<li><a href="#a-${a.id}">${esc(c.title_ko)}</a> <span class="mono muted small">${a.id}</span> ${statusPill(prog(a.id).status)}${pendingPill(a)}</li>`
+    : `<li class="planned">${esc(c.title_ko)} <small>준비 중</small></li>`;
+};
+function renderLadder(d) {
+  const all = KB.concepts.filter((c) => c.discipline === d);
+  const subs = [...(KB.disciplines[d].subfields || []), ...new Set(all.map((c) => c.subfield).filter((s) => !(KB.disciplines[d].subfields || []).includes(s)))];
+  return subs.map((sf) => {
+    const cs = all.filter((c) => (c.subfield || '') === (sf || '')).sort((x, y) => (x.stage || 1) - (y.stage || 1) || (DEPTH[x.id] || 0) - (DEPTH[y.id] || 0) || x.id.localeCompare(y.id));
+    if (!cs.length) return `<div class="ladder" data-subfield="${esc(sf)}"><h3>${esc(sf)} <small class="muted">준비 중</small></h3></div>`;
+    const done = cs.filter((c) => FIRST_ART[c.id]).length;
+    const stages = [1, 2, 3].map((s) => {
+      const row = cs.filter((c) => (c.stage || 1) === s);
+      return row.length ? `<div class="ladder-stage"><h4>${STAGE_KO[s]}</h4><ol>${row.map(ladderItem).join('')}</ol></div>` : '';
+    }).join('');
+    return `<div class="ladder" data-subfield="${esc(sf)}"><h3>${esc(sf)} <small class="muted">${done}/${cs.length}</small></h3><div class="ladder-stages">${stages}</div></div>`;
+  }).join('');
+}
+
 function viewDomain() {
   const blocks = DOMAIN_DISC.map((d) => {
     const notes = NOTES.filter((a) => CON[a.concept].discipline === d);
     const planned = KB.concepts.filter((c) => c.discipline === d && !ART_BY_CONCEPT[c.id]);
     if (!notes.length && !planned.length) return '';
     const fieldTitle = d === 'IND' ? esc(KB.disciplines[d].ko) : discChip(d);
+    const total = notes.length + planned.length;
+    if (d !== 'IND') return `<section class="domain-field" data-disc="${d}"><h2>${fieldTitle} <small class="muted">노트 ${notes.length}편 / 계획 ${total}개</small></h2>${renderLadder(d)}</section>`;
     return `<section class="domain-field" data-disc="${d}"><h2>${fieldTitle} <small class="muted">노트 ${notes.length}편</small></h2>
-      ${d === 'IND' ? renderDomainShelves(notes) : notes.length ? `<div class="cards">${notes.map(noteCard).join('')}</div>` : ''}
+      ${renderDomainShelves(notes)}
       ${planned.length ? `<p class="small muted">준비 중: ${planned.map((c) => esc(c.title_ko)).join(', ')}</p>` : ''}</section>`;
   }).join('');
-  return `<header class="page-head"><h1>도메인 노트</h1><p class="lede">산업 도메인은 공통과 업종별 서재로 둘러볼 수 있습니다. 학습 목차를 펼쳐 노트를 읽어 보세요.</p></header>
+  return `<header class="page-head"><h1>도메인 노트</h1><p class="lede">산업 도메인은 현장(업종)별 서재로, 회계·재무·경제·경영·의료·인문 같은 학습 분야는 입문 → 자격 수준 → 전문가 수준 사다리로 정리합니다. 각 노트는 그래프로 이어져 있어, 글 안의 "연결된 지식"에서 선행 지식과 쓰이는 현장을 따라갈 수 있습니다.</p></header>
   ${NOTES.length ? '' : '<p class="empty">아직 공개된 도메인 노트가 없습니다. 아래 준비 중인 주제부터 차례로 추가됩니다.</p>'}${blocks}`;
+}
+
+// 연결된 지식: 개념 그래프(선행·응용·관련)에서 자동으로 만든다. 공학 설명집에서는 도메인 쪽 연결만 보인다.
+function connectedKnowledge(a) {
+  const cid = a.concept;
+  const isDom = (x) => DOMAIN_DISC.includes(CON[x]?.discipline);
+  const keep = a.track === 'domain' ? () => true : isDom;
+  const uniq = (xs) => [...new Set(xs)].filter((x) => x !== cid && CON[x] && keep(x));
+  const R = KB.relations;
+  const groups = [
+    ['먼저 읽을 것', uniq(R.filter((r) => r.type === 'prerequisite' && r.to === cid).map((r) => r.from))],
+    ['다음 단계', uniq(R.filter((r) => r.type === 'prerequisite' && r.from === cid).map((r) => r.to))],
+    ['쓰이는 곳', uniq(R.filter((r) => r.type === 'application' && r.from === cid).map((r) => r.to))],
+    ['이 현장에서 쓰이는 지식', uniq(R.filter((r) => r.type === 'application' && r.to === cid).map((r) => r.from))],
+    ['함께 보면 좋은 것', uniq(R.filter((r) => r.type === 'related' && (r.from === cid || r.to === cid)).map((r) => (r.from === cid ? r.to : r.from)))],
+  ];
+  // related_articles(글 단위 연결): 도메인 노트 → 공학 설명집, 그리고 그 역방향
+  const artLinks = a.track === 'domain'
+    ? (a.related_articles || []).filter((id) => ART[id])
+    : notesLinking(a.id).map((n) => n.id);
+  const shown = new Set(groups.flatMap(([, xs]) => xs.map((x) => FIRST_ART[x]?.id).filter(Boolean)));
+  const extra = artLinks.filter((id) => !shown.has(id));
+  const item = (x) => {
+    const c = CON[x]; const art = FIRST_ART[x];
+    const meta = `${discChip(c.discipline)}${c.stage ? `<span class="chip">${STAGE_KO[c.stage]}</span>` : ''}`;
+    return art
+      ? `<li><a href="#a-${art.id}">${esc(c.title_ko)}</a> <span class="mono muted small">${art.id}</span> ${meta}</li>`
+      : `<li class="planned">${esc(c.title_ko)} <small>준비 중</small> ${meta}</li>`;
+  };
+  const blocks = groups.filter(([, xs]) => xs.length).map(([label, xs]) => `<div><h3>${label}</h3><ul>${xs.map(item).join('')}</ul></div>`);
+  if (extra.length) blocks.push(`<div><h3>${a.track === 'domain' ? '이어서 읽을 공학 설명집' : '이 주제와 이어지는 도메인 노트'}</h3><ul>${extra.map((id) => `<li><a href="#a-${id}">${esc(ART[id].title)}</a> <span class="mono muted small">${id}</span></li>`).join('')}</ul></div>`);
+  if (!blocks.length) return '';
+  return `<section class="knowledge-links" aria-label="연결된 지식"><h2>연결된 지식</h2><div class="rel-grid">${blocks.join('')}</div></section>`;
 }
 function viewTrends() {
   return `<header class="page-head"><h1>기술 동향</h1><p class="lede">지금 쓰이는 기술의 변화를 기준일과 함께 정리하고, 그 원리를 설명하는 기초·실무 설명집으로 연결합니다. 유효기간이 지난 브리프는 내용이 바뀌었을 수 있어 '재확인 필요'로 표시합니다.</p></header>
@@ -294,8 +352,7 @@ function viewArticle(id) {
     <div class="chips">${articleDisciplineChip(a)}<span class="chip">${a.difficulty}</span><span class="chip mono" title="학습 깊이 L1 개념 · L2 원리 · L3 판단 · L4 응용">${a.depth.join('·')}</span>${minutes(a)}<span class="chip mono">v${a.version} · 검증 ${a.verified_at}</span>${a.track === 'trends' ? briefBadge(a) : ''}${pendingPill(a)}</div>
   </header>
   ${a.track === 'trends' ? `<section class="brief-links" aria-label="이어지는 설명집"><h2>이 동향을 이해하는 데 필요한 설명집</h2><ul>${(a.related_articles || []).filter((id) => ART[id]).map((id) => `<li><a href="#a-${id}">${esc(ART[id].title)}</a> <span class="mono muted">${id}</span></li>`).join('')}</ul>${briefStale(a) ? '<p class="small"><span class="pill warn">재확인 필요</span> 유효기간이 지난 브리프입니다. 최신 공식 문서에서 다시 확인하세요.</p>' : ''}</section>` : ''}
-  ${a.track === 'domain' && (a.related_articles || []).some((id) => ART[id]) ? `<section class="brief-links" aria-label="이어지는 설명집"><h2>이어서 읽을 공학 설명집</h2><ul>${a.related_articles.filter((id) => ART[id]).map((id) => `<li><a href="#a-${id}">${esc(ART[id].title)}</a> <span class="mono muted">${id}</span></li>`).join('')}</ul></section>` : ''}
-  ${a.track !== 'domain' && notesLinking(a.id).length ? `<section class="brief-links" aria-label="관련 도메인 노트"><h2>이 주제와 이어지는 도메인 노트</h2><ul>${notesLinking(a.id).map((n) => `<li><a href="#a-${n.id}">${esc(n.title)}</a> <span class="mono muted">${n.id}</span></li>`).join('')}</ul></section>` : ''}
+  ${a.track !== 'trends' ? connectedKnowledge(a) : ''}
   <section class="learn-card" aria-label="학습 정보">
     <div><h2>학습 목표</h2><ul>${a.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></div>
     <div><h2>선행 지식</h2><ul>${(a.prerequisites || []).map((o) => `<li>${esc(o)}</li>`).join('')}</ul>${(a.roles || []).length ? `<h2>관련 직무</h2><p>${a.roles.map(esc).join(', ')}</p>` : ''}</div>
@@ -321,7 +378,7 @@ function viewArticle(id) {
     const badge = !s.url ? '<span class="pill ghost">서지 정보</span>' : chk?.ok ? `<span class="pill ok" title="${esc(chk.note || '')}">링크 확인 ${esc(chk.date)}</span>` : '<span class="pill warn">링크 미확인</span>';
     return `<li>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>` : esc(s.title)} <span class="chip">${esc(s.source_type)}</span> ${badge}</li>`;
   }).join('')}</ol><p class="muted small">서지 정보는 교재·논문의 출판 정보이며 URL을 만들어 넣지 않았습니다. 링크 확인 표시는 해당 날짜에 페이지가 열리고 제목이 일치함을 확인했다는 뜻입니다.</p></section>
-  <section class="relations" aria-label="관련 개념"><h2>개념 연결</h2><div class="rel-grid">${relBlock('선행 개념', nb.prerequisites)}${relBlock('후속 개념', nb.next)}${relBlock('응용되는 곳', nb.applications)}${relBlock('이 개념에 기반', nb.appliedFrom)}${relBlock('관련 개념', nb.related)}</div></section>
+  ${a.track === 'domain' ? '' : `<section class="relations" aria-label="관련 개념"><h2>개념 연결</h2><div class="rel-grid">${relBlock('선행 개념', nb.prerequisites)}${relBlock('후속 개념', nb.next)}${relBlock('응용되는 곳', nb.applications)}${relBlock('이 개념에 기반', nb.appliedFrom)}${relBlock('관련 개념', nb.related)}</div></section>`}
   <section class="explain"><h2><label for="explain">30초 설명</label></h2>
     <p class="muted small">면접관에게 30초 안에 설명한다고 생각하고 자기 말로 써 보세요. 학습 목표를 다 덮었는지가 기준입니다.</p>
     <textarea id="explain" rows="4" placeholder="예: Big-O는 입력이 커질 때 비용이 어떤 속도로 늘어나는지를 상수배를 빼고 비교하는 표기다. …"></textarea>

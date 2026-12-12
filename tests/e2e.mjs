@@ -396,12 +396,19 @@ await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설�
   await page.waitForSelector('.art-head');
   assert((await page.locator('.art-head .eyebrow').textContent()).includes('도메인 노트'), '트랙 표시 없음');
   assert((await page.locator('.art-head .note-shelf-badge').textContent()) === '공통', '상세 공통 배지 누락');
-  const fwd = await page.$$eval('.brief-links li a', (els) => els.map((e) => e.getAttribute('href')));
+  const fwd = await page.$$eval('.knowledge-links li a', (els) => els.map((e) => e.getAttribute('href')));
   assert(fwd.includes('#a-DE-PIPE-001'), `이어지는 설명집 ${fwd.join(',')}`);
+  const kText = await page.locator('.knowledge-links').textContent();
+  assert(kText.includes('이 현장에서 쓰이는 지식') && kText.includes('회계 기초'), `그래프 연결(응용) 누락: ${kText.slice(0, 200)}`);
+  assert(await page.locator('.article .relations').count() === 0, '도메인 노트에 중복 개념 연결');
   await page.goto(`${BASE}#a-DE-PIPE-001`);
   await page.waitForSelector('.art-head');
-  const back = await page.$$eval('.brief-links li a', (els) => els.map((e) => e.getAttribute('href')));
+  const back = await page.$$eval('.knowledge-links li a', (els) => els.map((e) => e.getAttribute('href')));
   assert(back.includes('#a-IND-ERP-001'), `역방향 연결 ${back.join(',')}`);
+  await page.goto(`${BASE}#domain`);
+  await page.waitForSelector('.domain-field[data-disc="ACC"]');
+  const acc = await page.locator('.domain-field[data-disc="ACC"]').textContent();
+  assert(acc.includes('재무회계') && acc.includes('원가·관리회계') && acc.includes('자격 수준') && acc.includes('준비 중'), `회계 사다리 ${acc.slice(0, 200)}`);
   await page.goto(`${BASE}#library`);
   await page.reload(); // 앞 테스트의 검색어·북마크 필터(메모리 상태) 초기화
   await page.waitForSelector('#lib-track');

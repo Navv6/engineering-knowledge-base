@@ -27,6 +27,15 @@ export const REVIEW_STATUSES = ['open', 'accepted', 'rejected', 'needs-human'];
 // quality_pending: true 인 기존 노트(이 날짜 이전 작성)는 경고만 내고, 보강 후 플래그를 지운다.
 export const DOMAIN_QUALITY = { bodyChars: 7000, easyChars: 350, backgroundChars: 400, sources: 3, scholarly: 1, questions: 3, readingMin: 12, pendingBefore: '2026-12-12' };
 export const SCHOLARLY_SOURCE_TYPES = ['textbook', 'paper'];
+// 분야 그래프(2026-12-12 사용자 결정): 산업 도메인(IND)이 중심축이고, 학습 분야 노트는 자기 분야에 있으면서 간선으로 이어진다.
+//  stage: 학습 분야의 0→100 사다리. 1 입문(누구나) · 2 자격 수준(재경관리사·전산세무 2급 등) · 3 전문가 수준(공인회계사·세무사 등)
+export const INDUSTRY_DISC = 'IND';
+export const STAGE_KO = { 1: '입문', 2: '자격 수준', 3: '전문가 수준' };
+export const STAGE_DIFFICULTY = { 1: '입문', 2: '중급', 3: '심화' };
+// '실무에서는' 절과 산업 적용 간선이 필수인 학습 분야(인문·교양은 적용 현장이 없을 수 있어 제외)
+export const PRACTICE_DISCS = ['ACC', 'ECON', 'MGT', 'MED'];
+// 진단·치료·법률·투자 판단을 하지 않는다는 안내가 필요한 분야
+export const SENSITIVE_DISCS = ['MED'];
 /** 본문에서 제목(정규식)으로 시작하는 절·소절의 글자 수(다음 같은 수준 제목 전까지) */
 export function sectionChars(body, headingRe, level = 2) {
   const lines = body.split('\n');
@@ -65,7 +74,7 @@ export const REQUIRED_SECTIONS_DOMAIN = ['한눈에 보기', '핵심 요약', '�
 // 절 제목 → 학습 단계. 1 입문(한눈에 보기·선행/후속), 2 기본, 3 심화(그 외)
 export function sectionLevel(title) {
   if (/한눈에 보기|선행·후속/.test(title)) return 1;
-  if (/무엇이 바뀌었나|기초 설명집과의 연결|직접 해보기|한계·확인 필요|배경과 맥락|확실한 것과 논쟁|다른 지식과의 연결/.test(title)) return 2;
+  if (/무엇이 바뀌었나|기초 설명집과의 연결|직접 해보기|한계·확인 필요|배경과 맥락|확실한 것과 논쟁|다른 지식과의 연결|실무에서는/.test(title)) return 2;
   if (/핵심 요약|등장 배경|직관|단계별|계산|동작 예제|시각화|실무 사례|프로젝트와의 연결|가정·한계|흔한 오해|관계/.test(title)) return 2;
   return 3;
 }
@@ -255,6 +264,7 @@ export function mergeDomainGraph(graph, domain) {
   if (!domain) return graph;
   const disciplines = { ...graph.disciplines };
   for (const [k, v] of Object.entries(domain.disciplines || {})) disciplines[k] = { ...v, group: 'domain' };
+  // 도메인 분야는 화면 순서상 공학 분야 뒤에 오지만, 파일의 disciplines 순서(산업 → 회계·재무 → …)를 유지한다
   return { disciplines, concepts: [...graph.concepts, ...(domain.concepts || [])], relations: [...graph.relations, ...(domain.relations || [])], domainDisciplines: Object.keys(domain.disciplines || {}) };
 }
 
@@ -366,6 +376,21 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
     for (const k of ['facts', 'stack', 'problems']) if (p[k] !== undefined && !Array.isArray(p[k])) errors.push(`profile.json ${p.id}: ${k}는 배열이어야 함`);
     if (typeof p.verified_by_user !== 'boolean') errors.push(`profile.json ${p.id}: verified_by_user는 true/false`);
   }
+  // 도메인 개념: 세부 분야·단계
+  for (const dk of graph.domainDisciplines || []) {
+    const disc = graph.disciplines[dk];
+    if (!Array.isArray(disc.subfields) || !disc.subfields.length) errors.push(`도메인 분야 ${dk}: subfields(세부 분야 목록) 필요`);
+  }
+  for (const c of graph.concepts.filter((x) => (graph.domainDisciplines || []).includes(x.discipline))) {
+    const disc = graph.disciplines[c.discipline];
+    if (!(disc.subfields || []).includes(c.subfield)) errors.push(`개념 ${c.id}: subfield "${c.subfield}"는 ${c.discipline}의 세부 분야가 아님(${(disc.subfields || []).join(', ')})`);
+    if (c.discipline !== INDUSTRY_DISC && ![1, 2, 3].includes(c.stage)) errors.push(`개념 ${c.id}: 학습 분야 개념은 stage 1|2|3(입문·자격 수준·전문가 수준) 필요`);
+  }
+  for (const r of graph.relations.filter((x) => x.type === 'application')) {
+    const to = graph.concepts.find((c) => c.id === r.to);
+    const fromC = graph.concepts.find((c) => c.id === r.from);
+    if (fromC && (graph.domainDisciplines || []).includes(fromC.discipline) && to && to.discipline !== INDUSTRY_DISC) errors.push(`관계 ${r.from} → ${r.to}: 도메인 개념의 application은 산업 도메인(IND) 개념을 가리켜야 함`);
+  }
   const cycles = detectCycles([...conceptIds], graph.relations);
   for (const c of cycles) errors.push(`선행 관계 순환: ${c.join(' → ')}`);
 
@@ -440,8 +465,18 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
         const target = articles.find((x) => x.meta.id === r);
         if (!target || target.meta.status !== 'published') errors.push(`${tag}: related_articles의 ${r}는 공개된 문서가 아님`);
       }
-      // 생활·건강: 개인 판단을 대신하지 않는다는 안내가 본문에 있어야 함(guides/fields/life-health.md)
-      if (conceptById.get(meta.concept)?.discipline === 'LIFE' && !/전문가/.test(body)) errors.push(`${tag}: 생활·건강 노트는 전문가 상담 안내가 필요`);
+      const cdom = conceptById.get(meta.concept);
+      // 의료·보건: 진단·치료 판단을 대신하지 않는다는 안내가 본문에 있어야 함(guides/fields/medicine-health.md)
+      if (SENSITIVE_DISCS.includes(cdom?.discipline) && !/전문가/.test(body)) errors.push(`${tag}: 의료·보건 노트는 전문가 상담 안내가 필요`);
+      // 단계와 난이도 일치(사다리 위치를 감으로 정하지 않도록)
+      if (cdom?.stage && meta.difficulty !== STAGE_DIFFICULTY[cdom.stage]) errors.push(`${tag}: 개념 단계 ${STAGE_KO[cdom.stage]}이면 difficulty는 "${STAGE_DIFFICULTY[cdom.stage]}"`);
+      // 학습 노트: '실무에서는' 절 + 산업 적용 간선(이 지식이 쓰이는 현장)
+      if (PRACTICE_DISCS.includes(cdom?.discipline)) {
+        const lack = [];
+        if (!/^## \d+\. 실무에서는/m.test(body)) lack.push('"## n. 실무에서는" 절 없음');
+        if (!graph.relations.some((x) => x.type === 'application' && x.from === meta.concept && conceptById.get(x.to)?.discipline === INDUSTRY_DISC)) lack.push('산업 도메인으로 가는 application 간선 없음(domain-concepts.json)');
+        if (lack.length) (meta.quality_pending === true ? warnings : errors).push(`${tag}: 학습 노트 요건 미달${meta.quality_pending === true ? '(보강 예정)' : ''} — ${lack.join('; ')}`);
+      }
       if (meta.quality_pending !== undefined) {
         if (meta.quality_pending !== true) errors.push(`${tag}: quality_pending은 true만 쓰고, 보강이 끝나면 키를 지움`);
         else if (!(meta.created_at < DOMAIN_QUALITY.pendingBefore)) errors.push(`${tag}: quality_pending은 ${DOMAIN_QUALITY.pendingBefore} 이전에 작성된 기존 노트에만 허용(새 노트는 품질 하한을 통과해야 함)`);
@@ -495,4 +530,70 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
   }
   errors.push(...validateReviews(reviews, ids));
   return { errors, warnings, rendered };
+}
+
+/**
+ * 도메인 노트 다음 작업 계획(GPT 예약 작업, scripts/next-candidates.mjs --domain).
+ * 순서: ① 보강 대기(quality_pending) → ② 산업 1편 → 학습 노트 1~2편 반복.
+ *  - history: 실행 기록(content/domain-runs)의 created를 시간순으로 이은 ID 목록
+ *  - 학습 노트 후보: 선행이 갖춰진 것 중 '최근 산업 노트와 이어지는 것'(같은 개념 2점, 같은 세부 분야 1점) → 단계 낮은 것 → 분야·세부 분야 순서
+ *  - 산업 후보: 선행이 갖춰진 것 중 공개된 학습 노트가 적용되는 것 → 노트가 적은 세부 분야 → 순서
+ * 반환: { mode: 'upgrade'|'industry'|'learning'|'none', pick, reason, upgrade_queue, industry, learning, learning_since_industry, last_industry }
+ */
+export function planDomainNext({ graph, articles, history = [] }) {
+  const dom = new Set(graph.domainDisciplines || []);
+  const byId = new Map(graph.concepts.map((c) => [c.id, c]));
+  const pub = articles.filter((a) => a.meta.status === 'published');
+  const covered = new Set(pub.filter((a) => a.meta.track !== 'trends').map((a) => a.meta.concept));
+  const artById = new Map(articles.map((a) => [a.meta.id, a]));
+  const prereqs = (id) => graph.relations.filter((r) => r.type === 'prerequisite' && r.to === id).map((r) => r.from);
+  const ready = (id) => prereqs(id).every((p) => covered.has(p));
+  const apps = (id) => graph.relations.filter((r) => r.type === 'application' && r.from === id).map((r) => r.to);
+  const depth = prerequisiteDepth(graph.concepts.map((c) => c.id), graph.relations);
+  const discOrder = graph.domainDisciplines || [];
+  const subIdx = (c) => (graph.disciplines[c.discipline].subfields || []).indexOf(c.subfield);
+  const draftOf = (cid) => articles.find((a) => a.meta.concept === cid && a.meta.status !== 'published');
+  const describe = (c, extra = {}) => ({ concept: c.id, title_ko: c.title_ko, discipline: c.discipline, subfield: c.subfield, stage: c.stage ?? null, stage_ko: c.stage ? STAGE_KO[c.stage] : null, difficulty: c.stage ? STAGE_DIFFICULTY[c.stage] : null, suggested_id: draftOf(c.id)?.meta.id || c.planned_article, has_draft: !!draftOf(c.id), prerequisites: prereqs(c.id), applies_to: apps(c.id), ...extra });
+
+  const upgradeQueue = pub.filter((a) => a.meta.track === 'domain' && a.meta.quality_pending === true)
+    .sort((a, b) => (depth[a.meta.concept] - depth[b.meta.concept]) || a.meta.id.localeCompare(b.meta.id))
+    .map((a) => ({ id: a.meta.id, file: `content/${a.dir}/${a.file}`, concept: a.meta.concept, title: a.meta.title, discipline: byId.get(a.meta.concept)?.discipline }));
+
+  // 실행 기록에서 마지막 산업 노트와 그 뒤 학습 노트 수
+  const isInd = (artId) => byId.get(artById.get(artId)?.meta.concept)?.discipline === INDUSTRY_DISC;
+  const known = history.filter((id) => artById.has(id));
+  let lastInd = null, since = 0;
+  for (const id of known) { if (isInd(id)) { lastInd = id; since = 0; } else since++; }
+  const lastIndConcept = lastInd ? byId.get(artById.get(lastInd).meta.concept) : null;
+
+  const open = graph.concepts.filter((c) => dom.has(c.discipline) && !covered.has(c.id) && ready(c.id));
+  const closeness = (c) => {
+    if (!lastIndConcept) return 0;
+    const a = apps(c.id);
+    if (a.includes(lastIndConcept.id)) return 2;
+    return a.some((t) => byId.get(t)?.subfield === lastIndConcept.subfield) ? 1 : 0;
+  };
+  const learning = open.filter((c) => c.discipline !== INDUSTRY_DISC)
+    .sort((a, b) => (closeness(b) - closeness(a)) || ((a.stage || 9) - (b.stage || 9)) || (discOrder.indexOf(a.discipline) - discOrder.indexOf(b.discipline)) || (subIdx(a) - subIdx(b)) || (depth[a.id] - depth[b.id]) || a.id.localeCompare(b.id))
+    .map((c) => describe(c, { closeness: closeness(c) }));
+  const pubLearningApps = new Set(pub.filter((a) => a.meta.track === 'domain').flatMap((a) => (byId.get(a.meta.concept)?.discipline !== INDUSTRY_DISC ? apps(a.meta.concept) : [])));
+  const subCount = (sub) => pub.filter((a) => a.meta.track === 'domain' && byId.get(a.meta.concept)?.discipline === INDUSTRY_DISC && byId.get(a.meta.concept)?.subfield === sub).length;
+  const industry = open.filter((c) => c.discipline === INDUSTRY_DISC)
+    .sort((a, b) => (pubLearningApps.has(b.id) - pubLearningApps.has(a.id)) || (subCount(a.subfield) - subCount(b.subfield)) || (subIdx(a) - subIdx(b)) || (depth[a.id] - depth[b.id]) || a.id.localeCompare(b.id))
+    .map((c) => describe(c));
+
+  let mode, pick, reason;
+  if (upgradeQueue.length) {
+    mode = 'upgrade'; pick = upgradeQueue[0]; reason = `품질 하한 미달 기존 노트 ${upgradeQueue.length}편 보강이 먼저(guides/DOMAIN_AUTOMATION.md §2-1)`;
+  } else {
+    // 산업 1편 → 학습 1~2편. 학습 1편 뒤에는 최근 산업과 이어지는 후보가 있을 때만 한 편 더
+    let want = !lastInd || since >= 2 ? 'industry' : since === 0 ? 'learning' : (learning[0]?.closeness > 0 ? 'learning' : 'industry');
+    if (want === 'industry' && !industry.length) want = 'learning';
+    if (want === 'learning' && !learning.length) want = industry.length ? 'industry' : 'none';
+    mode = want; pick = want === 'industry' ? industry[0] : want === 'learning' ? learning[0] : null;
+    reason = want === 'none' ? '남은 후보 없음: guides/DOMAIN_AUTOMATION.md §2에 따라 새 개념을 추가해야 함'
+      : want === 'industry' ? (lastInd ? `최근 산업 노트(${lastInd}) 뒤 학습 노트 ${since}편 → 산업 차례` : '산업 노트 기록 없음 → 산업 차례')
+        : `최근 산업 노트(${lastInd}) 뒤 학습 노트 ${since}편 → 학습 차례${pick?.closeness ? '(그 산업과 이어지는 개념)' : ''}`;
+  }
+  return { mode, pick, reason, upgrade_queue: upgradeQueue, industry: industry.slice(0, 5), learning: learning.slice(0, 5), remaining: { industry: industry.length, learning: learning.length }, learning_since_industry: since, last_industry: lastInd };
 }

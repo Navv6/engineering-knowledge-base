@@ -9,10 +9,12 @@
 // 출력: JSON { pick, reason, gaps[], foundations[], engineering[], remaining, open_reviews[] }
 //
 // --domain: 도메인 노트(GPT 예약 작업) 후보. 도메인 개념(content/domain-concepts.json)만 본다.
-//   규칙: 선행이 갖춰진 것 → 공개 노트가 적은 분야 → 분야 순서(파일의 disciplines 순) → 선행 깊이.
-//   보강 우선(2026-12-11): quality_pending 노트가 있으면 새 주제 대신 그 노트를 먼저 보강한다(mode: "upgrade").
-//   출력: JSON { mode, pick, reason, upgrade_queue[], candidates[], remaining, by_field, open_reviews[] }
-import { loadContent } from './lib.mjs';
+//   (규칙은 scripts/lib.mjs#planDomainNext 주석 참고)
+//   순서(2026-12-12): ① quality_pending 보강(mode upgrade) → ② 산업 1편(mode industry) → 학습 노트 1~2편(mode learning) 반복.
+//   출력: JSON { mode, pick, reason, upgrade_queue[], industry[], learning[], remaining, by_field, open_reviews[] }
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadContent, planDomainNext, CONTENT } from './lib.mjs';
 import * as core from '../src/core.js';
 
 const { graph, roles, articles, reviews } = loadContent();
@@ -50,27 +52,14 @@ const openReviews = (reviews || []).filter((r) => r.status === 'open' && (domain
   .map((r) => ({ id: r.id, from: r.from, target: r.target, location: r.location }));
 
 if (domainMode) {
+  // 도메인 노트(GPT): 보강 → 산업 1편 → 학습 노트 1~2편(scripts/lib.mjs#planDomainNext)
+  const rdir = path.join(CONTENT, 'domain-runs');
+  const history = fs.existsSync(rdir) ? fs.readdirSync(rdir).filter((f) => f.endsWith('.json')).sort()
+    .flatMap((f) => { try { return JSON.parse(fs.readFileSync(path.join(rdir, f), 'utf8')).created || []; } catch { return []; } }) : [];
+  const plan = planDomainNext({ graph, articles, history });
   const dorder = [...DOMAIN];
   const nPub = (d) => pub.filter((a) => a.meta.track === 'domain' && byId[a.meta.concept]?.discipline === d).length;
-  const candidates = graph.concepts
-    .filter((c) => DOMAIN.has(c.discipline) && !covered.has(c.id))
-    .sort((a, b) => (ready(b.id) - ready(a.id)) || (nPub(a.discipline) - nPub(b.discipline)) || (dorder.indexOf(a.discipline) - dorder.indexOf(b.discipline)) || (depth[a.id] - depth[b.id]) || a.id.localeCompare(b.id))
-    .map((c) => describe(c));
-  // 보강 대기열: 품질 하한 미달 기존 노트. 기초(선행 깊이 낮은 것)부터, 같으면 ID순
-  const upgradeQueue = pub.filter((a) => a.meta.track === 'domain' && a.meta.quality_pending === true)
-    .sort((a, b) => (depth[a.meta.concept] - depth[b.meta.concept]) || a.meta.id.localeCompare(b.meta.id))
-    .map((a) => ({ id: a.meta.id, file: `content/${a.dir}/${a.file}`, concept: a.meta.concept, title: a.meta.title, discipline: byId[a.meta.concept]?.discipline }));
-  const mode = upgradeQueue.length ? 'upgrade' : 'new';
-  const pick = mode === 'upgrade' ? upgradeQueue[0] : (candidates[0] || null);
-  console.log(JSON.stringify({
-    mode,
-    pick,
-    reason: mode === 'upgrade' ? `품질 하한 미달 기존 노트 ${upgradeQueue.length}편 보강이 먼저(guides/DOMAIN_AUTOMATION.md §2-1)` : pick ? `선행이 갖춰진 후보 중 공개 노트가 적은 분야(${pick.discipline})` : '남은 후보 없음: guides/DOMAIN_AUTOMATION.md §2에 따라 domain-concepts.json에 새 개념을 추가해야 함',
-    upgrade_queue: upgradeQueue,
-    candidates: candidates.slice(0, 5), remaining: candidates.length,
-    by_field: Object.fromEntries(dorder.map((d) => [d, nPub(d)])),
-    open_reviews: openReviews,
-  }, null, 2));
+  console.log(JSON.stringify({ ...plan, by_field: Object.fromEntries(dorder.map((d) => [d, nPub(d)])), open_reviews: openReviews }, null, 2));
   process.exit(0);
 }
 
