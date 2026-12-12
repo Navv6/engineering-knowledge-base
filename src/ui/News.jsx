@@ -1,5 +1,5 @@
 // 카드뉴스(content/news/*.json → index.json의 news, AUTOMATION.md §3-3)
-//  오늘 화면 맨 위: 이번 주(최근 7일) 작성된 묶음을 가로로 넘겨 본다. 없으면 '새 소식 없음'과 지난 소식 링크.
+//  오늘 화면 첫 구획(배너 옆): 이번 주(최근 7일) 작성된 묶음을 캐러셀로 3초마다 넘긴다. 없으면 '새 소식 없음'과 지난 소식 링크.
 //  #/news: 지난 소식을 작성일 순으로 모두 본다.
 //  표지·이어 읽기·출처 카드는 데이터에서 자동으로 만든다(작성자는 본문 카드 1~4장만 쓴다).
 import { useEffect, useRef, useState } from 'react';
@@ -7,6 +7,7 @@ import { dateInTZ } from '../core.js';
 import { KB, TZ } from './data.js';
 import { href } from './router.js';
 import { artHref, PageHead } from './components.jsx';
+import { useAutoplay, PlayToggle } from './autoplay.jsx';
 
 export const NEWS_FIELD_KO = { ai: 'AI 모델·서비스', security: '보안·규제', domain: '도메인' };
 /** 'GPT-6.3' 같은 이름이 하이픈에서 줄바꿈되지 않게(U+2011) */
@@ -27,35 +28,44 @@ function Card({ i, total, className = '', children }) {
   </article>;
 }
 
-/** 한 묶음의 카드 줄(가로 스크롤 + 이전/다음 버튼 + 좌우 화살표) */
-export function NewsCards({ n, headId }) {
+/** 한 묶음의 카드 줄(가로 스크롤 + 카드 안 이전/다음 화살표 + 좌우 키). loop면 캐러셀(끝에서 처음으로, 3초 자동 넘김) */
+export function NewsCards({ n, headId, loop = false }) {
   const strip = useRef(null);
   const [cur, setCur] = useState(0);
+  const aim = useRef(null);
   const rel = (n.related_articles || []).filter((id) => KB.ART[id]);
   const brief = n.brief && KB.ART[n.brief];
   const total = 1 + n.cards.length + (rel.length || brief ? 1 : 0) + 1;
   let k = 1;
   const go = (i) => {
     const el = strip.current; if (!el) return;
-    const kids = el.children; const t = Math.max(0, Math.min(kids.length - 1, i));
+    const kids = el.children;
+    const t = loop ? (i + kids.length) % kids.length : Math.max(0, Math.min(kids.length - 1, i));
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollTo({ left: kids[t].offsetLeft - el.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+    const smooth = !reduce && Math.abs(t - cur) === 1;
+    aim.current = smooth ? t : null; // 부드럽게 넘기는 동안에는 중간 위치로 쪽수가 되돌아가지 않게
+    el.scrollTo({ left: kids[t].offsetLeft - el.offsetLeft, behavior: smooth ? 'smooth' : 'auto' });
     setCur(t);
   };
+  const ap = useAutoplay(() => go(cur + 1), { enabled: loop });
+  const prev = <button type="button" className="nw-prev" onClick={() => go(cur - 1)} disabled={!loop && cur === 0}><span aria-hidden="true">‹</span><span className="sr-only">이전 카드</span></button>;
+  const next = <button type="button" className="nw-next" onClick={() => go(cur + 1)} disabled={!loop && cur >= total - 1}><span aria-hidden="true">›</span><span className="sr-only">다음 카드</span></button>;
   useEffect(() => { strip.current?.scrollTo({ left: 0 }); setCur(0); }, [n.id]);
   const onScroll = () => {
     const el = strip.current; if (!el) return;
     let best = 0, d = Infinity;
     [...el.children].forEach((c, i) => { const dd = Math.abs(c.offsetLeft - el.offsetLeft - el.scrollLeft); if (dd < d) { d = dd; best = i; } });
+    if (aim.current !== null) { if (best !== aim.current || d > 2) return; aim.current = null; }
     setCur(best);
   };
-  return <div className="nw-bundle" data-news={n.id}>
+  return <div className={`nw-bundle${loop ? ' nw-carousel' : ''}`} data-news={n.id} {...(loop ? { 'aria-roledescription': '캐러셀' } : {})} {...ap.holdProps}>
     <div className="nw-ctrl">
-      <button type="button" className="nw-prev" onClick={() => go(cur - 1)} disabled={cur === 0}><span aria-hidden="true">‹</span><span className="sr-only">이전 카드</span></button>
-      <span className="nw-count mono" aria-live="polite">{cur + 1} / {total}</span>
-      <button type="button" className="nw-next" onClick={() => go(cur + 1)} disabled={cur >= total - 1}><span aria-hidden="true">›</span><span className="sr-only">다음 카드</span></button>
+      {loop ? <PlayToggle ap={ap} className="nw-play" /> : prev}
+      <span className="nw-count mono" aria-live={ap.playing ? 'off' : 'polite'}>{cur + 1} / {total}</span>
+      {loop ? null : next}
     </div>
-    <div className="nw-strip" ref={strip} tabIndex={0} aria-labelledby={headId} onScroll={onScroll}
+    {loop ? <div className="nw-arrows">{prev}{next}</div> : null}
+    <div className="nw-strip" ref={strip} tabIndex={0} aria-labelledby={headId} onScroll={onScroll} onPointerDown={() => { aim.current = null; }} onWheel={() => { aim.current = null; }} onTouchStart={() => { aim.current = null; }}
       onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); } }}>
       <Card i={k++} total={total} className="nw-cover">
         <div className="nw-tags"><span>{NEWS_FIELD_KO[n.field]}</span><span>{md(n.date)}</span></div>
@@ -108,7 +118,7 @@ export function NewsStrip({ compact = false }) {
     {list.length > 1 ? <div className="nw-tabs" role="tablist" aria-label="이번 주 소식 묶음">
       {list.map((x, i) => <button key={x.id} type="button" role="tab" aria-selected={x === n} onClick={() => setSel(i)}>{x.title}</button>)}
     </div> : null}
-    {n ? <NewsCards n={n} headId="nw-h" />
+    {n ? <NewsCards n={n} headId="nw-h" loop={compact} />
       : <p className="nw-empty"><b>이번 주 새 소식이 없습니다.</b> 출처를 두 곳 이상에서 확인한 소식만 카드로 만듭니다. {(KB.NEWS || []).length ? <a href={href('/news')}>지난 소식 보기</a> : null}</p>}
   </section>;
 }

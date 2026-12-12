@@ -905,7 +905,26 @@ await check('카드뉴스: 이번 주 묶음이 오늘 화면 맨 위에 카드�
   assert(firstSection[0] === 'home-top' && firstSection[1] && firstSection[2], `카드뉴스가 첫 구획에 없음: ${firstSection}`);
   const n = await b.page.locator('.nw-strip > .nw-card').count();
   assert(n === 6, `카드 수(표지+본문 3+이어 읽기+출처) ${n}`);
-  assert((await b.page.textContent('.nw-count')).trim() === '1 / 6', await b.page.textContent('.nw-count'));
+  // 캐러셀: 3초마다 자동으로 넘어가고, 끝 카드에서 처음으로 돌아가며, 정지 버튼으로 멈춘다
+  const cnt = () => b.page.evaluate(() => document.querySelector('.nw-count').textContent.trim());
+  assert((await cnt()) === '1 / 6', await cnt());
+  await b.page.waitForFunction(() => document.querySelector('.nw-count').textContent.trim() === '2 / 6', null, { timeout: 5000 });
+  await b.page.click('.nw-play');
+  assert((await b.page.getAttribute('.nw-play', 'aria-pressed')) === 'false', '정지 상태 표시');
+  await b.page.mouse.move(0, 0); await b.page.locator('.nw-play').blur();
+  const held = await cnt(); await b.page.waitForTimeout(3400);
+  assert((await cnt()) === held, `정지했는데 넘어감: ${held} → ${await cnt()}`);
+  const step = async (sel, want) => { await b.page.click(sel); await b.page.waitForFunction((w) => document.querySelector('.nw-count').textContent.trim() === w, want); await b.page.waitForTimeout(450); };
+  for (let i = +held.split(' ')[0]; i > 1; i--) await step('.nw-prev', `${i - 1} / 6`);
+  await step('.nw-prev', '6 / 6');
+  await step('.nw-next', '1 / 6');
+  // 화살표는 카드 안(묶음 영역 안쪽 아래)에 있다
+  const inside = await b.page.evaluate(() => { const c = document.querySelector('.nw-strip').getBoundingClientRect(); return [...document.querySelectorAll('.nw-arrows button')].every((x) => { const r = x.getBoundingClientRect(); return r.left >= c.left && r.right <= c.right && r.top >= c.top && r.bottom <= c.bottom; }); });
+  assert(inside, '카드뉴스 화살표가 카드 밖에 있음');
+  // 오늘의 책 배너도 3초마다 넘어간다(오늘 꺼낸 책이 둘 이상일 때)
+  await b.page.waitForFunction(() => document.querySelector('.hero-count')?.textContent.trim() === '02 / 02', null, { timeout: 5000 });
+  assert(await b.page.locator('.hero-book[aria-hidden="true"][inert]').count() === 1, '보이지 않는 배너가 초점·읽기에서 빠지지 않음');
+  assert(await b.page.locator('.hero-link').count() === 0, '서재에서 위치 보기 링크가 남아 있음');
   await b.page.click('.nw-next');
   await b.page.waitForFunction(() => document.querySelector('.nw-count').textContent.trim() === '2 / 6');
   await b.page.focus('.nw-strip'); await b.page.keyboard.press('ArrowRight');

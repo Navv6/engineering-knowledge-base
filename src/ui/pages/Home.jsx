@@ -1,36 +1,24 @@
 import { useState } from 'react';
-import { flushSync } from 'react-dom';
 import { pickToday, weeklyReview, dateInTZ, dueCards, SRS_INTERVALS } from '../../core.js';
-import { DISCIPLINE_COLOR } from '../../viz.js';
 import { KB, TZ, DAYS, FOUNDATION_DISC, TRACK_KO, notePlacement } from '../data.js';
 import { useLearning, prog } from '../store-hook.js';
 import { href } from '../router.js';
-import { ShelfOverview, ShelfIndex, ShelfLegend, shelfTree, CATEGORY_OF, pullBook } from '../Bookshelf.jsx';
+import { ShelfOverview, ShelfIndex, ShelfLegend, shelfTree, CATEGORY_OF } from '../Bookshelf.jsx';
 import { ArticleDisc, BriefBadge, Html, artHref } from '../components.jsx';
 import { NewsStrip } from '../News.jsx';
+import { useAutoplay, PlayToggle } from '../autoplay.jsx';
 
 let lastSel = null; let lastCats = null; // 홈을 다시 열어도 고른 분야·펼친 분류 유지
 
 const fmtDue = (iso) => { const d = Math.round((Date.parse(iso) - Date.now()) / 86400000); return d <= 0 ? '오늘' : `${d}일 뒤`; };
 
-/** 서재에서 같은 책을 꺼내 보여 준다(그 분야 목차를 펼치고 책등을 뽑는 움직임) */
-function showOnShelf(e, a, onOpen) {
-  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault();
-  flushSync(() => onOpen(KB.CON[a.concept].discipline));
-  const spine = document.querySelector(`.spine[data-id="${a.id}"]`);
-  if (!spine) { location.hash = `/a/${a.id}`; return; }
-  spine.scrollIntoView({ block: 'center', behavior: 'instant' });
-  pullBook(spine, a.id);
-}
-
-/** 오늘의 책 배너: 제목·학습 목표·읽기 버튼, 오른쪽에 이 책의 목차 노선 */
-function HeroBook({ x, lane, dateText, onOpen }) {
+/** 오늘의 책 배너 한 장: 제목·학습 목표·읽기 버튼, 오른쪽에 이 책의 목차 노선 */
+function HeroBook({ x, lane, dateText, active }) {
   const a = x.article;
   const d = KB.CON[a.concept].discipline;
   const reading = prog(a.id).status === 'reading';
   const toc = (a.toc || []).slice(0, 9);
-  return <article className="today-book hero-book" data-id={a.id}>
+  return <article className="today-book hero-book" data-id={a.id} aria-roledescription="슬라이드" aria-hidden={!active} inert={!active}>
     <div className="hero-copy">
       <p className="hero-eyebrow"><span>{dateText}</span><span aria-hidden="true">|</span><span>{lane} · {KB.disciplines[d].ko} · {a.difficulty}</span></p>
       <h2 className="hero-title"><a href={artHref(a.id)}>{a.title}</a></h2>
@@ -38,7 +26,6 @@ function HeroBook({ x, lane, dateText, onOpen }) {
       <p className="hero-obj">{a.objectives?.[0] || x.reason}</p>
       <div className="hero-actions">
         <a className="hero-cta" href={artHref(a.id)}>{reading ? '이어 읽기' : '읽기 시작'}<span aria-hidden="true">→</span></a>
-        <a className="hero-link" href={artHref(a.id)} onClick={(e) => showOnShelf(e, a, onOpen)}>서재에서 위치 보기</a>
         <span className="hero-meta">{a.reading_minutes}분 · {x.reason}</span>
       </div>
     </div>
@@ -46,16 +33,24 @@ function HeroBook({ x, lane, dateText, onOpen }) {
   </article>;
 }
 
-/** 배너 아래: 오늘 함께 꺼낸 다음 책 */
-function NextBook({ x, lane, onOpen }) {
-  const a = x.article;
-  const d = KB.CON[a.concept].discipline;
-  return <article className="today-book next-book" data-id={a.id} style={{ '--dc': `var(${DISCIPLINE_COLOR[d]})` }}>
-    <span className="next-k">함께 꺼낸 책 · {lane}</span>
-    <h3><a href={artHref(a.id)}>{a.title}</a></h3>
-    <span className="next-meta"><ArticleDisc a={a} /> {a.difficulty} · {a.reading_minutes}분</span>
-    <a className="next-go" href={artHref(a.id)} onClick={(e) => showOnShelf(e, a, onOpen)} aria-label={`${a.title} 서재에서 위치 보기`}>→</a>
-  </article>;
+/** 오늘 꺼낸 책들을 한 장씩 넘기는 배너(3초 자동 넘김, 화살표·점·정지) */
+function HeroCarousel({ picks, dateText }) {
+  const [cur, setCur] = useState(0);
+  const n = picks.length;
+  const go = (i) => setCur(((i % n) + n) % n);
+  const ap = useAutoplay(() => go(cur + 1), { enabled: n > 1 });
+  return <div className="hero-car" aria-roledescription="캐러셀" aria-label="오늘 꺼낼 책" {...ap.holdProps}>
+    <div className="hero-track" style={{ transform: `translateX(-${cur * 100}%)` }}>
+      {picks.map(([x, lane], i) => <HeroBook key={x.article.id} x={x} lane={lane} dateText={dateText} active={i === cur} />)}
+    </div>
+    {n > 1 ? <div className="hero-nav">
+      <PlayToggle ap={ap} className="hero-btn" />
+      <button type="button" className="hero-btn hero-prev" onClick={() => go(cur - 1)}><span aria-hidden="true">‹</span><span className="sr-only">이전 책</span></button>
+      <span className="hero-dots">{picks.map(([x], i) => <button key={x.article.id} type="button" aria-current={i === cur} onClick={() => go(i)}><span className="sr-only">{i + 1}번째 책: {x.article.title}</span></button>)}</span>
+      <span className="hero-count mono" aria-live={ap.playing ? 'off' : 'polite'}>{String(cur + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</span>
+      <button type="button" className="hero-btn hero-next" onClick={() => go(cur + 1)}><span aria-hidden="true">›</span><span className="sr-only">다음 책</span></button>
+    </div> : null}
+  </div>;
 }
 
 function ReviewStat() {
@@ -117,9 +112,8 @@ export function Home() {
     <section className="home-top" aria-labelledby="today-h">
       <div className="hero-col">
         <h1 id="today-h" className="sr-only">오늘 꺼낼 책</h1>
-        {picks.length ? <HeroBook x={picks[0][0]} lane={picks[0][1]} dateText={`${ymd.slice(5).replace('-', '.')} (${DAYS[weekday]}) 오늘 꺼낼 책`} onOpen={onSelect} />
+        {picks.length ? <HeroCarousel picks={picks} dateText={`${ymd.slice(5).replace('-', '.')} (${DAYS[weekday]}) 오늘 꺼낼 책`} />
           : <div className="hero-book hero-empty"><div className="hero-copy"><p className="hero-eyebrow"><span>오늘 꺼낼 책</span></p><h2 className="hero-title">서재의 책을 모두 이해했습니다</h2><p className="hero-obj">새 책이 꽂히면 여기에 나타납니다.</p></div></div>}
-        {picks.slice(1).map(([x, lane]) => <NextBook key={x.article.id} x={x} lane={lane} onOpen={onSelect} />)}
       </div>
       <NewsStrip compact />
     </section>
