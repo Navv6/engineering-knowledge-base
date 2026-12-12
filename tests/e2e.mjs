@@ -924,7 +924,10 @@ await check('카드뉴스: 홈은 표지 한 장(둘 이상이면 자동 넘김)
   assert(!/[A-Z]{2,}-[A-Z]+-\d{3}/.test(await b.page.textContent('.mag')), '상세에 책 ID가 보임');
   await b.page.click('.mag-crumb a');
   await b.page.waitForFunction(() => location.hash === '#/news');
-  await b.page.waitForSelector('.news-page .nw-cover[href="#/news/2026-12-11-gpt-6-3-astra"]');
+  await b.page.waitForSelector('#news-list .row-card a[href="#/news/2026-12-11-gpt-6-3-astra"]');
+  assert(await b.page.locator('.news-page .nw-card').count() === 0, '지난 소식이 카드로 보임(목록형이어야 함)');
+  await b.page.click('#news-list .row-card h3 a');
+  await b.page.waitForSelector('.mag h1'); await b.page.goBack(); await b.page.waitForSelector('#news-list');
   await b.page.goto(`${BASE}#/news/없는-소식`);
   await b.page.waitForSelector('text=소식을 찾을 수 없습니다');
   // 이번 주 소식이 둘 이상이면 표지가 3초마다 넘어가고, 정지 버튼으로 멈추며, 화살표는 카드 안에 있다

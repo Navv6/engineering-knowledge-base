@@ -537,7 +537,7 @@ details.qa > :not(summary) { font-family: var(--font-body); }
 }
 
 /* ---------- 카드뉴스(News.jsx) ----------
-   홈·목록은 표지 한 장(누르면 상세), 상세는 매거진형: 큰 제목·리드, 번호 붙은 절, 옆 칸에 이어 읽기·출처. */
+   홈은 표지 한 장, 지난 소식은 서재와 같은 목록, 누르면 매거진형 상세: 큰 제목·리드, 번호 붙은 절, 옆 칸에 이어 읽기·출처. */
 .nw { margin-bottom: 28px; }
 .nw-head { display: flex; align-items: center; gap: 4px 12px; margin-bottom: 10px; min-height: 34px; }
 .nw-head h2 { margin: 0; font-size: 1.05rem; letter-spacing: -.01em; }
@@ -549,8 +549,9 @@ details.qa > :not(summary) { font-family: var(--font-body); }
 .nw-cover:hover { border-color: var(--accent-primary); box-shadow: 0 10px 28px -14px rgba(17, 32, 95, .45); transform: translateY(-2px); }
 .nw-cover:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 3px; }
 /* 표지 위 띠: 카드뉴스 표지처럼 짙은 면에 큰 제목 */
-.nw-band { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 20px 22px 22px; background: #0f1b4d; color: #fff; isolation: isolate; }
-.nw-band::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(90% 120% at 100% 0%, rgba(77, 110, 255, .45), transparent 60%), repeating-linear-gradient(90deg, rgba(255, 255, 255, .045) 0 1px, transparent 1px 40px); }
+/* 표지 띠: 오늘의 읽기 배너와 같은 파랑·같은 결 */
+.nw-band { --hb: #1d3fd8; position: relative; display: flex; flex-direction: column; gap: 10px; padding: 20px 22px 22px; background: var(--hb); color: #fff; isolation: isolate; }
+.nw-band::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .12), transparent 55%), repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 48px); }
 .nw-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .nw-tags span { font-size: .72rem; border: 1px solid rgba(255, 255, 255, .55); border-radius: var(--radius-sm); padding: 1px 7px; color: #fff; }
 .nw-title { margin: 6px 0 0; font-size: 1.55rem; line-height: 1.2; letter-spacing: -.02em; font-weight: 750; word-break: keep-all; text-wrap: balance; color: #fff; }
@@ -577,8 +578,6 @@ details.qa > :not(summary) { font-family: var(--font-body); }
 .nw-arrows button:hover, .nw-play:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
 .nw-empty { flex: 1; margin: 0; padding: 14px 16px; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); color: var(--text-secondary); font-size: .92rem; }
 .nw-empty b { color: var(--text-primary); }
-.nw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-.nw-grid .nw-cover { min-height: 300px; }
 @keyframes nw-in { from { opacity: 0; transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { .nw-cover { animation: none; } }
 

@@ -1,7 +1,7 @@
 // 카드뉴스(content/news/*.json → index.json의 news, AUTOMATION.md §3-3)
 //  오늘 화면 첫 구획(배너 옆): 이번 주(최근 7일) 소식의 표지 한 장. 누르면 매거진형 상세(#/news/ID)로 간다.
 //    이번 주 소식이 둘 이상이면 표지를 3초마다 넘긴다. 없으면 '새 소식 없음'과 지난 소식 링크.
-//  #/news: 지난 소식 표지 목록.  #/news/ID: 한 소식의 상세(본문 카드 → 절, 이어 읽기·출처는 옆 칸).
+//  #/news: 지난 소식 줄 목록(서재 목록과 같은 모양).  #/news/ID: 한 소식의 상세(본문 카드 → 절, 이어 읽기·출처는 옆 칸).
 //  이어 읽기·출처는 데이터에서 자동으로 만든다(작성자는 본문 카드 1~4장만 쓴다).
 import { useState } from 'react';
 import { dateInTZ } from '../core.js';
@@ -32,14 +32,13 @@ function digest(c) {
   return (c.points || [])[0] || c.label;
 }
 
-/** 표지 한 장(누르면 상세): 위는 짙은 띠(분야·날짜·제목·리드), 아래는 본문 카드 요점과 출처 */
-function Cover({ n, headingLevel = 3 }) {
-  const H = `h${headingLevel}`;
+/** 표지 한 장(누르면 상세): 위는 배너와 같은 파란 띠(분야·날짜·제목·리드), 아래는 본문 카드 요점과 출처 */
+function Cover({ n }) {
   const official = n.sources.some((x) => x.official);
   return <a className="nw-card nw-cover" href={newsHref(n.id)} data-news={n.id}>
     <span className="nw-band">
       <span className="nw-tags"><span>{NEWS_FIELD_KO[n.field]}</span><span>{md(n.date)}</span></span>
-      <H className="nw-title">{nb(n.title)}</H>
+      <h3 className="nw-title">{nb(n.title)}</h3>
       <span className="nw-lede">{n.lede}</span>
     </span>
     <span className="nw-body">
@@ -146,11 +145,27 @@ export function NewsArticle({ id }) {
   </article>;
 }
 
-/** #/news: 지난 소식 표지 목록 */
+/** #/news: 지난 소식 — 서재 목록과 같은 줄 목록(월별), 누르면 상세 */
 export function NewsPage() {
   const all = KB.NEWS || [];
+  const months = [...new Set(all.map((n) => n.published_at.slice(0, 7)))];
+  let k = 0;
   return <div className="news-page">
     <PageHead eyebrow="소식" title="카드뉴스" lede="AI 모델·서비스, 보안·규제, 도메인 분야의 소식을 주 2~3회 정리합니다. 공식 발표와 서로 다른 매체 두 곳 이상에서 확인한 내용만 싣습니다." />
-    {all.length ? <div className="nw-grid">{all.map((n) => <Cover key={n.id} n={n} headingLevel={2} />)}</div> : <p className="muted">아직 만든 카드뉴스가 없습니다.</p>}
+    {all.length ? <div id="news-list" className="row-groups">{months.map((m) => {
+      const xs = all.filter((n) => n.published_at.startsWith(m));
+      return <section key={m} className="row-group">
+        <div className="row-group-h"><h2>{`${m.slice(0, 4)}년 ${Number(m.slice(5, 7))}월`}</h2><span>{xs.length}건</span></div>
+        <ol className="rows">{xs.map((n) => <li key={n.id} className="card row-card" data-news={n.id}>
+          <span className="row-n mono" aria-hidden="true">{String(++k).padStart(2, '0')}</span>
+          <div className="row-body">
+            <h3><a href={newsHref(n.id)}>{nb(n.title)}</a></h3>
+            <p className="row-sum">{n.lede}</p>
+            <p className="row-tags"><span className="chip">{NEWS_FIELD_KO[n.field]}</span><span className="muted">핵심 {n.cards.length}가지 · 출처 {n.sources.length}곳</span></p>
+          </div>
+          <p className="row-meta">{md(n.published_at)}</p>
+        </li>)}</ol>
+      </section>;
+    })}</div> : <p className="muted">아직 만든 카드뉴스가 없습니다.</p>}
   </div>;
 }
