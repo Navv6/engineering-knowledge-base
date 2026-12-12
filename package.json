@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Curio · 호기심 저장소: 기초 학문·실무 기술·도메인 지식을 서재처럼 꺼내 읽는 지식 저장소",
+  "description": "Curio · 탐구의 서재 — 호기심에서 이해로, 이해에서 통찰로. 기초 학문·실무 기술·도메인 지식을 서재처럼 꺼내 읽는 지식 저장소",
   "scripts": {
     "validate": "node scripts/validate.mjs",
     "build": "node scripts/validate.mjs && node scripts/build-data.mjs && vite build && node scripts/build.mjs",

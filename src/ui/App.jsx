@@ -93,7 +93,7 @@ export function App() {
       <div className="topbar-in">
         <a className="brand" href={href('/')}>
           <BrandMark />
-          <span className="brand-text"><b>Curio</b><span>호기심 저장소</span></span>
+          <span className="brand-text"><b>Curio</b><span>탐구의 서재</span></span>
         </a>
         <nav className="nav" aria-label="주 메뉴">
           {NAV.map(([k, t, to]) => <a key={k} href={href(to)} aria-current={navKey === k ? 'page' : undefined}>{t}</a>)}
@@ -111,7 +111,7 @@ export function App() {
     <main id="main" ref={mainRef} tabIndex={-1} className={`main page-${page}`}>
       <div className="container">{view}</div>
     </main>
-    <footer className="foot"><div className="container small muted">Curio · 호기심 저장소 — 공개 글 {KB.ARTICLES.length}편 · 콘텐츠 빌드 {String(KB.generatedAt).slice(0, 10)}</div></footer>
+    <footer className="foot"><div className="container small muted"><span className="slogan">호기심에서 이해로, 이해에서 통찰로.</span> Curio · 탐구의 서재 — 공개 글 {KB.ARTICLES.length}편 · 콘텐츠 빌드 {String(KB.generatedAt).slice(0, 10)}</div></footer>
     <nav className="tabbar" aria-label="주 메뉴(하단)">
       {NAV.map(([k, t, to, d]) => <a key={k} href={href(to)} aria-current={navKey === k ? 'page' : undefined}><Icon d={d} /><span>{t}</span></a>)}
     </nav>

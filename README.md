@@ -1,4 +1,6 @@
-# Curio · 호기심 저장소
+# Curio · 탐구의 서재
+
+> 호기심에서 이해로, 이해에서 통찰로.
 
 기초 학문(Foundations)·실무 기술(Engineering)·도메인 지식을 서재처럼 꺼내 읽는 지식 저장소(저장소 이름: engineering-knowledge-base). 코딩 과제 없이 설명집·수식·시각화·이해 확인 문항으로 학습한다.
 
