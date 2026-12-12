@@ -636,3 +636,4 @@ details.qa > :not(summary) { font-family: var(--font-body); }
   .nw-card { flex-basis: min(82vw, 300px); }
 }
 @media (max-width: 860px) { .home > .nw { order: 0; } }
+.row-tags:empty { display: none; }

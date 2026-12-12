@@ -14,14 +14,14 @@ const lib = { q: '', disc: '', diff: '', mins: '', role: '', status: '', bm: fal
 /** 서재 목록 한 줄: 번호 · 제목 · 한 줄 요약 · 난이도·분량 */
 function ArticleRow({ a, n, snippet, query }) {
   const p = prog(a.id);
-  // 한 줄 요약: 첫 문장, 수식 기호($)와 "정의:" 같은 머리말은 뗀다
-  const one = (a.summaryText || '').split(/(?<=[.!?다])\s/)[0].replace(/\$([^$]*)\$/g, '$1').replace(/^[^\s:]{1,8}:\s*/, '');
-  return <li className="card row-card">
+  // 한 줄: 이 글의 학습 목표(첫 항목). 검색 중에는 검색어가 걸린 대목을 보여 준다
+  const goal = (a.objectives || [])[0] || '';
+  return <li className="card row-card" data-id={a.id}>
     <span className="row-n mono" aria-hidden="true">{String(n).padStart(2, '0')}</span>
     <div className="row-body">
       <h3><a href={artHref(a.id)}>{a.title}</a></h3>
-      {snippet ? <Snippet text={snippet} query={query} /> : <p className="row-sum">{one}</p>}
-      <p className="row-tags"><span className="mono id">{a.id}</span>{p.status !== 'unread' ? <StatusPill st={p.status} /> : null}{p.bookmarked ? <span className="bm">책갈피</span> : null}{a.track === 'trends' ? <BriefBadge a={a} /> : null}<PendingPill a={a} /></p>
+      {snippet ? <Snippet text={snippet} query={query} /> : <p className="row-sum"><span className="sr-only">학습 목표: </span>{goal}</p>}
+      <p className="row-tags">{p.status !== 'unread' ? <StatusPill st={p.status} /> : null}{p.bookmarked ? <span className="bm">책갈피</span> : null}{a.track === 'trends' ? <BriefBadge a={a} /> : null}<PendingPill a={a} /></p>
     </div>
     <p className="row-meta">{a.difficulty}<span aria-hidden="true"> · </span>{a.reading_minutes}분</p>
   </li>;

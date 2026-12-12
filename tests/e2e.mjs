@@ -333,7 +333,7 @@ await check('이해 완료 문서는 오늘의 추천에서 제외되고 다음 
 });
 
 await check('검색: 한글·영문·별칭·띄어쓰기 무시', async () => {
-  const q = async (s) => { await page.goto(`${BASE}#/library`); await page.fill('#lib-q', s); await page.waitForTimeout(80); return page.$$eval('#lib-results .card .id', (e) => e.map((x) => x.textContent)); };
+  const q = async (s) => { await page.goto(`${BASE}#/library`); await page.fill('#lib-q', s); await page.waitForTimeout(80); return page.$$eval('#lib-results .card', (e) => e.map((x) => x.dataset.id)); };
   assert((await q('신뢰구간'))[0] === 'STAT-INF-001', '신뢰구간');
   assert((await q('cosine'))[0] === 'MATH-LA-001', 'cosine');
   assert((await q('PostgreSQL 인덱스'))[0] === 'DE-DB-001', 'PostgreSQL 인덱스');
@@ -346,7 +346,7 @@ await check('검색: 한글·영문·별칭·띄어쓰기 무시', async () => {
   const engN = await page.evaluate(() => window.__ekb.KB.articles.filter((a) => a.track === 'engineering' && a.status === 'published').length);
   assert((await page.$$('#lib-results .card')).length === engN, '트랙 필터');
   await page.click('.tab[href="#/library"]'); await page.check('#lib-bm');
-  const bm = await page.$$eval('#lib-results .card .id', (e) => e.map((x) => x.textContent));
+  const bm = await page.$$eval('#lib-results .card', (e) => e.map((x) => x.dataset.id));
   assert(bm.length === 1 && bm[0] === 'CS-ALG-002', `북마크 필터 ${bm}`);
   await page.uncheck('#lib-bm');
 });
@@ -507,7 +507,7 @@ await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설�
   await page.waitForSelector('#lib-q');
   await page.fill('#lib-q', 'ERP');
   await page.waitForFunction(() => /^\d+권/.test(document.querySelector('#lib-count')?.textContent || ''));
-  const ids = await page.$$eval('#lib-results .card .id', (els) => els.map((e) => e.textContent));
+  const ids = await page.$$eval('#lib-results .card', (els) => els.map((e) => e.dataset.id));
   assert(ids.length >= 1 && ids.some((t) => t.includes('IND-ERP-001')), `서재 검색 결과 ${ids.join(',')}`);
   await page.fill('#lib-q', '');
   await page.goto(`${BASE}#/field/ACC`);
