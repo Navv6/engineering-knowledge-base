@@ -30,14 +30,14 @@
 
 | 결정 | 선택 | 근거 / 기각한 대안 |
 |---|---|---|
-| 배포 형태 | 단일 HTML (`dist/index.html` GitHub Pages용, `dist/artifact.html` 아티팩트용) | 두 플랫폼 모두 정적 파일만 지원. 아티팩트는 외부 fetch 차단 → 콘텐츠를 JSON으로 인라인 |
-| 프레임워크 | 없음(바닐라 JS ES 모듈) | 화면 수가 적고 빌드 체인을 단순하게 유지. React 등은 아티팩트 CDN 제약과 번들 크기 대비 이점 적음 |
+| 배포 형태 | (2026-12-12~) Vite 빌드 `dist/` + 나눠 불러오는 `data/*.json`(ADR-009). 이전: 단일 HTML + 아티팩트 판 | 아티팩트 판 제거로 단일 파일 제약 해제 |
+| 프레임워크 | (2026-12-12~) React 19 + Vite 8, 화면만(`src/ui/`). 계산·저장은 순수 모듈 유지(ADR-009) | 이전: 바닐라 JS(아티팩트 CDN 제약) |
 | 마크다운·수식 | **빌드 시** `marked` + `KaTeX`로 사전 렌더링 | 브라우저에 파서를 싣지 않음. 잘못된 LaTeX는 빌드 단계에서 실패(`throwOnError`) → 검증 게이트 역할 |
-| KaTeX 폰트 | woff2를 data URI로 인라인(약 300KB) | 아티팩트 CSP가 외부 폰트 파일을 차단 |
+| KaTeX 폰트 | (2026-12-12~) Vite가 `katex.min.css`와 폰트 파일을 자산으로 번들(ADR-009). 이전: data URI 인라인 | 아티팩트 CSP 제약이 사라짐 |
 | 한국어 강조 | 빌드 시 `**…**` → `<strong>` 선변환 | `**모집단(population)**의`처럼 닫는 `**` 뒤에 조사가 붙으면 CommonMark가 강조를 인식하지 못함(스크린샷으로 발견) |
-| 3D | three.js 0.160.0 (jsdelivr ES 모듈 + importmap), 필요한 화면에서만 동적 로드 | 3D 실패해도 본문·목록은 정상 동작. `3d-force-graph`(커뮤니티 라이브러리)도 검토했으나 three를 이중 번들하고 레이아웃이 무작위 물리 시뮬레이션이라 **선행 깊이를 높이로 쓰는 의미 있는 배치**가 어려워 직접 구현 |
-| 학습 상태 저장 | 아티팩트: `db` 기능의 개인 전용 경로 `data/users/<id>/ekb` / GitHub Pages: localStorage / 둘 다 불가: 메모리 + "저장 안 됨" 배지 | 아티팩트 db는 계정 기준으로 기기 간 유지. 항상 localStorage에도 캐시. 원격과 로컬 중 `savedAt`이 최신인 쪽 채택 |
-| 라우팅 | 해시(`#today`, `#a-CS-ALG-002` 등) | 아티팩트는 `#name` 형식만 전달. `settings` 등 예약어 회피(`#prefs`) |
+| 3D | three.js 0.160.0, (2026-12-12~) npm 패키지를 별도 청크로 번들하고 필요한 화면에서만 동적 로드(이전: jsdelivr importmap) | 3D 실패해도 본문·목록은 정상 동작. `3d-force-graph`(커뮤니티 라이브러리)도 검토했으나 three를 이중 번들하고 레이아웃이 무작위 물리 시뮬레이션이라 **선행 깊이를 높이로 쓰는 의미 있는 배치**가 어려워 직접 구현 |
+| 학습 상태 저장 | 계정 서버(`/api/me`, Worker) / 없으면 localStorage / 둘 다 불가: 메모리 + "저장 안 됨" 배지. (2026-12-12) 아티팩트 db 경로 제거 | 항상 localStorage에도 캐시. 원격과 로컬 중 `savedAt`이 최신인 쪽 채택 |
+| 라우팅 | (2026-12-12~) 해시 경로(`#/`, `#/a/CS-ALG-002`, `#/library/engineering`, `#/me/settings` 등). 예전 `#today`·`#a-ID` 형식은 새 주소로 바꿔 줌 | 정적 호스팅(Pages)에서 서버 설정 없이 동작 |
 | 오늘의 읽기 선정 | 클라이언트에서 결정적 계산 | 스케줄러 없이 동작. Foundations는 선행 깊이 순서, Engineering은 명세 7장 우선순위 공식 |
 
 ## 3. 구현 현황 (Phase별)
@@ -218,17 +218,18 @@ npm run test:e2e   → 35/35 통과 (Chromium, 데스크톱 1360px + 모바일 3
 ```
 content/            설명집(md), 개념 그래프, 직무 가중치, 출처 확인 기록
 scripts/lib.mjs     파싱·수식 렌더링·검증(공용)
-scripts/validate.mjs, build.mjs, new-article.mjs
+scripts/validate.mjs, build-data.mjs, build.mjs(빌드 후처리), new-article.mjs
 src/core.js         순수 로직(검색, 우선순위, 오늘의 읽기, 공고 매칭, IR 지표, 통계 분위수, B-Tree)
-src/store.js        저장소 어댑터(db / localStorage / memory)
+src/store.js        저장소 어댑터(계정 서버 / localStorage / memory)
 src/viz.js          시각화 5종(레거시) + 3D 지식 지도
 src/visualization/  Interactive Knowledge Engine: models(순수 계산), catalog(8 기반·48 유형), schema(빌드 검증), svg, types(렌더러), runtime
 schemas/            viz 블록 JSON Schema
 docs/               IKE 현황·ADR·카탈로그(자동 생성)·기획 원본(docs/ike)
-src/app.js          화면·라우팅
-src/styles.css, body.html
+src/ui/             Curio 화면(React): main.jsx, App.jsx, pages/, Bookshelf.jsx, Palette.jsx, prefs.js(글꼴·테마), router.js, tokens.css·app.css·content.css
+index.html, vite.config.js
+scripts/build-data.mjs  public/data/*.json(index·a/<ID>·questions·search) 생성
 tests/unit.test.mjs, tests/visualization.test.mjs, tests/e2e.mjs
-dist/               빌드 결과(index.html, artifact.html)
+dist/               빌드 결과(커밋하지 않음)
 .github/workflows/pages.yml
 ```
 
@@ -296,6 +297,18 @@ dist/               빌드 결과(index.html, artifact.html)
 - 순서(`planDomainNext`): 보강 대기 → 산업/학습 교대. `next-candidates --domain`이 `content/domain-runs/*.json`의 `created`로 직전 산업 노트를 찾는다.
 - 화면: 학습 분야는 세부 분야 × 단계 사다리(공개 링크·준비 중 표시), 산업은 GPT가 만든 서재 그대로(주말 재디자인 예정). 글 상세에 그래프 기반 "연결된 지식"(먼저 읽을 것 · 다음 단계 · 쓰이는 곳 · 이 현장에서 쓰이는 지식 · 함께 보면 좋은 것 · 공학 설명집 연결). 공학 설명집에는 도메인 쪽 연결만 보임.
 - 가이드: `guides/fields/` 재편(accounting-finance, economics, management, medicine-health, humanities, industry), `DOMAIN_AUTOMATION.md` §0-1·§2 모드·실무에서는 절.
+
+### 8-9. Curio 재디자인 (2026-12-12, 브랜치 `claude/redesign`, ADR-009)
+
+- 이름: **Curio · 호기심 저장소**. 화면을 React + Vite로 다시 짰다. 메뉴 12개 → 5개(오늘·서재·지도·복습·나), 모바일은 하단 탭.
+- 홈: 서재 책장(책 = 글, 색 = 분야, 높이 = 분량, 두께 = 난이도). 책갈피 끈(북마크 붉은색·읽는 중 청록), 이해 완료 금박 ✓, 오늘 꺼낼 책 강조. 책을 누르면 선반에서 꺼내는 동작 뒤 책등이 글 표지로 바뀐다(WAAPI + View Transitions, 동작 줄이기 설정이면 바로 이동).
+- 글: 넓은 화면 3단(목차 | 본문 72ch | 내 학습·연결된 지식), 1024~1279px 2단, 그 아래 1단. 콘텐츠 최대 폭 1440px 가운데 정렬.
+- 지도: 분야 지도(진행 고리) + 개념 탐색, 분야별 노선(`#/field/ACC` 등: 세부 분야 = 선, 단계 순 정거장, 다른 분야 연결 = 환승).
+- 복습: 오늘 복습 · 문항 전체(Interview) · 주간 복습. 나: 진행(읽은 날 히트맵·분야별 막대) · Skill Gap · 설정(학습 + 화면: 테마·글자 크기·줄 간격·자리별 글꼴 4곳) · 계정·백업·자동 작성 기록.
+- `/` 또는 Ctrl/⌘+K: 검색 팔레트. 예전 주소(`#a-ID` 등)는 새 주소로 바뀐다.
+- 학습 기록 스키마·저장 키(`ekb.state.v1`) 변경 없음. 화면 설정은 `curio.ui.v1`.
+- 검증: unit 62 통과, e2e 74 통과(주요 화면 axe 밝게·어둡게 위반 0, 외부 요청 0건, 모바일 390·320px 넘침 없음).
+- 남은 일: 예약 작업 프롬프트의 아티팩트 게시 문구 정리(사용자 승인 필요), main 병합(사용자 확인).
 
 ## 9. 다음 우선순위 제안
 

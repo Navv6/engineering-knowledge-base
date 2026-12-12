@@ -1,5 +1,5 @@
-// 브라우저 E2E 검증 (Playwright + Chromium). dist/index.html을 로컬 HTTP 서버로 띄우고,
-// cdn.jsdelivr.net의 three@0.160.0 요청은 node_modules의 같은 버전 파일로 응답한다(컨테이너 네트워크 차단 대응).
+// 브라우저 E2E 검증 (Playwright + Chromium). Vite 빌드 결과(dist/)를 로컬 HTTP 서버로 띄운다(ADR-009).
+// three.js·글꼴은 빌드에 포함되어 외부 요청이 없다.
 import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -12,7 +12,8 @@ const SHOTS = process.env.SHOTS_DIR || '';
 const server = http.createServer((req, res) => {
   const f = path.join(ROOT, 'dist', req.url.split('?')[0] === '/' ? 'index.html' : req.url.split('?')[0]);
   if (!f.startsWith(path.join(ROOT, 'dist')) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' });
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
+  res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
 await new Promise((r) => server.listen(0, r));
@@ -24,25 +25,22 @@ async function check(name, fn) {
   if (process.env.TRACE) console.error(`[run] ${name} rss=${(process.memoryUsage().rss/1e6).toFixed(0)}MB`);
   const t0 = Date.now();
   try { await fn(); results.push(`  ✓ ${name}`); }
-  catch (e) { failed++; results.push(`  ✗ ${name}\n      ${String(e.message || e).split('\n')[0]}`); }
+  catch (e) { failed++; const at = String(e.stack || '').split('\n').find((l) => l.includes('e2e.mjs')) || ''; results.push(`  ✗ ${name}\n      ${String(e.message || e).split('\n')[0]}${at ? `\n      ${at.trim()}` : ''}`); }
   console.log(results[results.length - 1], `(${Date.now() - t0}ms)`);
 }
 const assert = (c, m) => { if (!c) throw new Error(m); };
 
 async function newPage(browser, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 1, ...opts });
-  await ctx.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', (route) => {
-    const rel = route.request().url().split('three@0.160.0/')[1];
-    const file = path.join(ROOT, 'node_modules/three', rel);
-    if (!fs.existsSync(file)) return route.fulfill({ status: 404 });
-    route.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(file) });
-  });
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  // 외부 요청이 하나도 없어야 한다(글꼴·three.js 모두 자체 호스팅)
+  const external = [];
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => { external.push(r.request().url()); r.abort(); });
+  ctx.external = external;
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   // /api/* 4xx(정적 호스팅에는 서버 없음·로그인 안 됨)는 서버 감지의 정상 결과라 콘솔 오류로 세지 않는다.
-  page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_FAILED|net::/.test(m.text()) && !/\/api\//.test(m.location()?.url || '')) errors.push(`console: ${m.text()}`); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|net::/.test(m.text()) && !/\/api\//.test(m.location()?.url || '')) errors.push(`console: ${m.text()}`); });
   return { ctx, page, errors };
 }
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: false }); };
@@ -58,30 +56,70 @@ if (process.env.TRACE) {
 }
 const { ctx, page, errors } = await newPage(browser);
 
-await check('첫 화면(오늘의 읽기) 렌더링, 두 트랙 추천 표시', async () => {
+await check('첫 화면(오늘): 오늘 꺼낼 책 두 권, 서재 선반에 모든 책, 브랜드·아이콘', async () => {
   await page.goto(BASE);
-  const icon = await page.getAttribute('link[rel="icon"]', 'href');
-  assert(icon?.startsWith('data:image/svg+xml,') && decodeURIComponent(icon).includes('<svg'), '파비콘 없음');
-  const touch = await page.evaluate(async () => { const r = await fetch(document.querySelector('link[rel="apple-touch-icon"]').href); return [r.status, r.headers.get('content-type')]; });
-  assert(touch[0] === 200, `apple-touch-icon ${touch}`);
+  assert((await page.title()).includes('Curio'), `제목 ${await page.title()}`);
+  for (const sel of ['link[rel="icon"]', 'link[rel="apple-touch-icon"]']) {
+    const st = await page.evaluate(async (q) => (await fetch(document.querySelector(q).href)).status, sel);
+    assert(st === 200, `${sel} ${st}`);
+  }
   await page.evaluate(() => window.__ekb.store.update((st) => { st.settings.reading_level = 3; })); // 아래 상세 검사는 심화 단계(전체 절) 기준
-  await page.waitForSelector('h1:has-text("오늘의 읽기")');
-  const lanes = await page.$$eval('.lane .card h3', (els) => els.map((e) => e.textContent));
-  assert(lanes.length >= 2, `추천 카드 ${lanes.length}개`);
-  await shot(page, '01-today');
+  await page.waitForSelector('h1:has-text("오늘 꺼낼 책")');
+  assert((await page.$$('.today-book')).length >= 2, '오늘 꺼낼 책 부족');
+  const nArt = await page.evaluate(() => window.__ekb.KB.ARTICLES.length);
+  assert((await page.$$('.spine')).length === nArt, `선반 책 ${(await page.$$('.spine')).length} ≠ ${nArt}`);
+  assert((await page.$$('.spine.today')).length >= 2, '오늘 꺼낼 책 표시 없음');
+  await shot(page, '01-home');
 });
 
-for (const [hash, h1] of [['foundations', 'Foundations'], ['engineering', 'Engineering'], ['library', 'Library'], ['interview', 'Interview'], ['gap', 'Skill Gap'], ['prefs', '학습 설정'], ['explore', '개념 탐색'], ['trends', '기술 동향']]) {
+for (const [hash, h1, nav] of [['/library', '서재', 'library'], ['/library/foundations', '서재', 'library'], ['/map', '지도', 'map'], ['/map/concepts', '지도', 'map'], ['/field/ACC', '회계·재무 노선', 'map'], ['/review', '복습', 'review'], ['/me', '나', 'me'], ['/me/settings', '나', 'me']]) {
   await check(`화면 이동 #${hash}`, async () => {
     await page.goto(`${BASE}#${hash}`);
-    await page.waitForSelector(`h1:has-text("${h1}")`);
-    const cur = await page.getAttribute(`.nav a[href="#${hash}"]`, 'aria-current');
-    assert(cur === 'page', '현재 메뉴 표시 누락');
+    await page.waitForSelector(`main h1:has-text("${h1}")`);
+    const navHref = { library: '#/library', map: '#/map', review: '#/review', me: '#/me' }[nav];
+    assert((await page.getAttribute(`.nav a[href="${navHref}"]`, 'aria-current')) === 'page', '현재 메뉴 표시 누락');
   });
 }
 
+await check('예전 주소를 새 주소로 바꿔 준다(#a-ID, #today, #foundations, #interview, #gap, #prefs, #explore)', async () => {
+  for (const [old, now] of [['a-CS-ALG-002', '#/a/CS-ALG-002'], ['today', '#/'], ['foundations', '#/library/foundations'], ['domain', '#/library/domain'], ['interview', '#/review/questions'], ['gap', '#/me/gap'], ['prefs', '#/me/settings'], ['explore', '#/map/concepts'], ['map', '#/map']]) {
+    await page.goto(`${BASE}#${old}`);
+    await page.waitForSelector('main h1');
+    const h = await page.evaluate(() => location.hash);
+    assert(h === now, `#${old} → ${h} (기대 ${now})`);
+  }
+});
+
+await check('서재에서 책 꺼내기: 책을 누르면 글이 열리고 표지가 보임, 책갈피 끈 표시', async () => {
+  await page.goto(BASE);
+  await page.click('.spine[data-id="MATH-CALC-001"]');
+  await page.waitForFunction(() => location.hash === '#/a/MATH-CALC-001');
+  await page.waitForSelector('.book-cover');
+  assert((await page.textContent('main h1')) === '미분과 경사하강법', await page.textContent('main h1'));
+  await page.evaluate(() => window.__ekb.store.update((s) => { s.progress['MATH-CALC-001'] = { ...(s.progress['MATH-CALC-001'] || {}), bookmarked: true, status: 'unread' }; }));
+  await page.goto(BASE);
+  assert((await page.getAttribute('.spine[data-id="MATH-CALC-001"]', 'data-ribbon')) === 'bookmark', '책갈피 끈 없음');
+  assert((await page.textContent('.bookmarks')).includes('미분과 경사하강법'), '책갈피 목록에 없음');
+  await page.evaluate(() => window.__ekb.store.update((s) => { delete s.progress['MATH-CALC-001']; }));
+});
+
+await check('검색 팔레트(/ 키): 글 검색 → Enter로 열기, Esc로 닫기', async () => {
+  await page.goto(BASE);
+  await page.waitForSelector('.spine');
+  await page.keyboard.press('/');
+  await page.waitForSelector('#palette-q');
+  await page.fill('#palette-q', '신뢰구간');
+  await page.waitForSelector('#palette-list li[aria-selected="true"]');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.hash === '#/a/STAT-INF-001');
+  await page.keyboard.press('Control+k');
+  await page.waitForSelector('#palette-q');
+  await page.keyboard.press('Escape');
+  assert(await page.isHidden('.palette'), '팔레트가 닫히지 않음');
+});
+
 await check('설명집 상세: 수식·목차·문항·출처 렌더링', async () => {
-  await page.goto(`${BASE}#a-STAT-INF-001`);
+  await page.goto(`${BASE}#/a/STAT-INF-001`);
   await page.waitForSelector('.prose h2');
   const n = await page.$$eval('.prose .katex', (e) => e.length);
   assert(n > 50, `KaTeX 요소 ${n}개`);
@@ -160,7 +198,7 @@ await check('Big-O 차트: SVG 곡선 6개, 로그 축 전환', async () => {
 
 await check('학습 상태·북마크·메모가 새로고침 후 유지', async () => {
   await page.goto(`${BASE}#a-CS-ALG-002`);
-  await page.click('.seg label:has-text("이해 완료")');
+  await page.click('.status-seg label:has-text("이해 완료")');
   await page.click('#bm-btn');
   await page.fill('#notes', '점근 표기는 증가율 비교');
   await page.waitForTimeout(900);
@@ -183,11 +221,12 @@ await check('자가 채점: 채점 저장·새로고침 유지, 기한 도래 �
   await page.reload();
   await page.waitForSelector('.prose details.qa .grade', { state: 'attached' });
   assert((await page.getAttribute('.prose details.qa[data-qid="STAT-INF-001#0"] .grade button[data-g="again"]', 'aria-pressed')) === 'true', '채점 유지 실패');
-  await page.goto(`${BASE}#review`);
+  await page.goto(`${BASE}#/review`);
   await page.waitForSelector('#iv-list');
   assert((await page.$$('#iv-list details.qa')).length === 0, '기한 전인데 복습에 나옴');
   await page.evaluate(() => window.__ekb.store.update((s) => { s.cards['STAT-INF-001#0'].due = '2020-01-01T00:00:00Z'; }));
-  await page.goto(`${BASE}#today`);
+  await page.goto(`${BASE}#/`);
+  await page.waitForSelector('.review-card');
   assert((await page.textContent('.review-card')).includes('오늘 복습할 문항 1개'), '오늘 화면 복습 카드');
   await page.click('.review-card');
   await page.waitForSelector('#iv-list details.qa');
@@ -198,7 +237,7 @@ await check('자가 채점: 채점 저장·새로고침 유지, 기한 도래 �
   assert(c.box === 1 && Date.parse(c.due) > Date.now() + 2 * 86400000, '복습 채점 반영');
 });
 
-await check('30초 설명: 저장 유지, 아티팩트 밖에서는 피드백 버튼 숨김', async () => {
+await check('30초 설명: 저장 유지, 서버가 없으면 피드백 버튼 숨김', async () => {
   await page.goto(`${BASE}#a-CS-ALG-002`);
   await page.fill('#explain', 'Big-O는 입력이 커질 때 비용 증가율을 상수배를 빼고 비교하는 상한 표기다.');
   await page.waitForTimeout(900);
@@ -206,7 +245,6 @@ await check('30초 설명: 저장 유지, 아티팩트 밖에서는 피드백 �
   await page.waitForSelector('#explain');
   assert((await page.inputValue('#explain')).startsWith('Big-O는'), '설명 유지 실패');
   assert(await page.isHidden('#explain-fb'), '피드백 버튼이 보임');
-  // Gemini 키가 없으면 설정 안내를 보인다(ADR-006)
   await page.waitForSelector('#explain-setup', { state: 'visible' });
 });
 
@@ -236,32 +274,35 @@ await check('설명집을 열어도 학습 상태를 자동 변경하지 않음'
 });
 
 await check('이해 완료 문서는 오늘의 추천에서 제외되고 다음 순서로 진행', async () => {
-  await page.goto(`${BASE}#today`);
-  await page.waitForSelector('.lane .card');
-  const ids = await page.$$eval('.lane .card .id', (e) => e.map((x) => x.textContent));
+  await page.goto(`${BASE}#/`);
+  await page.waitForSelector('.today-book');
+  const ids = await page.$$eval('.today-book .cover-id', (e) => e.map((x) => x.textContent));
   assert(!ids.includes('CS-ALG-002'), `이해 완료 문서가 추천됨: ${ids}`);
 });
 
 await check('검색: 한글·영문·별칭·띄어쓰기 무시', async () => {
-  const q = async (s) => { await page.goto(`${BASE}#library`); await page.fill('#lib-q', s); await page.waitForTimeout(80); return page.$$eval('#lib-results .card .id', (e) => e.map((x) => x.textContent)); };
+  const q = async (s) => { await page.goto(`${BASE}#/library`); await page.fill('#lib-q', s); await page.waitForTimeout(80); return page.$$eval('#lib-results .card .id', (e) => e.map((x) => x.textContent)); };
   assert((await q('신뢰구간'))[0] === 'STAT-INF-001', '신뢰구간');
   assert((await q('cosine'))[0] === 'MATH-LA-001', 'cosine');
   assert((await q('PostgreSQL 인덱스'))[0] === 'DE-DB-001', 'PostgreSQL 인덱스');
   assert((await q('코사인유사도'))[0] === 'MATH-LA-001', '코사인유사도');
   assert((await q('Big-O'))[0] === 'CS-ALG-002', 'Big-O');
   assert((await q('없는주제xyz')).length === 0, '무관 검색 결과');
-  await page.fill('#lib-q', ''); await page.selectOption('#lib-track', 'engineering');
+  await page.fill('#lib-q', ''); await page.click('.tab[href="#/library/engineering"]');
+  await page.waitForFunction(() => location.hash === '#/library/engineering');
+  await page.waitForFunction((n) => document.querySelector('#lib-count')?.textContent.startsWith(`${n}권`), await page.evaluate(() => window.__ekb.KB.ARTICLES.filter((a) => a.track === 'engineering').length));
   const engN = await page.evaluate(() => window.__ekb.KB.articles.filter((a) => a.track === 'engineering' && a.status === 'published').length);
   assert((await page.$$('#lib-results .card')).length === engN, '트랙 필터');
-  await page.selectOption('#lib-track', ''); await page.check('#lib-bm');
+  await page.click('.tab[href="#/library"]'); await page.check('#lib-bm');
   const bm = await page.$$eval('#lib-results .card .id', (e) => e.map((x) => x.textContent));
   assert(bm.length === 1 && bm[0] === 'CS-ALG-002', `북마크 필터 ${bm}`);
+  await page.uncheck('#lib-bm');
 });
 
 await check('개념 탐색: 분야별 목록, 개념 선택 → 학습 경로(선행 순서)·다음 개념, 검색·준비 중 숨기기, 예전 #map 주소', async () => {
-  await page.goto(`${BASE}#map`);
+  await page.goto(`${BASE}#explore`);
   await page.waitForSelector('.ex-list');
-  assert((await page.textContent('main h1')) === '개념 탐색', '예전 주소가 개념 탐색으로 가지 않음');
+  assert((await page.getAttribute('.tab[href="#/map/concepts"]', 'aria-current')) === 'page', '예전 주소가 개념 탐색으로 가지 않음');
   assert((await page.$$('canvas')).length === 0, '3D 캔버스가 남아 있음');
   const nC = await page.evaluate(() => window.__ekb.KB.concepts.length);
   assert((await page.$$('.ex-item')).length === nC, '개념 수');
@@ -294,7 +335,7 @@ await check('개념 탐색: 분야별 목록, 개념 선택 → 학습 경로(�
 
 const EXPECTED_JD = ['B-Tree', 'RAG', '온톨로지'];
 await check('Skill Gap: 공고 분석→저장→중복 방지→빈도 반영', async () => {
-  await page.goto(`${BASE}#gap`);
+  await page.goto(`${BASE}#/me/gap`);
   const before = await page.textContent('#gap-table tbody');
   assert(before.includes('미확인'), '공고 없을 때 미확인 표시 누락');
   const fillJD = async () => {
@@ -342,15 +383,15 @@ await check('직접 해보기: 기본 결과, 슬라이더 실행, 무한 반복
 });
 
 await check('기술 동향: 기준일·유효기간 표시, 설명집 연결, 직접 해보기(NOT IN과 NULL)', async () => {
-  await page.goto(`${BASE}#trends`);
-  await page.waitForSelector('.brief-card');
-  const card = await page.locator('.brief-card').first().textContent();
+  await page.goto(`${BASE}#/library/trends`);
+  await page.waitForSelector('#lib-results .card');
+  const card = await page.locator('#lib-results .card').first().textContent();
   assert(card.includes('기준일'), '기준일 표시 없음');
-  await page.goto(`${BASE}#today`);
-  await page.waitForSelector('.brief-today .brief-card');
+  await page.goto(`${BASE}#/`);
+  await page.waitForSelector('.brief-today');
   await page.goto(`${BASE}#a-TREND-DB-001`);
   const links = await page.$$eval('.brief-links li a', (els) => els.map((e) => e.getAttribute('href')));
-  assert(links.length >= 2 && links.includes('#a-DE-SQL-001'), `연결 설명집 ${links.join(',')}`);
+  assert(links.length >= 2 && links.includes('#/a/DE-SQL-001'), `연결 설명집 ${links.join(',')}`);
   const play = page.locator('.play').first();
   await play.locator('input[data-name="withNull"]').waitFor();
   assert((await play.locator('.play-result').textContent()).includes('2'), '기본 결과 2 없음');
@@ -360,7 +401,7 @@ await check('기술 동향: 기준일·유효기간 표시, 설명집 연결, �
 });
 
 await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설명집과 양방향 연결, Library 필터', async () => {
-  await page.goto(`${BASE}#domain`);
+  await page.goto(`${BASE}#/library/domain`);
   const industry = page.locator('.domain-field[data-disc="IND"]');
   assert(await industry.locator('h2 .chip').count() === 0, '산업 도메인 제목에 업종 배지가 표시됨');
   const common = industry.locator('.domain-shelf[data-shelf="공통"]');
@@ -385,7 +426,7 @@ await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설�
   const cardPayment = finance.locator('.note-card').filter({ hasText: 'IND-PAY-001' });
   await cardPayment.waitFor();
   assert((await cardPayment.locator('.note-shelf-badge').textContent()) === '금융', '카드 지급결제 금융 배지 누락');
-  assert(Number(await page.locator('.nav a[href="#domain"] .count').textContent()) >= 1, '메뉴 개수 없음');
+  assert(Number(await page.locator('.tab[href="#/library/domain"] .count').textContent()) >= 1, '구역 개수 없음');
   await page.goto(`${BASE}#a-IND-OEE-001`);
   await page.waitForSelector('.art-head');
   assert((await page.locator('.art-head').textContent()).includes('보강 예정'), '보강 예정 표시 없음');
@@ -397,32 +438,37 @@ await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설�
   assert((await page.locator('.art-head .eyebrow').textContent()).includes('도메인 노트'), '트랙 표시 없음');
   assert((await page.locator('.art-head .note-shelf-badge').textContent()) === '공통', '상세 공통 배지 누락');
   const fwd = await page.$$eval('.knowledge-links li a', (els) => els.map((e) => e.getAttribute('href')));
-  assert(fwd.includes('#a-DE-PIPE-001'), `이어지는 설명집 ${fwd.join(',')}`);
+  assert(fwd.includes('#/a/DE-PIPE-001'), `이어지는 설명집 ${fwd.join(',')}`);
   const kText = await page.locator('.knowledge-links').textContent();
   assert(kText.includes('이 현장에서 쓰이는 지식') && kText.includes('회계 기초'), `그래프 연결(응용) 누락: ${kText.slice(0, 200)}`);
   assert(await page.locator('.article .relations').count() === 0, '도메인 노트에 중복 개념 연결');
   await page.goto(`${BASE}#a-DE-PIPE-001`);
   await page.waitForSelector('.art-head');
   const back = await page.$$eval('.knowledge-links li a', (els) => els.map((e) => e.getAttribute('href')));
-  assert(back.includes('#a-IND-ERP-001'), `역방향 연결 ${back.join(',')}`);
-  await page.goto(`${BASE}#domain`);
+  assert(back.includes('#/a/IND-ERP-001'), `역방향 연결 ${back.join(',')}`);
+  await page.goto(`${BASE}#/library/domain`);
   await page.waitForSelector('.domain-field[data-disc="ACC"]');
   const acc = await page.locator('.domain-field[data-disc="ACC"]').textContent();
   assert(acc.includes('재무회계') && acc.includes('원가·관리회계') && acc.includes('자격 수준') && acc.includes('준비 중'), `회계 사다리 ${acc.slice(0, 200)}`);
-  await page.goto(`${BASE}#library`);
+  await page.goto(`${BASE}#/library`);
   await page.reload(); // 앞 테스트의 검색어·북마크 필터(메모리 상태) 초기화
-  await page.waitForSelector('#lib-track');
-  await page.selectOption('#lib-track', 'domain');
-  await page.waitForFunction(() => /^\d+편/.test(document.querySelector('#lib-count')?.textContent || ''));
+  await page.waitForSelector('#lib-q');
+  await page.fill('#lib-q', 'ERP');
+  await page.waitForFunction(() => /^\d+권/.test(document.querySelector('#lib-count')?.textContent || ''));
   const ids = await page.$$eval('#lib-results .card .id', (els) => els.map((e) => e.textContent));
-  assert(ids.length >= 1 && ids.some((t) => t.includes('IND-ERP-001')), `Library 결과 ${ids.join(',')}`);
-  await page.goto(`${BASE}#engineering`);
+  assert(ids.length >= 1 && ids.some((t) => t.includes('IND-ERP-001')), `서재 검색 결과 ${ids.join(',')}`);
+  await page.fill('#lib-q', '');
+  await page.goto(`${BASE}#/field/ACC`);
+  await page.waitForSelector('.line .station');
+  assert((await page.textContent('.field-page')).includes('재무회계') && (await page.$$('.station.st-open, .station.st-done')).length >= 1, '회계 노선');
+  await page.goto(`${BASE}#/library/engineering`);
   assert(!(await page.locator('main table').textContent()).includes('회계 기초'), 'Engineering 표에 도메인 개념이 섞임');
   assert(!errors.length, errors.join(' | '));
 });
 
 await check('Interview: 전체 문항 표시, 유형 필터, 답 접힘', async () => {
-  await page.goto(`${BASE}#interview`);
+  await page.goto(`${BASE}#/review/questions`);
+  await page.waitForSelector('#iv-list details');
   const nQ = await page.evaluate(() => window.__ekb.KB.questions.length);
   assert((await page.$$('#iv-list details')).length === nQ, '문항 수');
   await page.selectOption('#iv-type', 'applied');
@@ -433,15 +479,15 @@ await check('Interview: 전체 문항 표시, 유형 필터, 답 접힘', async 
 });
 
 await check('설정: 변경 저장, 내보내기→가져오기 왕복, 초기화는 2단계 확인', async () => {
-  await page.goto(`${BASE}#prefs`);
+  await page.goto(`${BASE}#/me/settings`);
   await page.selectOption('#pf-rd', '3');
+  await page.goto(`${BASE}#/me/account`);
   await page.click('#ex-btn');
   const exported = JSON.parse(await page.inputValue('#ex-text'));
   assert(exported.settings.weekly_review_day === 3 && exported.progress['CS-ALG-002'].status === 'understood', '내보내기 내용');
   await page.click('#reset-btn');
   assert(await page.evaluate(() => Object.keys(window.__ekb.store.state.progress).length) > 0, '1회 클릭에 초기화됨');
   await page.click('#reset-btn');
-  await page.waitForSelector('h1:has-text("학습 설정")');
   assert(await page.evaluate(() => Object.keys(window.__ekb.store.state.progress).length) === 0, '초기화 실패');
   await page.fill('#im-text', JSON.stringify(exported));
   await page.click('#im-check'); await page.click('#im-apply');
@@ -451,6 +497,22 @@ await check('설정: 변경 저장, 내보내기→가져오기 왕복, 초기�
   assert((await page.textContent('#im-preview')).includes('올바르지 않습니다'), '잘못된 JSON 처리');
 });
 
+
+await check('화면 설정: 역할별 글꼴(제목·본문)·테마·글자 크기 적용, 새로고침 후 유지, 학습 기록과 분리', async () => {
+  await page.goto(`${BASE}#/me/settings`);
+  await page.selectOption('#font-heading', 'pretendard');
+  await page.selectOption('#font-body', 'serif');
+  await page.click('fieldset.seg label:has-text("어둡게")');
+  await page.click('fieldset.seg label:has-text("크게")');
+  await page.waitForFunction(() => document.fonts.check('16px "Pretendard Variable"', '가'), null, { timeout: 8000 });
+  await page.reload(); await page.waitForSelector('#font-heading');
+  const v = await page.evaluate(() => ({ h: getComputedStyle(document.querySelector('main h1')).fontFamily, b: getComputedStyle(document.querySelector('.fp-b')).fontFamily, theme: document.documentElement.dataset.theme, size: document.documentElement.dataset.size }));
+  assert(v.h.includes('Pretendard') && v.b.includes('Noto Serif KR') && v.theme === 'dark' && v.size === 'l', JSON.stringify(v));
+  const inState = await page.evaluate(() => JSON.stringify(window.__ekb.store.state).includes('Pretendard'));
+  assert(!inState, '화면 설정이 학습 기록에 섞임');
+  await page.click('button:has-text("화면 설정 기본값으로")');
+  assert(await page.evaluate(() => !document.documentElement.dataset.theme && !document.documentElement.dataset.size), '기본값 복원');
+});
 
 /* ===== Interactive Knowledge Engine(선언형 viz 블록) ===== */
 const ivz = (id) => `figure[data-ivz-id="${id}"]`;
@@ -463,7 +525,7 @@ const outVal = (pg, id, key) => pg.$eval(`${ivz(id)} [data-out="${key}"]`, (td) 
 const nearly = (a, e, tol = 1e-9) => Math.abs(a - e) <= tol * Math.max(1, Math.abs(e));
 
 await check('엔진: 정적 대체 결과가 빌드 HTML에 있고(기본값 계산), 마운트 후 인터랙티브로 전환', async () => {
-  const html = await page.evaluate(() => window.__ekb.KB.articles.find((a) => a.id === 'ME-SOLID-001').html);
+  const html = await page.evaluate(async () => (await (await fetch('data/a/ME-SOLID-001.json')).json()).html);
   assert(/class="mini ivz-static"/.test(html) && />0\.125</.test(html), '정적 기본값 표 없음');
   await page.goto(`${BASE}#a-ME-SOLID-001`);
   await ivzReady(page, 'tension-steel');
@@ -543,7 +605,7 @@ await check('엔진: 2D 조작 응답 시간 p95 < 100ms(입력 → 계산 → S
 });
 
 await check('엔진: 라우트 20회 왕복 후 블록 중복 없음·오류 없음(정리 확인)', async () => {
-  for (let i = 0; i < 20; i++) { await page.goto(`${BASE}#a-ME-PART-001`); await page.waitForSelector('main h1'); await page.goto(`${BASE}#today`); await page.waitForSelector('main h1'); }
+  for (let i = 0; i < 20; i++) { await page.goto(`${BASE}#a-ME-PART-001`); await page.waitForSelector('main h1'); await page.goto(`${BASE}#/`); await page.waitForSelector('main h1'); }
   await page.goto(`${BASE}#a-ME-PART-001`);
   for (const id of ['fit-h7', 'screw-lead', 'revolve-tube']) await ivzReady(page, id);
   assert((await page.$$('.ivz-live')).length === 3, `ivz-live ${(await page.$$('.ivz-live')).length}`);
@@ -573,26 +635,44 @@ await check('엔진: 다크 테마 전환 시 SVG 색이 테마 토큰을 따름
   assert(before !== after, `색 변화 없음 ${before}`);
 });
 
-await check('콘솔 오류 없음', async () => { assert(errors.length === 0, errors.join(' | ')); });
+await check('접근성(axe-core): 주요 화면 밝게·어둡게 critical/serious 위반 0', async () => {
+  const axeSrc = fs.readFileSync(path.join(ROOT, 'node_modules/axe-core/axe.min.js'), 'utf8');
+  const all = [];
+  for (const theme of ['light', 'dark']) {
+    for (const h of ['/', '/library', '/a/CS-ALG-001', '/map', '/field/ACC', '/review/questions', '/me', '/me/settings']) {
+      await page.goto(`${BASE}#${h}`);
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+      await page.waitForSelector('main h1');
+      if (h.startsWith('/a/')) await page.waitForSelector('.prose');
+      await page.addScriptTag({ content: axeSrc });
+      const v = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.filter((x) => ['critical', 'serious'].includes(x.impact)).map((x) => `${x.id}(${x.nodes.length})`));
+      all.push(...v.map((x) => `${theme}${h}:${x}`));
+    }
+  }
+  await page.evaluate(() => { delete document.documentElement.dataset.theme; });
+  assert(all.length === 0, all.join(', '));
+});
+
+await check('콘솔 오류 없음·외부 요청 없음', async () => { assert(errors.length === 0, errors.join(' | ')); assert(ctx.external.length === 0, ctx.external.join(', ')); });
 await ctx.close();
 
 // 모바일·다크모드·저장소 차단
 const mobile = await newPage(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: 'dark', isMobile: true, hasTouch: true });
-for (const hash of ['today', 'library', 'a-AI-RAG-001', 'a-STAT-INF-001', 'explore', 'gap', 'prefs', 'interview', 'trends', 'a-TREND-DB-001', 'a-ME-PART-001', 'a-ME-SOLID-001', 'a-ME-FLUID-001']) {
+for (const hash of ['/', '/library', '/a/AI-RAG-001', '/a/STAT-INF-001', '/map', '/map/concepts', '/field/ACC', '/me', '/me/gap', '/me/settings', '/me/account', '/review/questions', '/library/trends', '/library/domain', '/a/TREND-DB-001', '/a/ME-PART-001', '/a/ME-SOLID-001', '/a/ME-FLUID-001']) {
   await check(`모바일 390px 가로 넘침 없음 #${hash}`, async () => {
     await mobile.page.goto(`${BASE}#${hash}`);
     await mobile.page.waitForSelector('main h1');
     await mobile.page.waitForTimeout(200);
     const { sw, iw } = await mobile.page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
     assert(sw <= iw + 1, `scrollWidth ${sw} > ${iw}`);
-    if (hash === 'today' || hash === 'a-AI-RAG-001') await shot(mobile.page, `09-mobile-${hash}`);
+    if (hash === '/' || hash === '/a/AI-RAG-001') await shot(mobile.page, `09-mobile-${hash.replace(/\W/g, '_')}`);
   });
 }
 await check('모바일 320px: 엔진 블록 가로 넘침 없음·컨트롤 표시', async () => {
   await mobile.page.setViewportSize({ width: 320, height: 700 });
   await mobile.page.goto(`${BASE}#a-ME-PART-001`);
   await mobile.page.evaluate(() => window.__ekb.store.update((st) => { st.settings.reading_level = 3; }));
-  await mobile.page.goto(`${BASE}#today`); await mobile.page.goto(`${BASE}#a-ME-PART-001`);
+  await mobile.page.goto(`${BASE}#/`); await mobile.page.goto(`${BASE}#a-ME-PART-001`);
   await ivzReady(mobile.page, 'fit-h7');
   const { sw, iw } = await mobile.page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   assert(sw <= iw + 1, `scrollWidth ${sw} > ${iw}`);
@@ -603,7 +683,7 @@ await check('모바일 320px: 엔진 블록 가로 넘침 없음·컨트롤 표�
 });
 await check('다크 모드 토큰 적용', async () => {
   const bg = await mobile.page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  assert(bg === 'rgb(13, 20, 26)', bg);
+  assert(bg === 'rgb(20, 22, 26)', bg);
 });
 await check('모바일 콘솔 오류 없음', async () => { assert(mobile.errors.length === 0, mobile.errors.join(' | ')); });
 await mobile.ctx.close();
@@ -611,45 +691,21 @@ await mobile.ctx.close();
 await check('브라우저 저장소 차단 시에도 동작하고 "저장 안 됨" 표시', async () => {
   const b = await newPage(browser);
   await b.page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
-  await b.page.goto(`${BASE}#today`);
-  await b.page.waitForSelector('h1');
+  await b.page.goto(`${BASE}#/`);
+  await b.page.waitForSelector('main h1');
   assert((await b.page.textContent('#store-badge')).includes('저장 안 됨'), '배지');
   assert(b.errors.length === 0, b.errors.join(' | '));
   await b.ctx.close();
 });
 
-await check('three.js CDN 실패 시 대체 문구(본문은 정상)', async () => {
+await check('three.js 파일을 못 받으면 대체 문구(본문은 정상)', async () => {
   const b = await newPage(browser);
-  await b.ctx.unroute('https://cdn.jsdelivr.net/npm/three@0.160.0/**');
-  await b.ctx.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
+  await b.ctx.route(/\/assets\/three\.module-[\w-]+\.js$/, (r) => r.abort());
   await b.page.goto(`${BASE}#a-MATH-LA-001`);
   await b.page.check('input[name="lvl"][value="3"]'); // 3D 시각화가 있는 절이 접혀 있지 않게
   await b.page.locator('.viz[data-viz="vector3d"]').scrollIntoViewIfNeeded();
   await b.page.waitForSelector('.viz[data-viz="vector3d"] .viz-fallback', { timeout: 15000 });
   assert(await b.page.isVisible('#prose h2'), '본문이 안 보임');
-  await b.ctx.close();
-});
-
-// ---- 30초 설명 AI 피드백: 아티팩트 안에서는 Claude sample ----
-const claudeMock = () => {
-  window.__prompts = [];
-  const api = { sample: async (prompt, opts) => { window.__prompts.push(prompt); opts?.onText?.({ text: 'Claude 답' }); return { text: 'Claude 답: 좋다.' }; } };
-  window.claude = { use: async (name) => api[name] ?? null };
-};
-
-await check('아티팩트 안(Claude sample)에서는 Claude가 피드백, 서버 확인 안 함', async () => {
-  const b = await newPage(browser);
-  let api = 0;
-  await b.ctx.route(`${BASE}api/**`, (r) => { api++; r.abort(); });
-  await b.page.addInitScript(claudeMock);
-  await b.page.goto(`${BASE}#a-ME-SOLID-001`);
-  await b.page.waitForSelector('#explain-fb', { state: 'visible' });
-  assert((await b.page.textContent('#explain-fb')).includes('Claude'), '버튼 문구');
-  await b.page.fill('#explain', '응력은 힘을 단면적으로 나눈 값이고 변형률은 늘어난 길이의 비율이며 탄성 구간에서 비례한다.');
-  await b.page.click('#explain-fb');
-  await b.page.waitForFunction(() => document.getElementById('explain-state').textContent.startsWith('마지막 피드백'));
-  assert(await b.page.evaluate(() => window.__prompts[0].includes('$\\sigma = F/A$')), 'Claude 프롬프트');
-  assert(api === 0, `서버 호출 ${api}회`);
   await b.ctx.close();
 });
 
@@ -659,7 +715,7 @@ await check('서버 없는 주소(GitHub Pages 등): AI 피드백 불가 안내,
   await b.page.waitForSelector('#explain-setup', { state: 'visible' });
   assert((await b.page.textContent('#explain-setup')).includes('쓸 수 없습니다'), await b.page.textContent('#explain-setup'));
   assert(await b.page.isHidden('#account-link'), '로그인 링크가 보임');
-  await b.page.goto(`${BASE}#prefs`);
+  await b.page.goto(`${BASE}#/me/account`);
   await b.page.waitForFunction(() => document.getElementById('account-info')?.textContent.includes('로그인 서버가 없습니다'));
   const { sw, iw } = await b.page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   assert(sw <= iw + 1, `scrollWidth ${sw} > ${iw}`);
@@ -708,7 +764,7 @@ await check('서버: 키 없이 피드백(같은 주소 /api/feedback, 버튼·�
   const body = log.feedback[0];
   assert(JSON.stringify(Object.keys(body)) === '["title","objectives","summaryText","text"]', `필드 ${Object.keys(body)}`);
   assert(body.summaryText.includes('$\\sigma = F/A$') && body.objectives.length >= 2, '전송 내용');
-  await b.page.goto(`${BASE}#prefs`);
+  await b.page.goto(`${BASE}#/me/account`);
   await b.page.waitForFunction(() => document.getElementById('account-info')?.textContent.includes('오늘 4/30회'));
   assert((await b.page.textContent('#account-info')).includes('me@example.com') && await b.page.isVisible('#account-info a[href$="/cdn-cgi/access/logout"]'), '계정·로그아웃 표시');
   assert(b.errors.length === 0, b.errors.join(' | '));
@@ -740,12 +796,12 @@ await check('로그인 전(Access가 /api를 로그인 페이지로 302): 학습
   await b.page.waitForSelector('#explain-setup', { state: 'visible' });
   assert(await b.page.isVisible('#prose'), '본문이 안 보임');
   const href = await b.page.getAttribute('#explain-setup a.login-link', 'href');
-  assert(href === `${BASE}api/login?next=${encodeURIComponent('/#a-CS-ALG-002')}`, href);
+  assert(href === `${BASE}api/login?next=${encodeURIComponent('/#/a/CS-ALG-002')}`, href);
   assert((await b.page.textContent('#account-link')) === '로그인 / 가입', '사이드바 로그인 링크');
-  assert((await b.page.textContent('#store-badge')) === '저장: 이 브라우저', '배지');
-  await b.page.goto(`${BASE}#prefs`);
+  assert((await b.page.textContent('#store-badge')) === '이 브라우저에 저장', '배지');
+  await b.page.goto(`${BASE}#/me/account`);
   await b.page.waitForFunction(() => document.getElementById('account-info')?.textContent.includes('로그인한 회원만'));
-  assert((await b.page.getAttribute('#account-link', 'href')).endsWith(encodeURIComponent('/#prefs')), '사이드바 링크가 현재 화면으로 갱신되지 않음');
+  assert((await b.page.getAttribute('#account-link', 'href')).endsWith(encodeURIComponent('/#/me/account')), '상단 로그인 링크가 현재 화면으로 갱신되지 않음');
   assert(log.puts.length === 0 && log.feedback.length === 0, '서버 호출됨');
   assert(b.errors.length === 0, b.errors.join(' | '));
   await b.ctx.close();
@@ -756,7 +812,7 @@ await check('서버 동기화: 서버 기록이 더 새로우면 가져오고, �
   const remote = { v: 1, savedAt: '2099-01-01T00:00:00.000Z', progress: { 'CS-ALG-002': { status: 'understood', notes: '다른 기기 메모', explanation: '' } }, evidence: [], readLog: [], cards: {}, settings: {} };
   const log = await mockServer(b.ctx, { stored: remote });
   await b.page.goto(`${BASE}#a-CS-ALG-002`);
-  await b.page.waitForFunction(() => document.getElementById('store-badge')?.textContent === '저장: 계정(동기화)');
+  await b.page.waitForFunction(() => document.getElementById('store-badge')?.textContent === '계정에 저장');
   await b.page.waitForFunction(() => document.getElementById('notes')?.value === '다른 기기 메모', null, { timeout: 5000 });
   await b.page.fill('#notes', '이 기기에서 고친 메모');
   await b.page.waitForFunction(() => document.getElementById('notes-state').textContent === '저장됨');
@@ -772,7 +828,7 @@ await check('서버 동기화 실패(PUT 401)는 배지로 알리고 이 브라�
   const b = await newPage(browser);
   await mockServer(b.ctx, { putStatus: 401 });
   await b.page.goto(`${BASE}#a-CS-ALG-002`);
-  await b.page.waitForFunction(() => document.getElementById('store-badge')?.textContent.startsWith('저장: '));
+  await b.page.waitForFunction(() => ['계정에 저장', '동기화 실패'].includes(document.getElementById('store-badge')?.textContent));
   await b.page.fill('#notes', '실패해도 남아야 하는 메모');
   await b.page.waitForFunction(() => document.getElementById('notes-state').textContent === '저장됨');
   await b.page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
@@ -787,7 +843,7 @@ await check('로그인 안 됨(/api/me 401)이면 서버 기능 없이 이 브�
   const log = await mockServer(b.ctx, { meStatus: 401 });
   await b.page.goto(`${BASE}#a-CS-ALG-002`);
   await b.page.waitForSelector('#explain-setup', { state: 'visible' });
-  assert((await b.page.textContent('#store-badge')) === '저장: 이 브라우저', await b.page.textContent('#store-badge'));
+  assert((await b.page.textContent('#store-badge')) === '이 브라우저에 저장', await b.page.textContent('#store-badge'));
   assert(log.puts.length === 0 && log.feedback.length === 0, '서버 호출됨');
   assert(b.errors.length === 0, b.errors.join(' | '));
   await b.ctx.close();

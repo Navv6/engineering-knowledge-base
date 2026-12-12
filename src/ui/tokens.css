@@ -1,0 +1,99 @@
+/* Curio 디자인 토큰(NAVV6 디자인 원칙 v1.1: 역할 이름 토큰). 방향: 오래 쓴 서재 — 따뜻한 종이 바탕, 잉크 청록 강조, 책갈피 붉은 끈.
+   아래쪽 "이전 이름 별칭"은 본문·시각화 코드(viz.js, content.css)가 쓰는 변수 이름을 역할 토큰에 연결한다. */
+:root {
+  --bg-canvas: #f4f1ea;
+  --surface-base: #fbf9f4;
+  --surface-raised: #ffffff;
+  --surface-sunken: #ebe6dc;
+  --surface-shelf: #e4dccd;
+  --shelf-edge: #c9bca5;
+  --text-primary: #1d1b18;
+  --text-secondary: #5b554c;
+  --text-tertiary: #7a7368;
+  --border-subtle: #ddd5c7;
+  --border-strong: #bdb3a3;
+  --accent-primary: #1e5a7a;
+  --accent-soft: #d6e5ec;
+  --accent-on: #ffffff;
+  --ribbon: #c8443a;
+  --ribbon-soft: #f6dcd8;
+  --status-success: #2f7a4a;
+  --status-warning: #8f5d00;
+  --status-danger: #b2362b;
+  --focus-ring: #1e5a7a;
+  --shadow-raised: 0 1px 2px rgba(40, 30, 10, .06), 0 6px 18px rgba(40, 30, 10, .07);
+  --shadow-float: 0 12px 40px rgba(30, 20, 5, .22);
+
+  /* 글꼴 역할(설정 → 화면에서 바꿈). 기본은 시스템 글꼴 */
+  --font-system: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-system-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "D2Coding", monospace;
+  --font-heading: var(--font-system);
+  --font-body: var(--font-system);
+  --font-ui: var(--font-system);
+  --font-mono: var(--font-system-mono);
+  --body-leading: 1.8;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --container: 1440px;
+  --gutter: clamp(16px, 3vw, 40px);
+  --topbar-h: 60px;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+
+  /* 분야 색(시각화와 공유) */
+  --c1: #6b7c89; --c2: #2f86c8; --c3: #2c8a5a; --c4: #c27a1c; --c5: #b8456a; --c6: #6d4fc4;
+  --d-cs: #2f74c0; --d-math: #7b55c7; --d-stat: #c7671c; --d-se: #3f8a4f; --d-de: #138a8a; --d-ai: #c6436a; --d-ke: #8d7330; --d-or: #4a5bd0; --d-ops: #66788a; --d-pe: #a8478b; --d-me: #9c4f2e; --d-int: #1d7fa8; --d-sec: #b23b3b; --d-ind: #6f7f1c; --d-econ: #2a7f62; --d-mgt: #8559a5; --d-acc: #8a5a2b; --d-hum: #5f6b7a; --d-med: #c0447a;
+  --node: #b9c7d1;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-canvas: #14161a; --surface-base: #1a1d22; --surface-raised: #21252b; --surface-sunken: #101215; --surface-shelf: #262219; --shelf-edge: #3a3326;
+    --text-primary: #ebe7df; --text-secondary: #aaa398; --text-tertiary: #8b857b; --border-subtle: #2f343b; --border-strong: #454b54;
+    --accent-primary: #7cc0e0; --accent-soft: #1b3644; --accent-on: #06222e; --ribbon: #e8705f; --ribbon-soft: #3d2320;
+    --status-success: #62c48d; --status-warning: #e0b04f; --status-danger: #f07a6e; --focus-ring: #7cc0e0;
+    --shadow-raised: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3); --shadow-float: 0 12px 40px rgba(0, 0, 0, .6);
+    --c1: #9aaab6; --c2: #5aa9e6; --c3: #5cc28a; --c4: #e8a54a; --c5: #e57a9c; --c6: #a58cf0;
+    --d-cs: #5c9ee6; --d-math: #a688ec; --d-stat: #ec9a52; --d-se: #6fbf7e; --d-de: #3fc1c1; --d-ai: #ee7798; --d-ke: #c8ab62; --d-or: #7e8cf0; --d-ops: #93a4b4; --d-pe: #d77cbc; --d-me: #e08a63; --d-int: #4fb3dc; --d-sec: #e57373; --d-ind: #a8b84e; --d-econ: #5cc49e; --d-mgt: #b58ed6; --d-acc: #d29a62; --d-hum: #9aa6b4; --d-med: #ef7fae;
+    --node: #3c4f5c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg-canvas: #14161a; --surface-base: #1a1d22; --surface-raised: #21252b; --surface-sunken: #101215; --surface-shelf: #262219; --shelf-edge: #3a3326;
+  --text-primary: #ebe7df; --text-secondary: #aaa398; --text-tertiary: #8b857b; --border-subtle: #2f343b; --border-strong: #454b54;
+  --accent-primary: #7cc0e0; --accent-soft: #1b3644; --accent-on: #06222e; --ribbon: #e8705f; --ribbon-soft: #3d2320;
+  --status-success: #62c48d; --status-warning: #e0b04f; --status-danger: #f07a6e; --focus-ring: #7cc0e0;
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3); --shadow-float: 0 12px 40px rgba(0, 0, 0, .6);
+  --c1: #9aaab6; --c2: #5aa9e6; --c3: #5cc28a; --c4: #e8a54a; --c5: #e57a9c; --c6: #a58cf0;
+  --d-cs: #5c9ee6; --d-math: #a688ec; --d-stat: #ec9a52; --d-se: #6fbf7e; --d-de: #3fc1c1; --d-ai: #ee7798; --d-ke: #c8ab62; --d-or: #7e8cf0; --d-ops: #93a4b4; --d-pe: #d77cbc; --d-me: #e08a63; --d-int: #4fb3dc; --d-sec: #e57373; --d-ind: #a8b84e; --d-econ: #5cc49e; --d-mgt: #b58ed6; --d-acc: #d29a62; --d-hum: #9aa6b4; --d-med: #ef7fae;
+  --node: #3c4f5c;
+  color-scheme: dark;
+}
+
+/* 이전 이름 별칭 */
+:root, :root[data-theme] {
+  --paper: var(--bg-canvas);
+  --surface: var(--surface-raised);
+  --surface-2: var(--surface-sunken);
+  --ink: var(--text-primary);
+  --muted: var(--text-secondary);
+  --line: var(--border-subtle);
+  --accent: var(--accent-primary);
+  --accent-ink: var(--accent-on);
+  --pencil: var(--ribbon);
+  --ok: var(--status-success);
+  --warn: var(--status-warning);
+  --bad: var(--status-danger);
+  --bg: var(--surface-sunken);
+  --font-read: var(--font-body);
+  --r: var(--radius-sm);
+}
+
+/* 글자 크기(설정 → 화면) */
+html { font-size: 15px; }
+html[data-size="s"] { font-size: 14px; }
+html[data-size="l"] { font-size: 17px; }
+html[data-size="xl"] { font-size: 18.5px; }

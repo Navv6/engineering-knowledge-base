@@ -1,5 +1,5 @@
-// 학습 상태 저장소: Claude 아티팩트에서는 db 기능(개인 전용 경로), 학습 노트 서버(Cloudflare Worker)에서는
-// /api/state(D1, 로그인 사용자별, ADR-008), 그 외(GitHub Pages)는 localStorage. 어느 경우든 localStorage에도 캐시한다.
+// 학습 상태 저장소: 학습 노트 서버(Cloudflare Worker)에서는 /api/state(D1, 로그인 사용자별, ADR-008),
+// 그 외(GitHub Pages)는 localStorage. 어느 경우든 localStorage에도 캐시한다. (아티팩트 저장소는 ADR-009에서 제거)
 // 둘 다 실패하면 메모리에만 두고 화면에 '저장 안 됨'을 표시한다.
 
 const LS_KEY = 'ekb.state.v1';
@@ -125,23 +125,9 @@ export function createStore(onChange) {
     flush() { if (timer) flushRemote({ keepalive: true }); },
     /**
      * 원격 저장소에 연결한다. 실패해도 로컬 모드로 계속 동작.
-     *  1) Claude 아티팩트 뷰어 안이면 db 기능
-     *  2) server(감지 결과 Promise)가 학습 노트 서버를 가리키면 serverDoc()(/api/state)
+     *  server(감지 결과 Promise)가 학습 노트 서버를 가리키면 serverDoc()(/api/state)
      */
     async connectRemote({ server = null, serverDoc = null } = {}) {
-      if (typeof window !== 'undefined' && window.claude?.use) {
-        try {
-          const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-          if (!db || !user) return { mode, replaced: false };
-          const id = await user.id();
-          if (!id) return { mode, replaced: false };
-          return await adopt(db.doc(`data/users/${id}/ekb`), 'cloud');
-        } catch (e) {
-          console.warn('[ekb] db 연결 실패, 로컬 저장으로 계속', e?.code || e?.message || e);
-          docRef = null;
-          return { mode, replaced: false };
-        }
-      }
       if (server && serverDoc) {
         try {
           const info = await server;

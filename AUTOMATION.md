@@ -5,7 +5,7 @@
 
 - 원본 소스(단일 기준): GitHub `Navv6/engineering-knowledge-base`의 `main` 브랜치 (공개 저장소)
 - **담당 영역(2026-12-10)**: 이 절차(Claude)는 공학 설명집만 쓴다. 도메인 노트(`content/domain/`, `content/domain-concepts.json`)는 GPT 예약 작업이 `guides/DOMAIN_AUTOMATION.md`로 쓰며, 이 절차는 그 파일들을 고치지 않는다. 공통 규칙과 분야 라우팅은 `guides/README.md`.
-- 학습 페이지(아티팩트): https://claude.ai/artifact/9HaTcQsou8fb2sZbwC5F8q — 빌드 결과(`dist/artifact.html`)만 게시한다. 소스는 올리지 않는다.
+- 학습 페이지: main에 푸시하면 Cloudflare Workers Builds(Worker `curio`)와 GitHub Pages가 각각 빌드해 배포한다. 아티팩트 게시는 2026-12-12 없앴다(ADR-009). `dist/`는 커밋하지 않는다.
 
 ## 1. 소스 준비
 
@@ -109,14 +109,12 @@ E2E는 2~4분 걸린다. 모두 통과해야 게시한다.
 
 1. 실행 기록 `content/runs/<YYYY-MM-DD>T<HHMM>.json`을 쓴다(§7 형식). `npm run build`를 한 번 더 실행한다.
 2. 커밋·푸시: `git add -A && git commit -m "daily: <ID들>"` 후 `git -c push.negotiate=true push origin HEAD:main`. 푸시가 거부되면(다른 변경이 먼저 들어옴) `git pull --rebase origin main` 후 다시 빌드·테스트하고 푸시한다. force push 금지.
-3. Artifact 도구로 위 URL을 `action: "read"`한 뒤 `action: "publish"`, `url`: 위 주소, `file_path`: `dist/artifact.html`로 게시한다. `capabilities`, `icon`, `files`는 보내지 않는다.
-4. 게시 결과에 오류가 없는지 확인한다.
+3. 배포는 푸시로 끝난다(Workers Builds·GitHub Pages가 main을 빌드). 별도 게시 단계는 없다.
 
 ## 6. 실패 처리
 
-- 기준 상태(§1)나 빌드·테스트(§5)가 실패하면 **페이지를 게시하지 않는다.** 새 문서를 빼고 원래 소스로 빌드·테스트가 통과하면 `status: "failed"` 실행 기록만 커밋·푸시하고 페이지를 재게시한다. 그것도 안 되면 아무것도 푸시·게시하지 않고 세션 결과로만 보고한다.
-- 저장소를 붙이거나 clone할 수 없으면 작업을 중단하고 원인을 보고한다(아티팩트에는 소스가 없으므로 다른 경로로 진행하지 않는다).
-- 게시 충돌: 아티팩트 게시가 `conflict`로 거부되면 다시 `read`한 뒤 같은 `dist/artifact.html`로 한 번 더 게시한다. 소스 기준은 저장소이므로 페이지는 항상 `main` 빌드 결과다. `force` 금지.
+- 기준 상태(§1)나 빌드·테스트(§5)가 실패하면 **새 문서를 푸시하지 않는다.** 새 문서를 빼고 원래 소스로 빌드·테스트가 통과하면 `status: "failed"` 실행 기록만 커밋·푸시한다. 그것도 안 되면 아무것도 푸시하지 않고 세션 결과로만 보고한다.
+- 저장소를 붙이거나 clone할 수 없으면 작업을 중단하고 원인을 보고한다.
 - 같은 날 재실행: 이미 오늘 날짜의 실행 기록이 있고 그 실행이 `success`이면 새 문서를 만들지 않고 `skipped` 기록만 남긴다(중복 생성 방지).
 - 사용자 학습 기록은 페이지의 개인 저장소에 있으므로 이 절차가 건드리지 않는다.
 

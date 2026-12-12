@@ -1,5 +1,7 @@
 # ADR-001: 번들 방식 — 기존 "import 제거 + 단일 모듈 결합" 유지, 이름 충돌 검사 추가
 
+> 2026-12-12: ADR-009(React + Vite)로 대체됨. 아래는 기록으로 남긴다.
+
 - 날짜: 2026-12-07 · 상태: 채택
 - 목표: `src/visualization/` 아래 새 모듈(models, catalog, svg, types, runtime)을 기존 단일 HTML 두 결과물(`dist/index.html`, `dist/artifact.html`)에 넣는다.
 - 기존 방식: `scripts/build.mjs`가 로컬 `import { … } from './x.js'` 줄을 지우고 `export` 키워드를 떼어 파일들을 한 `<script type="module">`로 이어 붙인다.

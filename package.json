@@ -3,22 +3,36 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "읽기 중심 공학 지식 라이브러리 (정적 단일 페이지)",
+  "description": "Curio · 호기심 저장소: 기초 학문·실무 기술·도메인 지식을 서재처럼 꺼내 읽는 지식 저장소",
   "scripts": {
     "validate": "node scripts/validate.mjs",
-    "build": "node scripts/validate.mjs && node scripts/build.mjs",
+    "build": "node scripts/validate.mjs && node scripts/build-data.mjs && vite build && node scripts/build.mjs",
     "test:unit": "node --no-warnings --test tests/unit.test.mjs tests/visualization.test.mjs tests/feedback.test.mjs tests/worker.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test": "npm run build && npm run test:unit && npm run test:e2e",
     "new": "node scripts/new-article.mjs",
-    "catalog": "node scripts/viz-catalog.mjs"
+    "catalog": "node scripts/viz-catalog.mjs",
+    "dev": "node scripts/build-data.mjs && vite",
+    "preview": "vite preview"
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "6.3.0",
     "ajv": "8.20.0",
     "axe-core": "4.14.1",
     "jose": "6.2.18",
     "katex": "0.16.9",
     "marked": "12.0.2",
-    "three": "0.160.0"
+    "three": "0.160.0",
+    "vite": "8.4.0"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-kr": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/nanum-gothic": "5.3.0",
+    "@fontsource/noto-sans-kr": "5.3.1",
+    "@fontsource/noto-serif-kr": "5.3.1",
+    "pretendard": "1.3.9",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }
