@@ -467,9 +467,6 @@ details.qa > :not(summary) { font-family: var(--font-body); }
   .row-card { grid-template-columns: 32px minmax(0, 1fr); }
   .row-meta { grid-column: 2; }
 }
-.order-wrap { margin: 0 0 16px; background: var(--surface-raised); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 10px 14px; }
-.order-wrap > summary { cursor: pointer; font-weight: 600; }
-.eng-table { margin-bottom: 16px; } .eng-table > summary { cursor: pointer; font-weight: 600; }
 .curriculum { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 32px; }
 .domain-field h2 small a { font-weight: 500; }
 

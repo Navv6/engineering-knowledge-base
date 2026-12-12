@@ -1,7 +1,7 @@
 // 여러 화면이 함께 쓰는 작은 조각
 import { STATUS } from '../core.js';
 import { DISCIPLINE_COLOR } from '../viz.js';
-import { KB, TRACK_KO, STAGE_KO, briefStale, notePlacement } from './data.js';
+import { KB, STAGE_KO, briefStale, notePlacement } from './data.js';
 import { prog } from './store-hook.js';
 import { href } from './router.js';
 
@@ -46,18 +46,6 @@ export function Snippet({ text, query }) {
   if (!terms.length) return <p className="snippet">{text}</p>;
   const parts = text.split(new RegExp(`(${terms.join('|')})`, 'gi'));
   return <p className="snippet">{parts.map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : p))}</p>;
-}
-
-export function ArticleCard({ a, reason = '', snippet = '', query = '' }) {
-  const p = prog(a.id);
-  return <article className="card">
-    <div className="card-top"><span className="mono id">{a.id}</span><StatusPill st={p.status} />{p.bookmarked ? <span className="bm" title="책갈피">책갈피</span> : null}</div>
-    <h3><a href={artHref(a.id)}>{a.title}</a></h3>
-    <p className="en">{a.title_en}</p>
-    <div className="chips"><ArticleDisc a={a} /><span className="chip">{TRACK_KO[a.track]}</span><span className="chip">{a.difficulty}</span><span className="chip mono">{a.depth.join('·')}</span><Minutes a={a} />{a.track === 'trends' ? <BriefBadge a={a} /> : null}<PendingPill a={a} /></div>
-    {reason ? <p className="reason">{reason}</p> : null}
-    {snippet ? <Snippet text={snippet} query={query} /> : null}
-  </article>;
 }
 
 /** 탭(링크 기반: 주소가 바뀌므로 뒤로 가기·공유가 된다) */

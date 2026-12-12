@@ -46,10 +46,7 @@ label.inline { display: inline-flex; gap: 6px; align-items: center; }
 mark { background: var(--accent-soft); color: var(--ink); padding: 0 2px; border-radius: 2px; }
 
 /* 오늘 */
-.today-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.lane-h { margin-top: 0; font-size: 1rem; text-transform: none; }
 .lane { display: grid; gap: 12px; align-content: start; }
-@media (max-width: 720px) { .today-grid { grid-template-columns: minmax(0, 1fr); } }
 .review.is-day h2 small { color: var(--pencil); font-weight: 600; }
 .review-item { border-bottom: 1px solid var(--line); padding: .5rem 0; }
 .review-item summary { cursor: pointer; }
@@ -57,15 +54,9 @@ mark { background: var(--accent-soft); color: var(--ink); padding: 0 2px; border
 @media (max-width: 720px) { .queue-cols { grid-template-columns: minmax(0, 1fr); } }
 
 /* 커리큘럼 */
-.order-strip { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; counter-reset: s; }
-.order-strip li { display: flex; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 6px 10px; }
-.order-strip a { text-decoration: none; color: var(--ink); }
-.order-strip .mono { color: var(--accent); margin-right: 4px; }
-.disc-block h2 { display: flex; gap: 8px; align-items: center; font-size: 1.05rem; }
 .steps { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line); }
 .steps li { display: flex; gap: 12px; padding: 8px 0 8px 14px; position: relative; }
 .steps li::before { content: ""; position: absolute; left: -6px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-.steps li.planned-step::before { background: var(--surface); border: 2px solid var(--line); }
 .steps .depth { color: var(--muted); min-width: 2.2em; }
 .steps p { margin: .15rem 0 0; }
 .planned { color: var(--muted); } .planned small { font-size: .72rem; border: 1px dashed var(--line); padding: 0 4px; border-radius: 3px; }
@@ -85,7 +76,6 @@ caption { caption-side: top; text-align: left; color: var(--muted); font-size: .
 .learn-card h2 { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 1rem 0 .4rem; }
 .learn-card ul { margin: 0; padding-left: 1.1rem; } .learn-card li { margin: .25rem 0; }
 @media (max-width: 720px) { .learn-card { grid-template-columns: minmax(0, 1fr); gap: 0; } }
-.progress-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 1.6rem; padding: 10px 0; border-block: 1px solid var(--line); max-width: 900px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); padding: 0; margin: 0; overflow: hidden; }
 .seg legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .seg label { position: relative; }
@@ -212,7 +202,6 @@ table.rank tr.in-k td { background: var(--accent-soft); }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
 
-.new-banner { margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--line); border-left: 3px solid var(--pencil); border-radius: var(--r); background: var(--surface); font-size: .9rem; }
 .prefs fieldset > div.full { grid-column: 1 / -1; }
 
 /* 간격 복습·30초 설명 */
@@ -229,7 +218,6 @@ table.rank tr.in-k td { background: var(--accent-soft); }
 code { font-family: var(--font-mono); font-size: .85em; }
 
 /* 학습 단계: 고른 단계보다 높은 절은 접는다 */
-.level-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 1rem; max-width: 900px; }
 #prose[data-show-level="1"] section.lv[data-level="2"], #prose[data-show-level="1"] section.lv[data-level="3"], #prose[data-show-level="2"] section.lv[data-level="3"] { display: none; }
 section.lv[data-level="1"] h2 { border-top-color: var(--accent); }
 .prose details.qa[data-type="easy"] { border-color: var(--accent-soft); }
@@ -267,7 +255,6 @@ section.lv[data-level="1"] h2 { border-top-color: var(--accent); }
 .brief-links h2 { font-size: 1rem; margin: 0 0 6px; }
 .brief-links ul { margin: 0; padding-left: 1.2em; }
 .brief-today { margin: 16px 0; }
-.brief-card .prose { margin: 6px 0; }
 
 /* ===== Interactive Knowledge Engine (선언형 viz 블록) ===== */
 .ivz { margin: 1.6rem 0; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); font-family: var(--font-ui); font-size: .9rem; line-height: 1.5; max-width: none; }
@@ -312,11 +299,10 @@ table.ivz-static tr.ivz-sep th, table.ivz-static tr.ivz-sep td { border-top: 2px
 
 
 .domain-shelf { margin: 0 0 14px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
-.domain-shelf > h3, .note-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.domain-shelf > h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .domain-shelf > h3 { margin: 0 0 10px; font-size: 1rem; }
 .domain-shelf > h3 small { font-weight: 400; }
 .note-shelf-badge { color: var(--accent); border-color: var(--accent); font-family: var(--font-ui); font-weight: 650; }
-.note-meta .eyebrow { margin: 0; }
 .domain-sector { margin-top: 10px; padding: 8px 0 0 12px; border-top: 1px solid var(--line); }
 .domain-sector > h4 { margin: 0; font-size: .94rem; }
 .domain-chapter + .domain-chapter { border-top: 1px solid var(--line); }

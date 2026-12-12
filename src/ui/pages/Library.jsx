@@ -137,6 +137,9 @@ function Finder({ track, initialQ, initialBm, initialDisc, tabs, lede }) {
   useEffect(() => { if (f.q && !KB.fullText) loadFullSearch().then(() => setFull(true)).catch(() => {}); }, [f.q]);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
   const roleNames = useMemo(() => [...new Set(KB.ARTICLES.flatMap((a) => a.roles || []))], []);
+  // 데이터에 있는 값만 고를 수 있게 한다(아무 글도 걸리지 않거나 모두 걸리는 선택지는 감춘다)
+  const diffs = useMemo(() => ['입문', '중급', '심화'].filter((d) => KB.ARTICLES.some((a) => a.difficulty === d)), []);
+  const minCuts = useMemo(() => [10, 15, 20, 30].filter((n) => KB.ARTICLES.some((a) => a.reading_minutes <= n) && KB.ARTICLES.some((a) => a.reading_minutes > n)), []);
   const inTrack = (a) => !track || a.track === track;
   let res = search(KB.INDEX, f.q).map((r) => ({ ...r, a: KB.ART[r.id] }));
   res = res.filter(({ a }) => inTrack(a) && (!f.disc || KB.CON[a.concept].discipline === f.disc) && (!f.diff || a.difficulty === f.diff) && (!f.mins || a.reading_minutes <= Number(f.mins)) && (!f.role || (a.roles || []).includes(f.role)) && (!f.status || prog(a.id).status === f.status) && (!f.bm || prog(a.id).bookmarked));
@@ -181,9 +184,8 @@ function Finder({ track, initialQ, initialBm, initialDisc, tabs, lede }) {
           </div>
         </div>
         <form className="filters" id="lib-form" role="search" hidden={!more} onSubmit={(e) => e.preventDefault()}>
-          <select id="lib-disc" aria-label="분야" value={f.disc} onChange={set('disc')}><option value="">모든 분야</option>{discs.map((d) => <option key={d} value={d}>{KB.disciplines[d].ko}</option>)}</select>
-          <select id="lib-diff" aria-label="난이도" value={f.diff} onChange={set('diff')}><option value="">모든 난이도</option>{['입문', '중급', '심화'].map((d) => <option key={d}>{d}</option>)}</select>
-          <select id="lib-mins" aria-label="읽기 시간" value={f.mins} onChange={set('mins')}><option value="">모든 분량</option><option value="15">15분 이하</option><option value="30">30분 이하</option></select>
+          <select id="lib-diff" aria-label="난이도" value={f.diff} onChange={set('diff')}><option value="">모든 난이도</option>{diffs.map((d) => <option key={d}>{d}</option>)}</select>
+          <select id="lib-mins" aria-label="읽기 시간" value={f.mins} onChange={set('mins')}><option value="">모든 분량</option>{minCuts.map((n) => <option key={n} value={n}>{n}분 이하</option>)}</select>
           <select id="lib-role" aria-label="직무" value={f.role} onChange={set('role')}><option value="">모든 직무</option>{roleNames.map((r) => <option key={r}>{r}</option>)}</select>
           <select id="lib-status" aria-label="학습 상태" value={f.status} onChange={set('status')}><option value="">모든 상태</option>{STATUS_KEYS.map((k) => <option key={k} value={k}>{STATUS[k].ko}</option>)}</select>
         </form>
