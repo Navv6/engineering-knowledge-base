@@ -1,12 +1,12 @@
-// 홈 서재. 큰 분류(기초 학문 · 실무 기술 · 도메인 지식) → 분야 → 개념의 세 단계로 펼친다.
-//  보기 방식은 설정(화면 › 홈 서재 보기)에서 고른다: 점 격자 · 진도 막대 · 면적 타일 · 진도 링. 데이터와 동작은 같다.
+// 서재 한눈에(서재 탭 '전체'). 큰 분류(기초 학문 · 실무 기술 · 도메인 지식) → 분야 → 개념의 세 단계로 펼친다(점 격자).
 //  분야를 고르면 그 분야 개념을 학습 순서대로 목차처럼 보여 준다(번호 · 제목 · 점선 · 단계/분량 · 상태).
 //  공개된 글만 링크, 준비 중은 흐리게(P06). 글을 열 때는 목록 줄이 글 표지로 이어지는 화면 전환을 쓴다.
+import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { DISCIPLINE_COLOR } from '../viz.js';
-import { STATUS } from '../core.js';
+import { STATUS, pickToday } from '../core.js';
 import { KB, STAGE_KO, FOUNDATION_DISC } from './data.js';
-import { prog } from './store-hook.js';
+import { prog, useLearning } from './store-hook.js';
 import { navigateNow, href } from './router.js';
 import { reducedMotion } from './prefs.js';
 
@@ -131,4 +131,38 @@ export function ShelfLegend() {
     <li><i className="lg-cell" />공개된 글</li><li><i className="lg-cell plan" />준비 중</li><li><i className="lg-cell und" />이해 완료</li><li><i className="lg-today" />오늘의 읽기</li>
     <li>색 = 분야</li>
   </ul>;
+}
+
+/** 오늘의 읽기로 고른 책 ID(서재 칸에 오늘 표시) */
+export function useToday() {
+  const s = useLearning();
+  const st = s.settings;
+  return pickToday({ articles: KB.ARTICLES, order: KB.ORDER, progress: s.progress, conceptRank: KB.CONCEPT_ORDER, foundationCount: st.daily_foundation_count, engineeringCount: st.daily_engineering_count });
+}
+
+let lastSel = null; let lastCats = null; // 다시 열어도 고른 분야·펼친 분류 유지
+
+/** 서재 한눈에: 점 격자 개요 + 고른 분야의 학습 순서 목차 */
+export function ShelfWall() {
+  const pick = useToday();
+  const todayIds = new Set([...pick.foundations, ...pick.engineering].map((x) => x.article.id));
+  const tree = shelfTree();
+  const firstD = KB.CON[(pick.foundations[0] || pick.engineering[0])?.article.concept]?.discipline || KB.DISC_ORDER[0];
+  const [sel, setSel] = useState(() => (lastSel && KB.disciplines[lastSel] ? lastSel : firstD));
+  const [openCats, setOpenCats] = useState(() => lastCats || new Set([CATEGORY_OF(firstD)]));
+  const onSelect = (d) => { lastSel = d; setSel(d); const c = CATEGORY_OF(d); if (!openCats.has(c)) { const n = new Set(openCats).add(c); lastCats = n; setOpenCats(n); } };
+  const onToggle = (k) => { const n = new Set(openCats); if (n.has(k)) n.delete(k); else n.add(k); lastCats = n; setOpenCats(n); };
+  const selG = tree.flatMap((c) => c.groups).find((g) => g.key === sel) || tree[0].groups[0];
+  const totalPub = tree.reduce((n, c) => n + c.pub, 0);
+  return <section className="library-wall" aria-labelledby="wall-h">
+    <div className="wall-head">
+      <h2 id="wall-h">서재 한눈에 <small>개념 {KB.concepts.length}개 · 글이 있는 개념 {totalPub}개 · 분야 {KB.DISC_ORDER.length}개</small></h2>
+    </div>
+    <div className="wall-sub">
+      <p className="muted small">분류를 누르면 분야가 펼쳐지고, 분야를 누르면 아래에 학습 순서 목차가 나옵니다.</p>
+      <ShelfLegend />
+    </div>
+    <ShelfOverview tree={tree} openCats={openCats} onToggle={onToggle} sel={selG.key} onSelect={onSelect} todayIds={todayIds} />
+    <ShelfIndex g={selG} todayIds={todayIds} />
+  </section>;
 }

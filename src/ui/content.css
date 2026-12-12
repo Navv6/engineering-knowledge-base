@@ -4,7 +4,7 @@
 .eyebrow { font-size: .76rem; color: var(--muted); letter-spacing: .04em; margin: 0 0 .4rem; }
 .lede { color: var(--muted); font-size: 1.02rem; margin: .3rem 0 0; }
 .empty { color: var(--muted); border: 1px dashed var(--line); border-radius: var(--r); padding: 14px 16px; background: var(--surface); }
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: .5rem 0; }
+
 .chip { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; font-size: .8rem; color: var(--muted); background: none; white-space: nowrap; }
 .chip.transfer, .chip.note-shelf-badge { border: 1px solid var(--line); border-radius: var(--r); padding: 0 6px; }
 .chip.disc { color: var(--ink); font-weight: 500; }
@@ -47,11 +47,9 @@ mark { background: var(--accent-soft); color: var(--ink); padding: 0 2px; border
 
 /* 오늘 */
 .lane { display: grid; gap: 12px; align-content: start; }
-.review.is-day h2 small { color: var(--pencil); font-weight: 600; }
+
 .review-item { border-bottom: 1px solid var(--line); padding: .5rem 0; }
 .review-item summary { cursor: pointer; }
-.queue-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-@media (max-width: 720px) { .queue-cols { grid-template-columns: minmax(0, 1fr); } }
 
 /* 커리큘럼 */
 .steps { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line); }
@@ -201,10 +199,7 @@ table.rank tr.in-k td { background: var(--accent-soft); }
 .prefs fieldset > div.full { grid-column: 1 / -1; }
 
 /* 간격 복습·30초 설명 */
-.review-card { display: grid; gap: 4px; margin: 0 0 16px; padding: 12px 16px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; max-width: 760px; }
-.review-card.due { border-color: var(--pencil); box-shadow: inset 3px 0 0 var(--pencil); }
-.review-card b { font-size: 1.05rem; }
-.review-card:hover b { text-decoration: underline; }
+
 .grade { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 0 12px; margin-top: 6px; border-top: 1px dashed var(--line); font-family: var(--font-ui); }
 .grade .btn.on.g-good { background: var(--ok); border-color: var(--ok); color: #fff; }
 .grade .btn.on.g-hard { background: var(--warn); border-color: var(--warn); color: #fff; }
@@ -250,7 +245,6 @@ section.lv[data-level="1"] h2 { border-top-color: var(--accent); }
 .brief-links { margin: 12px 0 18px; padding: 12px 14px; border-left: 3px solid var(--pencil); background: var(--surface); border-radius: var(--r); }
 .brief-links h2 { font-size: 1rem; margin: 0 0 6px; }
 .brief-links ul { margin: 0; padding-left: 1.2em; }
-.brief-today { margin: 16px 0; }
 
 /* ===== Interactive Knowledge Engine (선언형 viz 블록) ===== */
 .ivz { margin: 1.6rem 0; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); font-family: var(--font-ui); font-size: .9rem; line-height: 1.5; max-width: none; }

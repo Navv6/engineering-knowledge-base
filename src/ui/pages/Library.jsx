@@ -5,6 +5,7 @@ import { KB, FOUNDATION_DISC, STAGE_KO, notePlacement, loadFullSearch, briefStal
 import { useLearning, prog } from '../store-hook.js';
 import { href } from '../router.js';
 import { Snippet, BriefBadge, Tabs, StatusPill, ConceptLink, LadderItem, artHref, PendingPill, ArticleDisc } from '../components.jsx';
+import { ShelfWall } from '../Bookshelf.jsx';
 
 const TABS = [['', '전체', '/library'], ['foundations', '기초 학문', '/library/foundations'], ['engineering', '실무 기술', '/library/engineering'], ['trends', '기술 동향', '/library/trends'], ['domain', '도메인 노트', '/library/domain']];
 
@@ -108,7 +109,7 @@ const VIEW_NOTE = { '': '분야별 색인', foundations: '학습 순서', engine
 const discsFor = (track) => (track === 'domain' ? KB.DOMAIN_DISC.filter((d) => KB.concepts.some((c) => c.discipline === d))
   : KB.DISC_ORDER.filter((d) => KB.ARTICLES.some((a) => (!track || a.track === track) && KB.CON[a.concept].discipline === d)));
 
-function Finder({ track, initialQ, initialBm, initialDisc, tabs, lede }) {
+function Finder({ track, initialQ, initialBm, initialDisc, tabs, lede, wall }) {
   useLearning();
   const discs = useMemo(() => discsFor(track), [track]);
   // 다른 탭에서 고른 분야가 이 탭에 없으면 풀어 준다(예: 도메인 노트의 회계·재무 → 기술 동향)
@@ -146,6 +147,7 @@ function Finder({ track, initialQ, initialBm, initialDisc, tabs, lede }) {
       </label>
     </div>
     {tabs}
+    {wall && !f.q ? wall : null}
     <div className="lib-layout">
       <nav className="lib-side" aria-label="분야 선택">
         <p className="lib-side-h"><small>{SIDE_H[track || '']}</small>분야 선택</p>
@@ -237,6 +239,6 @@ export function Library({ tab, query }) {
   };
   const tabs = <Tabs label="서재 구역" current={t} items={TABS.map(([k, text, to]) => [k, text, to, counts[k]])} />;
   return <div className="library">
-    <Finder key={t} track={t} initialQ={query.get('q')} initialBm={query.get('bm') === '1'} initialDisc={query.get('disc')} tabs={tabs} lede={LEDE[t]} />
+    <Finder key={t} track={t} initialQ={query.get('q')} initialBm={query.get('bm') === '1'} initialDisc={query.get('disc')} tabs={tabs} lede={LEDE[t]} wall={t === '' ? <ShelfWall /> : null} />
   </div>;
 }

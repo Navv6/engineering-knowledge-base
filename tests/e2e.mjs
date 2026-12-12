@@ -29,7 +29,7 @@ async function check(name, fn) {
   console.log(results[results.length - 1], `(${Date.now() - t0}ms)`);
 }
 const assert = (c, m) => { if (!c) throw new Error(m); };
-/** 홈 서재에서 분야 목차를 연다(분류가 접혀 있으면 먼저 펼침) */
+/** 서재 한눈에(서재 탭 전체)에서 분야 목차를 연다(분류가 접혀 있으면 먼저 펼침) */
 async function openDisc(page, d) {
   await page.waitForSelector(`.ov-disc[data-disc="${d}"]`, { state: 'attached' });
   if (!(await page.isVisible(`.ov-disc[data-disc="${d}"]`))) {
@@ -66,7 +66,7 @@ if (process.env.TRACE) {
 }
 const { ctx, page, errors } = await newPage(browser);
 
-await check('첫 화면(오늘): 오늘의 읽기 두 권, 서재 개요(분류→분야), 학습 순서 목차, 브랜드·아이콘', async () => {
+await check('첫 화면(오늘): 오늘의 읽기 두 권, 질문하기·최근 답변, 서재 한눈에(분류→분야)·학습 순서 목차는 서재 탭, 브랜드·아이콘', async () => {
   await page.goto(BASE);
   assert((await page.title()).includes('Curio'), `제목 ${await page.title()}`);
   for (const sel of ['link[rel="icon"]', 'link[rel="apple-touch-icon"]']) {
@@ -76,6 +76,13 @@ await check('첫 화면(오늘): 오늘의 읽기 두 권, 서재 개요(분류�
   await page.evaluate(() => window.__ekb.store.update((st) => { st.settings.reading_level = 3; })); // 아래 상세 검사는 심화 단계(전체 절) 기준
   await page.waitForSelector('h1:has-text("오늘의 읽기")');
   assert((await page.$$('.today-book')).length >= 2, '오늘의 읽기 부족');
+  // 오늘: 무엇을 할 수 있는지(질문하기) — 서재 점 격자·학습 요약 상자는 홈에 없다
+  assert(await page.locator('.ask-home .ask-form input').count() === 1, '홈 질문 입력칸 없음');
+  assert(await page.locator('.ask-home .ask-row').count() === 3, '최근 답변 3줄');
+  assert(await page.locator('.home .ov-waffle, .home-stats, .home-grid').count() === 0, '홈에 예전 서재·요약 구획이 남음');
+  await shot(page, '01-home');
+  await page.goto(`${BASE}#/library`);
+  await page.waitForSelector('.library-wall .ov-waffle');
   // 서재 개요(기본: 점 격자): 큰 분류 3개 줄에 개념마다 칸 하나, 채운 칸 = 공개된 글이 있는 개념
   const [nCon, nPubCon, nDisc] = await page.evaluate(() => { const K = window.__ekb.KB; return [K.concepts.length, Object.keys(K.ART_BY_CONCEPT).length, Object.keys(K.disciplines).length]; });
   assert(await page.locator('.ov-waffle').count() === 1, '기본 보기가 점 격자가 아님');
@@ -96,14 +103,14 @@ await check('첫 화면(오늘): 오늘의 읽기 두 권, 서재 개요(분류�
   await page.click('.ov-disc[data-disc="ACC"]');
   await page.waitForSelector('.shelf-index[data-shelf="ACC"]');
   assert(await page.locator('.shelf-index .ix-item.plan').count() > 0 && await page.locator('.shelf-index .ix-item.plan a').count() === 0, '준비 중 개념이 링크로 표시됨');
-  await shot(page, '01-home');
+  await shot(page, '01b-library-wall');
 });
 
-for (const [hash, h1, nav] of [['/library', '서재', 'library'], ['/library/foundations', '서재', 'library'], ['/map', '지도', 'map'], ['/map/concepts', '지도', 'map'], ['/field/ACC', '회계·재무 노선', 'map'], ['/review', '복습', 'review'], ['/me', '설정', 'me'], ['/me/settings', '설정', 'me']]) {
+for (const [hash, h1, nav] of [['/library', '서재', 'library'], ['/library/foundations', '서재', 'library'], ['/map', '지도', 'map'], ['/map/concepts', '지도', 'map'], ['/field/ACC', '회계·재무 노선', 'map'], ['/review', '복습', 'review'], ['/ask', '질문 게시판', 'ask'], ['/me', '설정', 'me'], ['/me/settings', '설정', 'me']]) {
   await check(`화면 이동 #${hash}`, async () => {
     await page.goto(`${BASE}#${hash}`);
     await page.waitForSelector(`main h1:has-text("${h1}")`);
-    const navHref = { library: '#/library', map: '#/map', review: '#/review', me: '#/me' }[nav];
+    const navHref = { library: '#/library', map: '#/map', review: '#/review', ask: '#/ask', me: '#/me' }[nav];
     assert((await page.getAttribute(`.nav a[href="${navHref}"]`, 'aria-current')) === 'page', '현재 메뉴 표시 누락');
   });
 }
@@ -118,7 +125,7 @@ await check('예전 주소를 새 주소로 바꿔 준다(#a-ID, #today, #founda
 });
 
 await check('서재에서 책 꺼내기: 목차 제목을 누르면 글이 열림(책 표지 그림 없음), 책갈피 끈 표시', async () => {
-  await page.goto(BASE);
+  await page.goto(`${BASE}#/library`);
   await openDisc(page, 'MATH');
   await page.click('.spine[data-id="MATH-CALC-001"]');
   await page.waitForFunction(() => location.hash === '#/a/MATH-CALC-001');
@@ -126,18 +133,20 @@ await check('서재에서 책 꺼내기: 목차 제목을 누르면 글이 열�
   assert((await page.textContent('main h1')) === '미분과 경사하강법', await page.textContent('main h1'));
   assert(await page.locator('.book-cover, .cover').count() === 0, '책 표지 그림이 남아 있음');
   await page.evaluate(() => window.__ekb.store.update((s) => { s.progress['MATH-CALC-001'] = { ...(s.progress['MATH-CALC-001'] || {}), bookmarked: true, status: 'unread' }; }));
-  await page.goto(BASE);
+  await page.goto(`${BASE}#/library`);
   await page.waitForSelector('.ov-disc[data-disc="MATH"]', { state: 'attached' });
   assert(await page.locator('.ov-disc[data-disc="MATH"] .cell[data-ribbon="bookmark"]').count() === 1, '서재 개요에 책갈피 표시 없음');
   await openDisc(page, 'MATH');
   assert((await page.getAttribute('.spine[data-id="MATH-CALC-001"]', 'data-ribbon')) === 'bookmark', '책갈피 끈 없음');
-  assert((await page.textContent('.bookmarks')).includes('미분과 경사하강법'), '책갈피 목록에 없음');
+  await page.goto(`${BASE}#/library?bm=1`);
+  await page.waitForSelector('#lib-results');
+  assert((await page.textContent('#lib-results')).includes('미분과 경사하강법'), '책갈피 목록에 없음');
   await page.evaluate(() => window.__ekb.store.update((s) => { delete s.progress['MATH-CALC-001']; }));
 });
 
 await check('검색 팔레트(/ 키): 글 검색 → Enter로 열기, Esc로 닫기', async () => {
   await page.goto(BASE);
-  await page.waitForSelector('.spine');
+  await page.waitForSelector('.hero-book');
   await page.keyboard.press('/');
   await page.waitForSelector('#palette-q');
   await page.fill('#palette-q', '신뢰구간');
@@ -269,9 +278,9 @@ await check('자가 채점: 채점 저장·새로고침 유지, 기한 도래 �
   assert((await page.$$('#iv-list details.qa')).length === 0, '기한 전인데 복습에 나옴');
   await page.evaluate(() => window.__ekb.store.update((s) => { s.cards['STAT-INF-001#0'].due = '2020-01-01T00:00:00Z'; }));
   await page.goto(`${BASE}#/`);
-  await page.waitForSelector('.review-card');
-  assert((await page.textContent('.review-card')).includes('오늘 복습할 문항 1개'), '오늘 화면 복습 카드');
-  await page.click('.review-card');
+  await page.waitForSelector('.home-progress .due');
+  assert((await page.textContent('.home-progress .due')).includes('오늘 복습 1문항'), '오늘 화면 내 진도 줄의 복습 수');
+  await page.click('.home-progress .due');
   await page.waitForSelector('#iv-list details.qa');
   assert((await page.$$('#iv-list details.qa')).length === 1, '복습 목록');
   await page.locator('#iv-list details.qa summary').click();
@@ -430,8 +439,11 @@ await check('기술 동향: 기준일·유효기간 표시, 설명집 연결, �
   await page.click('.tab[href="#/library/trends"]');
   const nTr = await page.evaluate(() => window.__ekb.KB.ARTICLES.filter((a) => a.track === 'trends').length);
   await page.waitForFunction((n) => document.querySelector('#lib-count')?.textContent.startsWith(`${n}편`), nTr);
-  await page.goto(`${BASE}#/`);
-  await page.waitForSelector('.brief-today');
+  // 최신 브리프는 (홈 대신) 기술 동향 탭 맨 위에
+  await page.goto(`${BASE}#/library/trends`);
+  await page.waitForSelector('#lib-results .card');
+  const [first, newest] = await page.evaluate(() => [document.querySelector('#lib-results .card').dataset.id, window.__ekb.KB.BRIEFS[0].id]);
+  assert(first === newest, `최신 브리프가 맨 위가 아님: ${first} ≠ ${newest}`);
   await page.goto(`${BASE}#a-TREND-DB-001`);
   const links = await page.$$eval('.brief-links li a', (els) => els.map((e) => e.getAttribute('href')));
   assert(links.length >= 2 && links.includes('#/a/DE-SQL-001'), `연결 설명집 ${links.join(',')}`);
@@ -537,7 +549,7 @@ await check('설정: 계정·매일 읽기·화면 한 화면, 변경 저장, �
   assert(await page.evaluate(() => Array.isArray(window.__ekb.store.state.evidence) && 'manualPriority' in window.__ekb.store.state && Array.isArray(window.__ekb.store.state.settings.selected_roles)), '저장 구조가 바뀜');
 });
 
-await check('화면 설정: 본문·코드 글꼴·테마·글자 크기 적용, 새로고침 후 유지, 학습 기록과 분리, 홈 서재는 점 격자 하나', async () => {
+await check('화면 설정: 본문·코드 글꼴·테마·글자 크기 적용, 새로고침 후 유지, 학습 기록과 분리, 서재 한눈에는 점 격자 하나', async () => {
   await page.goto(`${BASE}#/me`);
   await page.selectOption('#font-body', 'pretendard');
   await page.selectOption('#font-mono', 'jetbrains');
@@ -550,9 +562,9 @@ await check('화면 설정: 본문·코드 글꼴·테마·글자 크기 적용,
   assert(await page.locator('#font-heading, #font-ui').count() === 0, '제목·메뉴 글꼴 선택이 남음');
   const inState = await page.evaluate(() => JSON.stringify(window.__ekb.store.state).includes('Pretendard'));
   assert(!inState, '화면 설정이 학습 기록에 섞임');
-  await page.goto(`${BASE}#/`);
+  await page.goto(`${BASE}#/library`);
   await page.waitForSelector('.ov-waffle');
-  assert(await page.locator('#shelf-gear, #shelf-view').count() === 0, '홈 서재 보기 전환이 남음');
+  assert(await page.locator('#shelf-gear, #shelf-view').count() === 0, '서재 보기 전환이 남음');
   await page.goto(`${BASE}#/me`);
   await page.click('button:has-text("화면 설정 기본값으로")');
   assert(await page.evaluate(() => !document.documentElement.dataset.theme && !document.documentElement.dataset.size), '기본값 복원');
@@ -958,12 +970,13 @@ await check('카드뉴스: 홈은 표지 한 장(둘 이상이면 자동 넘김)
   await c.ctx.close();
 });
 
-await check('질문 게시판 시안: #/?mock=ask 홈 질문 영역, #/ask 목록, #/ask/ID 짧은 답·상세·설명집 바로가기', async () => {
+await check('질문 게시판(시안 데이터): 홈 질문 영역, #/ask 목록, #/ask/ID 짧은 답·상세·설명집 바로가기, 상단 메뉴', async () => {
   const b = await newPage(browser);
-  await b.page.goto(`${BASE}#/?mock=ask`);
+  await b.page.goto(BASE);
   await b.page.waitForSelector('.ask-home .ask-form input');
   assert(await b.page.locator('.ask-home .ask-row').count() === 3, '최근 답변 3줄');
-  assert(await b.page.locator('.ov-waffle').count() === 0, '시안 홈에 서재 점 격자가 남음');
+  assert(await b.page.locator('.ov-waffle').count() === 0, '홈에 서재 점 격자가 남음');
+  assert(await b.page.locator('.nav a[href="#/ask"]').count() === 1, '상단 메뉴에 질문 없음');
   await b.page.click('.ask-home a[href="#/ask"]');
   await b.page.waitForSelector('.ask-page .ask-row');
   await b.page.click('.ask-row[data-ask="q-positive-test"] h3 a');

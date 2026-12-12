@@ -18,6 +18,7 @@ const NAV = [
   ['library', '서재', '/library', 'M5 4h3v16H5zM10 4h3v16h-3zM15.5 4.6l2.9-.8 4.2 15.4-2.9.8z'],
   ['map', '지도', '/map', 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14'],
   ['review', '복습', '/review', 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4M12 8v4l3 2'],
+  ['ask', '질문', '/ask', 'M4 5h16v11H10l-4 4v-4H4zM12 9.2a1.6 1.6 0 1 1 1.6 1.6c-.6 0-1.6.4-1.6 1.4M12 14h.01'],
   ['me', '설정', '/me', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.8H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.8-1.2V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'],
 ];
 const Icon = ({ d }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
@@ -50,7 +51,7 @@ export function App() {
   const mainRef = useRef(null);
   const first = useRef(true);
   const page = route.page === 'a' ? 'article' : route.page;
-  const navKey = page === 'article' ? 'library' : page === 'field' ? 'map' : page === 'news' || page === 'ask' ? 'home' : page;
+  const navKey = page === 'article' ? 'library' : page === 'field' ? 'map' : page === 'news' ? 'home' : page;
 
   useEffect(() => {
     if (page !== 'article') document.title = `${TITLES[page] || '오늘'} · Curio`;
