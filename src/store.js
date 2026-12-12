@@ -1,6 +1,6 @@
 // 학습 상태 저장소: 학습 노트 서버(Cloudflare Worker)에서는 /api/state(D1, 로그인 사용자별, ADR-008),
 // 그 외(GitHub Pages)는 localStorage. 어느 경우든 localStorage에도 캐시한다. (아티팩트 저장소는 ADR-009에서 제거)
-// 둘 다 실패하면 메모리에만 두고 화면에 '저장 안 됨'을 표시한다.
+// 둘 다 실패하면 메모리에만 둔다(이번 방문 동안만 유지).
 
 const LS_KEY = 'ekb.state.v1';
 export const DEFAULT_SETTINGS = {
@@ -99,7 +99,7 @@ export function createStore(onChange) {
       state = remote; lsSet(state); replaced = true;
     }
     docRef = ref; mode = nextMode;
-    // 이 기기 기록이 더 새로우면 올린다. 실패해도 연결은 유지하고 배지로 알린다(다음 편집 때 재시도).
+    // 이 기기 기록이 더 새로우면 올린다. 실패해도 연결은 유지한다(다음 편집 때 재시도).
     if (!replaced && state.savedAt) await flushRemote();
     emit();
     return { mode, replaced };

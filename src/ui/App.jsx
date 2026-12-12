@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { useRoute, href } from './router.js';
-import { store, useServer, useStoreVersion } from './store-hook.js';
+import { useServer } from './store-hook.js';
 import { loginUrl } from '../server.js';
 import { KB } from './data.js';
 import { Palette } from './Palette.jsx';
@@ -36,17 +36,6 @@ export function BrandMark({ size = 30 }) {
 
 const TITLES = { home: '오늘', news: '소식', library: '서재', map: '지도', field: '분야', review: '복습', me: '설정' };
 
-/** 저장에 문제가 있을 때만 알린다(정상일 때는 아무것도 보이지 않음) */
-function StorageBadge() {
-  useStoreVersion();
-  const m = store.mode;
-  const err = m === 'server' && store.syncError;
-  if (m !== 'memory' && !err) return null;
-  const text = m === 'memory' ? '저장 안 됨' : '동기화 실패';
-  const title = m === 'memory' ? '브라우저 저장소를 쓸 수 없어 새로고침하면 기록이 사라집니다. 사생활 보호 모드나 저장소 차단을 풀어 주세요.'
-    : `서버 저장 실패(${store.syncError}). 이 브라우저에는 저장했습니다. 로그인이 만료되었으면 다시 로그인하세요.`;
-  return <a href={href('/me')} id="store-badge" className="store-badge memory" title={title}>{text}</a>;
-}
 function AccountLink() {
   const srv = useServer();
   if (srv?.ok) return <a id="account-link" className="account-link" href={href('/me')} title="계정·AI 사용량">{srv.email || '내 계정'}</a>;
@@ -106,7 +95,6 @@ export function App() {
             <span className="search-label">검색</span><kbd>/</kbd>
           </button>
           <div id="topbar-slot" className="topbar-slot" />
-          <StorageBadge />
           <AccountLink />
         </div>
       </div>
