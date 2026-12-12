@@ -156,6 +156,12 @@ await check('설명집 상세: 수식·목차·문항·출처 렌더링', async 
   const n = await page.$$eval('.prose .katex', (e) => e.length);
   assert(n > 50, `KaTeX 요소 ${n}개`);
   assert((await page.$$('.toc li')).length === 15, '목차 15개 아님');
+  // 목차 번호 = 본문 절 번호(두 자리), 성격별 묶음
+  const tocN = await page.$$eval('.toc .toc-n', (e) => e.map((x) => x.textContent));
+  const secN = await page.$$eval('.prose h2 .sec-n', (e) => e.map((x) => x.textContent));
+  assert(tocN.length === 15 && tocN.join() === secN.join(), `목차·본문 번호 불일치 ${tocN} / ${secN}`);
+  assert(tocN[0] === '00', `첫 절 번호 ${tocN[0]}`);
+  assert((await page.$$('.toc .toc-g')).length >= 3, '목차 묶음 부족');
   assert((await page.$$('.prose details.qa')).length >= 3, '문항 부족');
   assert((await page.$$('.sources li')).length >= 2, '출처 부족');
   const closed = await page.$eval('.prose details.qa:not([data-type="easy"])', (d) => !d.open);
@@ -230,7 +236,12 @@ await check('Big-O 차트: SVG 곡선 6개, 로그 축 전환', async () => {
 
 await check('학습 상태·북마크·메모가 새로고침 후 유지', async () => {
   await page.goto(`${BASE}#a-CS-ALG-002`);
+  assert(await page.isHidden('#tools-pop'), '학습 도구가 처음부터 펼쳐져 있음');
+  await page.click('#tools-btn');
+  assert((await page.getAttribute('#tools-btn', 'aria-expanded')) === 'true', '학습 도구 aria-expanded');
   await page.click('.status-seg label:has-text("이해 완료")');
+  await page.keyboard.press('Escape');
+  assert(await page.isHidden('#tools-pop'), 'Esc로 학습 도구가 닫히지 않음');
   await page.click('#bm-btn');
   await page.fill('#notes', '점근 표기는 증가율 비교');
   await page.waitForTimeout(900);
@@ -289,13 +300,20 @@ await check('학습 단계: 1단계는 한눈에 보기만, 단계 선택은 기
   assert(await page.isVisible('#prose section.lv[data-level="1"] h2'), '한눈에 보기 안 보임');
   assert(!(await page.isVisible('#prose section.lv[data-level="3"] h2')), '1단계에서 심화 절이 보임');
   assert((await page.$$('#prose section.lv[data-level="1"] details.qa[data-type="easy"]')).length >= 2, '쉬운 질문 부족');
-  await page.click('#lvl-seg label:has-text("2 기본")');
+  await page.click('#lvl-seg label:has-text("기본")');
   const v2 = await vis();
   assert(v2 > v1, `2단계에서 더 보여야 함 ${v1}→${v2}`);
   await page.reload(); await page.waitForSelector('#lvl-seg');
   assert(await page.isChecked('input[name="lvl"][value="2"]'), '단계 기억 실패');
-  await page.click('#lvl-seg label:has-text("3 심화")');
+  await page.click('#lvl-seg label:has-text("심화")');
   assert(await page.isVisible('#prose section.lv[data-level="3"] h2'), '3단계에서 심화 절 안 보임');
+  // 접힌 절을 목차에서 누르면 그 단계로 펼치고 그 절로 간다
+  await page.click('#lvl-seg label:has-text("입문")');
+  const off = page.locator('.toc li.off[data-level="3"] a').first();
+  const target = await off.getAttribute('data-target');
+  await off.click();
+  await page.waitForFunction(() => document.querySelector('input[name="lvl"][value="3"]')?.checked);
+  assert(await page.isVisible(`#${target}`), '목차로 연 심화 절이 안 보임');
 });
 
 await check('설명집을 열어도 학습 상태를 자동 변경하지 않음', async () => {
@@ -696,7 +714,7 @@ await check('접근성(axe-core): 주요 화면 밝게·어둡게 critical/serio
       await page.waitForSelector('main h1');
       if (h.startsWith('/a/')) await page.waitForSelector('.prose');
       await page.addScriptTag({ content: axeSrc });
-      const v = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.filter((x) => ['critical', 'serious'].includes(x.impact)).map((x) => `${x.id}(${x.nodes.length})`));
+      const v = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.filter((x) => ['critical', 'serious'].includes(x.impact)).map((x) => `${x.id}(${x.nodes.length}) ${x.nodes.map((n) => n.target.join(' ') + ' ' + n.any.map((a) => a.message).join('/')).join(' ; ')}`));
       all.push(...v.map((x) => `${theme}${h}:${x}`));
     }
   }

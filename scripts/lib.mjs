@@ -160,8 +160,12 @@ function makeRenderer(toc, plays, vizBlocks = []) {
     if (level === 2) {
       const id = `s-${toc.length + 1}`;
       const t = raw.replace(/KXMATH\d+X/g, '').replace(/^\d+\.\s*/, '');
-      toc.push({ id, text: t, level: sectionLevel(t) });
-      return `<h2 id="${id}" tabindex="-1">${text}</h2>\n`;
+      // 절 번호: 본문 제목의 "3." 같은 번호(없으면 순서). 목차·본문이 같은 번호를 두 자리로 보여 준다
+      const nm = raw.match(/^(\d+)\.\s*/);
+      const num = nm ? Number(nm[1]) : toc.length;
+      toc.push({ id, text: t, level: sectionLevel(t), num });
+      const body = text.replace(/^\d+\.\s*/, '');
+      return `<h2 id="${id}" tabindex="-1"><span class="sec-n">${String(num).padStart(2, '0')}</span>${body}</h2>\n`;
     }
     return `<h${level}>${text}</h${level}>\n`;
   };
@@ -200,7 +204,7 @@ export function stripTags(html) {
 /** 핵심 요약 절을 평문으로(수식은 TeX 원문 $…$ 그대로). 피드백 프롬프트용. 수식이 렌더링되기 전 HTML을 받는다. */
 export function summaryTextOf(rawHtml, maths) {
   const parts = rawHtml.split(/(?=<h2 id="s-\d+")/);
-  const sec = parts.find((p) => /^<h2 id="s-\d+"[^>]*>(?:0\. )?[^<]*핵심 요약/.test(p)) || parts.find((p) => p.startsWith('<h2 id="s-1"'));
+  const sec = parts.find((p) => /^<h2 id="s-\d+"[^>]*>(?:<span class="sec-n">\d+<\/span>)?[^<]*핵심 요약/.test(p)) || parts.find((p) => p.startsWith('<h2 id="s-1"'));
   if (!sec) return '';
   const ent = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
   return sec.replace(/^<h2[\s\S]*?<\/h2>/, '')
@@ -241,7 +245,7 @@ export function renderArticleBody(body, articleId) {
     const lv = toc.find((t) => t.id === mm[1])?.level || 3;
     return `<section class="lv" data-level="${lv}">${p}</section>`;
   }).join('');
-  const sec1 = html.match(/<h2 id="s-\d+"[^>]*>(?:0\. )?[^<]*핵심 요약[\s\S]*?<\/h2>([\s\S]*?)(?=<\/section>)/) || html.match(/<h2 id="s-1"[^>]*>[\s\S]*?<\/h2>([\s\S]*?)(?=<\/section>)/);
+  const sec1 = html.match(/<h2 id="s-\d+"[^>]*>(?:<span class="sec-n">\d+<\/span>)?[^<]*핵심 요약[\s\S]*?<\/h2>([\s\S]*?)(?=<\/section>)/) || html.match(/<h2 id="s-1"[^>]*>[\s\S]*?<\/h2>([\s\S]*?)(?=<\/section>)/);
   const vizUsed = [...body.matchAll(/data-viz="([\w-]+)"/g)].map((x) => x[1]);
   return { html, toc, questions, summaryHtml: sec1 ? sec1[1].trim() : '', summaryText, plain: stripTags(html.replace(/<div class="play-static">[\s\S]*?<\/div><\/div>/g, '</div>')), vizUsed, vizBlocks, mathCount: maths.length, plays };
 }

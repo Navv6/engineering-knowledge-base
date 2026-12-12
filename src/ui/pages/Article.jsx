@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { quizStats, neighbors, STATUS, STATUS_KEYS } from '../../core.js';
 import { mountViz, DISCIPLINE_COLOR } from '../../viz.js';
 import { mountPlay } from '../../play.js';
@@ -10,7 +11,7 @@ import { KB, TRACK_KO, STAGE_KO, LEVEL_KO, briefStale, notesLinking, loadArticle
 import { store, useLearning, prog, setProgress, SERVER } from '../store-hook.js';
 import { href } from '../router.js';
 import { attachGrades } from '../grading.js';
-import { reducedMotion } from '../prefs.js';
+import { reducedMotion, usePrefs, setPrefs, SIZES, LEADINGS } from '../prefs.js';
 import { DiscChip, ArticleDisc, StatusPill, Minutes, PendingPill, BriefBadge, ConceptLink, Seg, artHref } from '../components.jsx';
 
 /** 연결된 지식: 개념 그래프(선행·응용·관련)에서 자동으로 만든다. 공학 설명집에서는 도메인 쪽 연결만 보인다. */
@@ -113,15 +114,119 @@ function MyProgress({ a }) {
     <Seg name="st" legend="학습 상태" value={p.status} className="status-seg" options={STATUS_KEYS.map((k) => [k, STATUS[k].ko])}
       onChange={(v) => { setProgress(a.id, { status: v }); setHint(v === 'understood' && qs.total && qs.mastered < qs.total ? `아직 맞히지 않은 문항 ${qs.total - qs.mastered}개가 있습니다. 본문 끝의 이해 확인 문항으로 확인해 보세요.` : ''); }} />
     <div className="row">
-      <button type="button" className={`btn bm-btn ${p.bookmarked ? 'on' : 'ghost'}`} id="bm-btn" aria-pressed={p.bookmarked} onClick={() => setProgress(a.id, { bookmarked: !p.bookmarked })}>
-        <span className="ribbon-icon" aria-hidden="true" />{p.bookmarked ? '책갈피 꽂힘' : '책갈피'}
-      </button>
       <label className="inline small" htmlFor="review-sel">복습 예약 <select id="review-sel" defaultValue="" onChange={(e) => { const d = Number(e.target.value); setProgress(a.id, { review_due_at: d ? new Date(Date.now() + d * 86400000).toISOString() : null }); }}>
         <option value="">없음</option><option value="3">3일 후</option><option value="7">7일 후</option><option value="14">14일 후</option></select></label>
     </div>
     <p className="muted small" id="review-info">{p.review_due_at ? `복습 예약됨: ${new Date(p.review_due_at).toLocaleDateString('ko-KR')}` : ''}</p>
     <p className="muted small" id="quiz-info">{qs.total ? `문항 ${qs.total}개 중 채점 ${qs.graded} · 맞힘 ${qs.mastered}` : ''}{hint ? ` — ${hint}` : ''}</p>
   </section>;
+}
+
+/** 목차: 실제 절 번호(00, 01 …)를 그대로 쓰고 성격이 같은 절끼리 묶는다. 접힌 절(현재 단계보다 깊은 절)은 흐리게, 누르면 그 단계로 펼친다 */
+const CRUMB = { foundations: '기초 학문', engineering: '실무 기술', trends: '기술 동향', domain: '도메인 노트' };
+const TOC_GROUPS = [
+  ['시작하며', /한눈에 보기|핵심 요약/],
+  ['원리', /등장 배경|배경과 맥락|직관|정의|원리|무엇이 바뀌었나|확실한 것과 논쟁/],
+  ['실험과 풀이', /직접 해보기|계산|예제|시각화|가정|한계|오해/],
+  ['실무와 복습', /비교|선택|실무|프로젝트|이해 확인|면접|연결|선행·후속|참고/],
+];
+export function tocGroups(toc) {
+  const out = []; let g = 0;
+  for (const t of toc) {
+    const k = TOC_GROUPS.findIndex(([, re], i) => i >= g && re.test(t.text));
+    if (k >= 0) g = k;
+    if (!out.length || out[out.length - 1].label !== TOC_GROUPS[g][0]) out.push({ label: TOC_GROUPS[g][0], items: [] });
+    out[out.length - 1].items.push(t);
+  }
+  return out;
+}
+const nn = (t, i) => String(t.num ?? i).padStart(2, '0');
+
+function Toc({ a, level, active, onGo }) {
+  const [open, setOpen] = useState(false); // 좁은 화면에서만 접고 편다
+  const groups = tocGroups(a.toc);
+  let i = 0;
+  return <nav className={`toc${open ? ' open' : ''}`} aria-label="목차" data-show-level={level}>
+    <div className="toc-head">
+      <b>이 장의 목차</b><span className="muted">전체 {a.toc.length}절</span>
+      <button type="button" className="toc-toggle" aria-expanded={open} aria-controls="toc-body" onClick={() => setOpen((x) => !x)}>{open ? '접기' : '펼치기'}</button>
+    </div>
+    <div className="toc-body" id="toc-body">
+      {groups.map((g) => <div className="toc-g" key={g.label}>
+        <p className="toc-gh">{g.label}</p>
+        <ol>{g.items.map((t) => { const k = i++; const off = (t.level || 3) > level; return <li key={t.id} data-level={t.level || 3} className={off ? 'off' : ''}>
+          <a href={artHref(a.id)} data-target={t.id} aria-current={active === t.id ? 'location' : undefined} onClick={(e) => { e.preventDefault(); setOpen(false); onGo(t); }}>
+            <span className="toc-n">{nn(t, k)}</span><span className="toc-t">{t.text}</span>{(t.level || 3) === 3 ? <span className="toc-lv">심화</span> : (t.level === 2 && level < 2 ? <span className="toc-lv">기본</span> : null)}
+          </a></li>; })}</ol>
+      </div>)}
+    </div>
+  </nav>;
+}
+
+/** 오른쪽 여백: 지금 읽는 절에서 굵게 표시한 핵심 용어 */
+function MarginTerms({ root, active, html }) {
+  const [terms, setTerms] = useState([]);
+  const [title, setTitle] = useState('');
+  useEffect(() => {
+    const h = active && root.current?.querySelector(`#${CSS.escape(active)}`);
+    if (!h) { setTerms([]); return; }
+    const sec = h.closest('section') || h.parentElement;
+    const seen = new Set();
+    const list = [...sec.querySelectorAll(':scope > p strong, :scope > ul strong, :scope > ol strong')]
+      .map((x) => x.textContent.trim()).map((x) => x.replace(/[.:,]$/, '')).filter((x) => x && x.length <= 16 && !/[=다요]$/.test(x) && !/^[\d.%·×~\s배]+$/.test(x) && !/^(정답|해설|예|주의)$/.test(x) && !seen.has(x) && seen.add(x)).slice(0, 8);
+    setTerms(list);
+    setTitle(h.textContent.replace(/^\d+/, '').trim());
+  }, [active, html]);
+  return <aside className="margin" aria-label="이 절의 핵심 용어">
+    {terms.length ? <div className="margin-box"><p className="margin-h">이 절의 핵심 용어</p><p className="margin-sec">{title}</p><ul>{terms.map((t) => <li key={t}>{t}</li>)}</ul></div> : null}
+  </aside>;
+}
+
+/** 읽기 설정: 본문 글꼴·글자 크기·줄 간격(화면 설정과 같은 값, 이 브라우저에만 저장) */
+function ReadingSettings() {
+  const ui = usePrefs();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  usePopover(ref, open, setOpen, '#read-btn');
+  return <div className="pop-wrap" ref={ref}>
+    <button type="button" id="read-btn" className="linkish" aria-expanded={open} aria-controls="read-pop" onClick={() => setOpen((x) => !x)}>읽기 설정</button>
+    <div className="pop" id="read-pop" hidden={!open}>
+      <Seg name="rd-font" id="rd-font" legend="본문 글꼴" value={ui.fonts.body === 'serif' ? 'serif' : 'sans'} options={[['sans', '고딕'], ['serif', '명조']]} onChange={(v) => setPrefs({ fonts: { body: v === 'serif' ? 'serif' : 'system' } })} />
+      <Seg name="rd-size" id="rd-size" legend="글자 크기" value={ui.size} options={SIZES} onChange={(v) => setPrefs({ size: v })} />
+      <Seg name="rd-lead" id="rd-lead" legend="줄 간격" value={ui.leading} options={LEADINGS.map(([k, t]) => [k, t])} onChange={(v) => setPrefs({ leading: v })} />
+      <p className="small"><a href={href('/me/settings')}>화면 설정 전체 →</a></p>
+    </div>
+  </div>;
+}
+
+/** 바깥 누르기·Esc로 닫히는 작은 창 */
+function usePopover(ref, open, setOpen, focusSel) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const off = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') { setOpen(false); ref.current?.querySelector(focusSel)?.focus(); } };
+    document.addEventListener('pointerdown', off); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
+  }, [open]);
+}
+
+/** 상단 막대의 학습 도구: 책갈피(바로 누름) + 학습 상태·복습 예약(펼침) */
+function ArticleTools({ a }) {
+  const [slot, setSlot] = useState(null);
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const p = prog(a.id);
+  useEffect(() => { setSlot(document.getElementById('topbar-slot')); }, []);
+  usePopover(ref, open, setOpen, '#tools-btn');
+  if (!slot) return null;
+  return createPortal(<div className="art-tools" ref={ref}>
+    <button type="button" className={`icon-btn bm-btn${p.bookmarked ? ' on' : ''}`} id="bm-btn" aria-pressed={p.bookmarked} onClick={() => setProgress(a.id, { bookmarked: !p.bookmarked })} title={p.bookmarked ? '책갈피 빼기' : '책갈피 꽂기'}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill={p.bookmarked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
+      <span className="sr-only">{p.bookmarked ? '책갈피 꽂힘' : '책갈피'}</span>
+    </button>
+    <button type="button" className="tools-btn" id="tools-btn" aria-expanded={open} aria-controls="tools-pop" onClick={() => setOpen((x) => !x)}>학습 도구<span className="caret" aria-hidden="true" /></button>
+    <div className="pop tools-pop" id="tools-pop" hidden={!open}><MyProgress a={a} /></div>
+  </div>, slot);
 }
 
 function Sources({ a }) {
@@ -139,6 +244,8 @@ export function Article({ id }) {
   const [html, setHtml] = useState(null);
   const [err, setErr] = useState('');
   const proseRef = useRef(null);
+  const [info, setInfo] = useState(false);
+  const [active, setActive] = useState('');
   const level = prog(id).level || s.settings.reading_level || 1;
 
   useEffect(() => {
@@ -175,6 +282,24 @@ export function Article({ id }) {
     return () => { alive = false; io.disconnect(); ivzIo.disconnect(); disposers.forEach((d) => { try { d(); } catch (e) { console.warn(e); } }); };
   }, [html]);
 
+  // 지금 읽는 절: 화면 위쪽 30% 안에 들어온 마지막 절 제목(목차 강조·여백 용어에 씀)
+  useEffect(() => {
+    const root = proseRef.current;
+    if (!html || !root) return undefined;
+    const hs = [...root.querySelectorAll('h2[id]')];
+    const pick = () => {
+      const line = window.innerHeight * 0.3;
+      let cur = '';
+      for (const h of hs) { if (h.offsetParent && h.getBoundingClientRect().top <= line) cur = h.id; }
+      setActive(cur || hs.find((h) => h.offsetParent)?.id || '');
+    };
+    pick();
+    let raf = 0;
+    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(pick); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, [html, level]);
+
   if (!a) return <header className="page-head"><h1>책을 찾을 수 없습니다</h1><p className="lede">{id}는 아직 공개되지 않았거나 없는 ID입니다. <a href={href('/library')}>서재</a>에서 검색해 보세요.</p></header>;
 
   const c = KB.CON[a.concept];
@@ -183,54 +308,56 @@ export function Article({ id }) {
   const i = seq.findIndex((x) => x.id === id); const prev = seq[i - 1], next = seq[i + 1];
   const setLevel = (lv) => { setProgress(id, { level: lv }); store.update((st) => { st.settings.reading_level = lv; }); };
   const hidden = a.toc.filter((t) => (t.level || 3) > level).length;
-  const goToc = (e, target) => {
-    e.preventDefault();
+  const goTo = (target) => {
     const el = document.getElementById(target);
     el?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
     el?.focus({ preventScroll: true });
   };
   const RelBlock = ({ label, list }) => (list.length ? <div><h3>{label}</h3><ul>{list.map((x) => <li key={x}><ConceptLink cid={x} /></li>)}</ul></div> : null);
+  const nextLevel = level < 3 && hidden ? level + 1 : 0;
+  const disc = KB.disciplines[c.discipline];
 
-  return <article className="article" data-id={a.id} style={{ '--dc': `var(${DISCIPLINE_COLOR[c.discipline]})` }}>
-    <header className="art-head">
-      <div className="art-head-text">
-        <p className="eyebrow mono">{a.id} · {TRACK_KO[a.track]} · {KB.disciplines[c.discipline].en}</p>
+  return <article className="article reader" data-id={a.id} style={{ '--dc': `var(${DISCIPLINE_COLOR[c.discipline]})` }}>
+    <ArticleTools a={a} />
+    <Toc a={a} level={level} active={active} onGo={(t) => { if ((t.level || 3) > level) setLevel(t.level || 3); requestAnimationFrame(() => goTo(t.id)); }} />
+
+    <div className="reader-main">
+      <header className="art-head">
+        <div className="art-crumb">
+          <p className="eyebrow">{CRUMB[a.track] || TRACK_KO[a.track]} <span aria-hidden="true">/</span> <a href={href(`/library${a.track === 'domain' ? '/domain' : ''}?disc=${c.discipline}`)}>{disc.ko}</a></p>
+          <div className="art-ctl">
+            <Seg name="lvl" legend="학습 단계" value={level} options={[[1, '입문'], [2, '기본'], [3, '심화']]} onChange={(v) => setLevel(Number(v))} className="lvl-seg" id="lvl-seg" />
+            <ReadingSettings />
+          </div>
+        </div>
         <h1>{a.title}</h1>
-        <p className="en">{a.title_en}</p>
-        <div className="chips"><ArticleDisc a={a} /><span className="chip">{a.difficulty}</span><span className="chip mono" title="학습 깊이 L1 개념 · L2 원리 · L3 판단 · L4 응용">{a.depth.join('·')}</span><Minutes a={a} /><span className="chip mono">v{a.version} · 검증 {a.verified_at}</span>{a.track === 'trends' ? <BriefBadge a={a} /> : null}<PendingPill a={a} /></div>
-      </div>
-    </header>
-
-    <div className="art-layout" data-hasrail="1">
-      <nav className="toc" aria-label="목차" data-show-level={level}>
-        <details open><summary>목차</summary><ol>{a.toc.map((t) => <li key={t.id} data-level={t.level || 3}><a href={artHref(a.id)} data-target={t.id} onClick={(e) => goToc(e, t.id)}>{t.text}</a></li>)}</ol></details>
-      </nav>
-
-      <div className="art-main">
-        {a.track === 'trends' ? <section className="brief-links" aria-label="이어지는 설명집"><h2>이 동향을 이해하는 데 필요한 설명집</h2><ul>{(a.related_articles || []).filter((x) => KB.ART[x]).map((x) => <li key={x}><a href={artHref(x)}>{KB.ART[x].title}</a> <span className="mono muted">{x}</span></li>)}</ul>{briefStale(a) ? <p className="small"><span className="pill warn">재확인 필요</span> 유효기간이 지난 브리프입니다. 최신 공식 문서에서 다시 확인하세요.</p> : null}</section> : null}
-        <section className="learn-card" aria-label="학습 정보">
+        <div className="art-sub">
+          <p className="en">{a.title_en}</p>
+          <p className="art-meta"><Minutes a={a} /><span aria-hidden="true"> · </span>
+            <button type="button" className="linkish info-btn" aria-expanded={info} aria-controls="learn-info" onClick={() => setInfo((x) => !x)}>학습 정보<span className="caret" aria-hidden="true" /></button></p>
+        </div>
+        <div className="art-badges"><ArticleDisc a={a} /><span className="chip">{a.difficulty}</span>{a.track === 'trends' ? <BriefBadge a={a} /> : null}<PendingPill a={a} /><StatusPill st={prog(id).status} /></div>
+        <section className="learn-card" id="learn-info" aria-label="학습 정보" hidden={!info}>
           <div><h2>학습 목표</h2><ul>{a.objectives.map((o, k) => <li key={k}>{o}</li>)}</ul></div>
           <div><h2>선행 지식</h2><ul>{(a.prerequisites || []).map((o, k) => <li key={k}>{o}</li>)}</ul>{(a.roles || []).length ? <><h2>관련 직무</h2><p>{a.roles.join(', ')}</p></> : null}</div>
+          <p className="learn-ver mono small">{a.id} · 깊이 {a.depth.join('·')} · v{a.version} · 검증 {a.verified_at}</p>
         </section>
-        <div className="level-bar" role="group" aria-label="학습 단계">
-          <span className="muted small">학습 단계</span>
-          <Seg name="lvl" legend="학습 단계" value={level} options={[[1, '1 입문'], [2, '2 기본'], [3, '3 심화']]} onChange={(v) => setLevel(Number(v))} className="lvl-seg" id="lvl-seg" />
-          <span className="muted small" id="lvl-note">{hidden ? <>{LEVEL_KO[level]} 단계에서는 {hidden}개 절을 접어 두었습니다. <button type="button" className="linkish" onClick={() => setLevel(level + 1)}>{LEVEL_KO[level + 1]} 단계로 더 보기 →</button></> : '모든 절을 보고 있습니다.'}</span>
-        </div>
-        {html == null
-          ? (err ? <p className="empty" role="alert">본문을 불러오지 못했습니다: {err}. 네트워크를 확인하고 새로고침해 주세요.</p> : <div className="prose-skeleton" aria-busy="true" aria-label="본문을 불러오는 중"><span /><span /><span /><span /></div>)
-          : <div className="prose" id="prose" ref={proseRef} data-show-level={level} dangerouslySetInnerHTML={{ __html: html }} />}
-        <Sources a={a} />
-        {a.track === 'domain' ? null : <section className="relations" aria-label="관련 개념"><h2>개념 연결</h2><div className="rel-grid"><RelBlock label="선행 개념" list={nb.prerequisites} /><RelBlock label="후속 개념" list={nb.next} /><RelBlock label="응용되는 곳" list={nb.applications} /><RelBlock label="이 개념에 기반" list={nb.appliedFrom} /><RelBlock label="관련 개념" list={nb.related} /></div></section>}
-        <Explain a={a} />
-        <Notes id={id} />
-        <nav className="pager" aria-label="이전·다음 책">{prev ? <a href={artHref(prev.id)} className="prev">← {prev.title}</a> : <span />}{next ? <a href={artHref(next.id)} className="next">{next.title} →</a> : <span />}</nav>
-      </div>
+      </header>
 
-      <aside className="art-rail">
-        <MyProgress a={a} />
-        {a.track !== 'trends' ? <ConnectedKnowledge a={a} /> : null}
-      </aside>
+      {a.track === 'trends' ? <section className="brief-links" aria-label="이어지는 설명집"><h2>이 동향을 이해하는 데 필요한 설명집</h2><ul>{(a.related_articles || []).filter((x) => KB.ART[x]).map((x) => <li key={x}><a href={artHref(x)}>{KB.ART[x].title}</a> <span className="mono muted">{x}</span></li>)}</ul>{briefStale(a) ? <p className="small"><span className="pill warn">재확인 필요</span> 유효기간이 지난 브리프입니다. 최신 공식 문서에서 다시 확인하세요.</p> : null}</section> : null}
+      {html == null
+        ? (err ? <p className="empty" role="alert">본문을 불러오지 못했습니다: {err}. 네트워크를 확인하고 새로고침해 주세요.</p> : <div className="prose-skeleton" aria-busy="true" aria-label="본문을 불러오는 중"><span /><span /><span /><span /></div>)
+        : <div className="prose" id="prose" ref={proseRef} data-show-level={level} dangerouslySetInnerHTML={{ __html: html }} />}
+      <p className="lvl-more" id="lvl-note">{nextLevel ? <>{LEVEL_KO[level]} 단계는 여기까지입니다. 접어 둔 {hidden}개 절은 <button type="button" className="linkish" onClick={() => setLevel(nextLevel)}>{LEVEL_KO[nextLevel]} 단계로 이어 읽기 →</button></> : '이 글의 모든 절을 읽고 있습니다.'}</p>
+
+      <nav className="pager" aria-label="이전·다음 책">{prev ? <a href={artHref(prev.id)} className="prev"><small>이전 단원</small>{prev.title}</a> : <span />}{next ? <a href={artHref(next.id)} className="next"><small>다음 단원</small>{next.title}</a> : <span />}</nav>
+      <Explain a={a} />
+      <Notes id={id} />
+      {a.track === 'domain' ? null : <section className="relations" aria-label="관련 개념"><h2>개념 연결</h2><div className="rel-grid"><RelBlock label="선행 개념" list={nb.prerequisites} /><RelBlock label="후속 개념" list={nb.next} /><RelBlock label="응용되는 곳" list={nb.applications} /><RelBlock label="이 개념에 기반" list={nb.appliedFrom} /><RelBlock label="관련 개념" list={nb.related} /></div></section>}
+      {a.track !== 'trends' ? <ConnectedKnowledge a={a} /> : null}
+      <Sources a={a} />
     </div>
+
+    <MarginTerms root={proseRef} active={active} html={html} />
   </article>;
 }

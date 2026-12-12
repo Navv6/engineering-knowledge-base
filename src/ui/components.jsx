@@ -41,7 +41,7 @@ export function Html({ html, className, as: Tag = 'div', ...rest }) {
   return <Tag className={className} {...rest} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-function Snippet({ text, query }) {
+export function Snippet({ text, query }) {
   const terms = query.trim().split(/\s+/).filter(Boolean).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   if (!terms.length) return <p className="snippet">{text}</p>;
   const parts = text.split(new RegExp(`(${terms.join('|')})`, 'gi'));

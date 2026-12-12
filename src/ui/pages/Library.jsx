@@ -1,47 +1,94 @@
 import { useEffect, useMemo, useState } from 'react';
 import { search, neighbors, STATUS, STATUS_KEYS } from '../../core.js';
+import { DISCIPLINE_COLOR } from '../../viz.js';
 import { KB, FOUNDATION_DISC, STAGE_KO, notePlacement, loadFullSearch } from '../data.js';
 import { useLearning, prog, priorities } from '../store-hook.js';
 import { href } from '../router.js';
-import { ArticleCard, Tabs, PageHead, DiscChip, StatusPill, Minutes, ConceptLink, LadderItem, artHref, PendingPill, ArticleDisc, Html } from '../components.jsx';
+import { Snippet, BriefBadge, Tabs, PageHead, DiscChip, StatusPill, Minutes, ConceptLink, LadderItem, artHref, PendingPill, ArticleDisc, Html } from '../components.jsx';
 
-const TABS = [['', '전체', '/library'], ['foundations', 'Foundations', '/library/foundations'], ['engineering', 'Engineering', '/library/engineering'], ['trends', '기술 동향', '/library/trends'], ['domain', '도메인 노트', '/library/domain']];
+const TABS = [['', '전체', '/library'], ['foundations', '기초 학문', '/library/foundations'], ['engineering', '실무 기술', '/library/engineering'], ['trends', '기술 동향', '/library/trends'], ['domain', '도메인 노트', '/library/domain']];
 
 // 검색·필터 상태는 화면을 옮겨 다녀도 유지한다(이 방문 동안)
 const lib = { q: '', disc: '', diff: '', mins: '', role: '', status: '', bm: false, sort: 'relevance' };
 
-function Finder({ track, initialQ, initialBm }) {
+/** 서재 목록 한 줄: 번호 · 제목 · 한 줄 요약 · 난이도·분량 */
+function ArticleRow({ a, n, snippet, query }) {
+  const p = prog(a.id);
+  // 한 줄 요약: 첫 문장, 수식 기호($)와 "정의:" 같은 머리말은 뗀다
+  const one = (a.summaryText || '').split(/(?<=[.!?다])\s/)[0].replace(/\$([^$]*)\$/g, '$1').replace(/^[^\s:]{1,8}:\s*/, '');
+  return <li className="card row-card">
+    <span className="row-n mono" aria-hidden="true">{String(n).padStart(2, '0')}</span>
+    <div className="row-body">
+      <h3><a href={artHref(a.id)}>{a.title}</a></h3>
+      {snippet ? <Snippet text={snippet} query={query} /> : <p className="row-sum">{one}</p>}
+      <p className="row-tags"><span className="mono id">{a.id}</span>{p.status !== 'unread' ? <StatusPill st={p.status} /> : null}{p.bookmarked ? <span className="bm">책갈피</span> : null}{a.track === 'trends' ? <BriefBadge a={a} /> : null}<PendingPill a={a} /></p>
+    </div>
+    <p className="row-meta">{a.difficulty}<span aria-hidden="true"> · </span>{a.reading_minutes}분</p>
+  </li>;
+}
+
+const SIDE_H = { '': '전체 서재', foundations: '기초 학문', engineering: '실무 기술', trends: '기술 동향' };
+
+function Finder({ track, initialQ, initialBm, initialDisc, tabs, children }) {
   useLearning();
-  const [f, setF] = useState(() => ({ ...lib, ...(initialQ != null ? { q: initialQ } : {}), ...(initialBm ? { bm: true } : {}) }));
+  const [f, setF] = useState(() => ({ ...lib, ...(initialQ != null ? { q: initialQ } : {}), ...(initialBm ? { bm: true } : {}), ...(initialDisc && KB.disciplines[initialDisc] ? { disc: initialDisc } : {}) }));
+  const [more, setMore] = useState(() => Boolean(lib.diff || lib.mins || lib.role || lib.status));
   const [, setFull] = useState(KB.fullText);
   useEffect(() => { Object.assign(lib, f); }, [f]);
   useEffect(() => { if (f.q && !KB.fullText) loadFullSearch().then(() => setFull(true)).catch(() => {}); }, [f.q]);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
   const roleNames = useMemo(() => [...new Set(KB.ARTICLES.flatMap((a) => a.roles || []))], []);
+  const inTrack = (a) => !track || a.track === track;
   let res = search(KB.INDEX, f.q).map((r) => ({ ...r, a: KB.ART[r.id] }));
-  res = res.filter(({ a }) => (!track || a.track === track) && (!f.disc || KB.CON[a.concept].discipline === f.disc) && (!f.diff || a.difficulty === f.diff) && (!f.mins || a.reading_minutes <= Number(f.mins)) && (!f.role || (a.roles || []).includes(f.role)) && (!f.status || prog(a.id).status === f.status) && (!f.bm || prog(a.id).bookmarked));
+  res = res.filter(({ a }) => inTrack(a) && (!f.disc || KB.CON[a.concept].discipline === f.disc) && (!f.diff || a.difficulty === f.diff) && (!f.mins || a.reading_minutes <= Number(f.mins)) && (!f.role || (a.roles || []).includes(f.role)) && (!f.status || prog(a.id).status === f.status) && (!f.bm || prog(a.id).bookmarked));
   const s = f.sort;
   if (s === 'title') res.sort((x, y) => x.a.title.localeCompare(y.a.title, 'ko'));
   else if (s === 'minutes') res.sort((x, y) => x.a.reading_minutes - y.a.reading_minutes);
   else if (s === 'recent') res.sort((x, y) => (prog(y.id).last_read_at || '').localeCompare(prog(x.id).last_read_at || ''));
   else if (s === 'updated') res.sort((x, y) => y.a.updated_at.localeCompare(x.a.updated_at));
   else if (!f.q) res.sort((x, y) => KB.ORDER.indexOf(x.a) - KB.ORDER.indexOf(y.a));
-  const discs = KB.DISC_ORDER.filter((d) => KB.ARTICLES.some((a) => (!track || a.track === track) && KB.CON[a.concept].discipline === d));
+  const discs = KB.DISC_ORDER.filter((d) => KB.ARTICLES.some((a) => inTrack(a) && KB.CON[a.concept].discipline === d));
+  const discN = (d) => KB.ARTICLES.filter((a) => inTrack(a) && (!d || KB.CON[a.concept].discipline === d)).length;
+  const mins = res.reduce((n, r) => n + (r.a.reading_minutes || 0), 0);
+  const pick = (d) => setF((x) => ({ ...x, disc: d }));
   return <>
-    <form className="filters" id="lib-form" role="search" onSubmit={(e) => e.preventDefault()}>
-      <label className="grow" htmlFor="lib-q"><span className="sr-only">검색어</span><input id="lib-q" type="search" placeholder="예: 신뢰구간, cosine, B-Tree, 인덱스" value={f.q} onChange={set('q')} autoComplete="off" /></label>
-      <select id="lib-disc" aria-label="분야" value={f.disc} onChange={set('disc')}><option value="">모든 분야</option>{discs.map((d) => <option key={d} value={d}>{KB.disciplines[d].ko}</option>)}</select>
-      <select id="lib-diff" aria-label="난이도" value={f.diff} onChange={set('diff')}><option value="">모든 난이도</option>{['입문', '중급', '심화'].map((d) => <option key={d}>{d}</option>)}</select>
-      <select id="lib-mins" aria-label="읽기 시간" value={f.mins} onChange={set('mins')}><option value="">모든 분량</option><option value="15">15분 이하</option><option value="30">30분 이하</option></select>
-      <select id="lib-role" aria-label="직무" value={f.role} onChange={set('role')}><option value="">모든 직무</option>{roleNames.map((r) => <option key={r}>{r}</option>)}</select>
-      <select id="lib-status" aria-label="학습 상태" value={f.status} onChange={set('status')}><option value="">모든 상태</option>{STATUS_KEYS.map((k) => <option key={k} value={k}>{STATUS[k].ko}</option>)}</select>
-      <label className="inline" htmlFor="lib-bm"><input id="lib-bm" type="checkbox" checked={f.bm} onChange={set('bm')} /> 책갈피만</label>
-      <select id="lib-sort" aria-label="정렬" value={f.sort} onChange={set('sort')}><option value="relevance">관련도·추천순</option><option value="title">제목순</option><option value="minutes">짧은 글부터</option><option value="recent">최근 읽은 순</option><option value="updated">최근 갱신 순</option></select>
-    </form>
-    <p className="muted" id="lib-count" aria-live="polite">{res.length}권{f.q ? ` · "${f.q}" 검색 결과${KB.fullText ? '' : ' (본문 색인을 불러오는 중, 제목·요약 기준)'}` : ''}</p>
-    <div className="cards" id="lib-results">
-      {res.length ? res.map((r) => <ArticleCard key={r.id} a={r.a} snippet={r.snippet} query={f.q} />)
-        : <p className="empty">조건에 맞는 책이 없습니다. 검색어를 줄이거나 필터를 해제해 보세요. 아직 쓰지 않은 주제일 수도 있습니다(지도 → 개념 탐색에서 "준비 중" 개념 확인).</p>}
+    <div className="lib-top">
+      <h1>서재</h1>
+      <label className="lib-search" htmlFor="lib-q"><span className="sr-only">서재 검색</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input id="lib-q" type="search" form="lib-form" placeholder="개념, 키워드, 용어 검색" value={f.q} onChange={set('q')} autoComplete="off" />
+      </label>
+    </div>
+    {tabs}
+    <div className="lib-layout">
+      <nav className="lib-side" aria-label="분야 선택">
+        <p className="lib-side-h"><small>{SIDE_H[track || '']}</small>분야 선택</p>
+        <ul>
+          <li><button type="button" aria-pressed={!f.disc} onClick={() => pick('')}>전체<span>{discN('')}</span></button></li>
+          {discs.map((d) => <li key={d}><button type="button" aria-pressed={f.disc === d} onClick={() => pick(d)} style={{ '--dc': `var(${DISCIPLINE_COLOR[d]})` }}>{KB.disciplines[d].ko}<span>{discN(d)}</span></button></li>)}
+        </ul>
+      </nav>
+      <div className="lib-main">
+        <div className="lib-head">
+          <div><h2>{f.disc ? KB.disciplines[f.disc].ko : SIDE_H[track || '']}</h2>
+            <p className="muted" id="lib-count" aria-live="polite">{res.length}권 · {mins}분{f.q ? ` · "${f.q}" 검색 결과${KB.fullText ? '' : ' (본문 색인을 불러오는 중, 제목·요약 기준)'}` : ''}</p></div>
+          <div className="lib-head-tools">
+            <label className="inline small" htmlFor="lib-bm"><input id="lib-bm" type="checkbox" checked={f.bm} onChange={set('bm')} /> 책갈피만</label>
+            <button type="button" className="linkish" aria-expanded={more} aria-controls="lib-form" onClick={() => setMore((x) => !x)}>상세 조건 {more ? '−' : '+'}</button>
+            <select id="lib-sort" aria-label="정렬" value={f.sort} onChange={set('sort')}><option value="relevance">추천순</option><option value="title">제목순</option><option value="minutes">짧은 글부터</option><option value="recent">최근 읽은 순</option><option value="updated">최근 갱신 순</option></select>
+          </div>
+        </div>
+        <form className="filters" id="lib-form" role="search" hidden={!more} onSubmit={(e) => e.preventDefault()}>
+          <select id="lib-disc" aria-label="분야" value={f.disc} onChange={set('disc')}><option value="">모든 분야</option>{discs.map((d) => <option key={d} value={d}>{KB.disciplines[d].ko}</option>)}</select>
+          <select id="lib-diff" aria-label="난이도" value={f.diff} onChange={set('diff')}><option value="">모든 난이도</option>{['입문', '중급', '심화'].map((d) => <option key={d}>{d}</option>)}</select>
+          <select id="lib-mins" aria-label="읽기 시간" value={f.mins} onChange={set('mins')}><option value="">모든 분량</option><option value="15">15분 이하</option><option value="30">30분 이하</option></select>
+          <select id="lib-role" aria-label="직무" value={f.role} onChange={set('role')}><option value="">모든 직무</option>{roleNames.map((r) => <option key={r}>{r}</option>)}</select>
+          <select id="lib-status" aria-label="학습 상태" value={f.status} onChange={set('status')}><option value="">모든 상태</option>{STATUS_KEYS.map((k) => <option key={k} value={k}>{STATUS[k].ko}</option>)}</select>
+        </form>
+        {res.length ? <ol className="rows" id="lib-results">{res.map((r, i) => <ArticleRow key={r.id} a={r.a} n={i + 1} snippet={r.snippet} query={f.q} />)}</ol>
+          : <div id="lib-results"><p className="empty">조건에 맞는 책이 없습니다. 검색어를 줄이거나 필터를 해제해 보세요. 아직 쓰지 않은 주제일 수도 있습니다(지도 → 개념 탐색에서 "준비 중" 개념 확인).</p></div>}
+        {children}
+      </div>
     </div>
   </>;
 }
@@ -147,11 +194,13 @@ export function Library({ tab, query }) {
     trends: '지금 쓰이는 기술의 변화를 기준일과 함께 정리하고 원리를 설명하는 책으로 잇습니다. 유효기간이 지나면 "재확인 필요"로 표시합니다.',
     domain: '',
   };
+  const tabs = <Tabs label="서재 구역" current={t} items={TABS.map(([k, text, to]) => [k, text, to, counts[k]])} />;
+  if (t === 'domain') return <div className="library"><PageHead title="서재" />{tabs}<Domain /></div>;
   return <div className="library">
-    <PageHead title="서재" lede={LEDE[t]} />
-    <Tabs label="서재 구역" current={t} items={TABS.map(([k, text, to]) => [k, text, to, counts[k]])} />
-    {t === 'foundations' ? <Foundations /> : null}
-    {t === 'engineering' ? <EngineeringTable /> : null}
-    {t === 'domain' ? <Domain /> : <Finder key={t} track={t} initialQ={query.get('q')} initialBm={query.get('bm') === '1'} />}
+    <Finder key={t} track={t} initialQ={query.get('q')} initialBm={query.get('bm') === '1'} initialDisc={query.get('disc')} tabs={tabs}>
+      {LEDE[t] ? <p className="lib-lede muted small">{LEDE[t]}</p> : null}
+      {t === 'foundations' ? <Foundations /> : null}
+      {t === 'engineering' ? <EngineeringTable /> : null}
+    </Finder>
   </div>;
 }
