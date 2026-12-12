@@ -32,9 +32,8 @@ function digest(c) {
   return (c.points || [])[0] || c.label;
 }
 
-/** 표지 한 장(누르면 상세): 위는 배너와 같은 파란 띠(분야·날짜·제목·리드), 아래는 본문 카드 요점과 출처 */
+/** 표지 한 장(누르면 상세): 위는 배너와 같은 파란 띠(분야·날짜·제목·리드), 아래는 본문 카드 요점 */
 function Cover({ n }) {
-  const official = n.sources.some((x) => x.official);
   return <a className="nw-card nw-cover" href={newsHref(n.id)} data-news={n.id}>
     <span className="nw-band">
       <span className="nw-tags"><span>{NEWS_FIELD_KO[n.field]}</span><span>{md(n.date)}</span></span>
@@ -47,7 +46,7 @@ function Cover({ n }) {
         <b className="mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</b>
         <span><small>{c.label}</small>{(() => { const d = digest(c); return typeof d === 'string' ? nb(d) : d; })()}</span>
       </li>)}</ol>
-      <span className="nw-foot"><span>출처 {n.sources.length}곳{official ? ' · 공식 발표 포함' : ''}</span><span className="nw-more">자세히 읽기 <span aria-hidden="true">→</span></span></span>
+      <span className="nw-foot"><span className="nw-more">자세히 읽기 <span aria-hidden="true">→</span></span></span>
     </span>
   </a>;
 }

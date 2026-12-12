@@ -567,7 +567,7 @@ details.qa > :not(summary) { font-family: var(--font-body); }
 .nw-digest small { display: block; font-size: .72rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 1px; }
 .nw-stat { font-style: normal; font-size: 1.15rem; font-weight: 750; letter-spacing: -.02em; color: var(--accent-primary); margin-right: 2px; }
 .nw-digest li.caution b, .nw-digest li.caution small { color: var(--ribbon); }
-.nw-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-subtle); font-size: .78rem; color: var(--text-secondary); }
+.nw-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-subtle); font-size: .78rem; color: var(--text-secondary); }
 .nw-more { font-weight: 650; color: var(--accent-primary); }
 .nw-carousel .nw-body { padding-bottom: 64px; }
 .nw-carousel .nw-ctrl { position: absolute; z-index: 2; left: 22px; bottom: 18px; display: flex; align-items: center; gap: 8px; }
