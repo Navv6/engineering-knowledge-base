@@ -5,7 +5,7 @@ import { loginUrl, logoutUrl } from '../../server.js';
 import { DISCIPLINE_COLOR } from '../../viz.js';
 import { KB, DAYS, LEVEL_KO, discGroup } from '../data.js';
 import { store, useLearning, useServer, prog, priorities } from '../store-hook.js';
-import { usePrefs, setPrefs, resetPrefs, FONT_ROLES, SIZES, LEADINGS, THEMES } from '../prefs.js';
+import { usePrefs, setPrefs, resetPrefs, FONT_ROLES, SIZES, LEADINGS, THEMES, SHELF_VIEWS } from '../prefs.js';
 import { Tabs, PageHead, StatusPill, ConceptLink, Seg, artHref } from '../components.jsx';
 
 /* ---------- 진행 ---------- */
@@ -160,6 +160,9 @@ function Settings() {
       </div>
       <div className="disp-row">
         <span className="disp-label">본문 줄 간격</span><Seg name="leading" legend="본문 줄 간격" value={ui.leading} options={LEADINGS.map(([k, t]) => [k, t])} onChange={(v) => setPrefs({ leading: v })} />
+      </div>
+      <div className="disp-row">
+        <span className="disp-label">홈 서재 보기</span><Seg name="shelfView" id="pf-shelf" legend="홈 서재 보기" value={ui.shelfView} options={SHELF_VIEWS} onChange={(v) => setPrefs({ shelfView: v })} />
       </div>
       <h3>글꼴</h3>
       <div className="font-roles">

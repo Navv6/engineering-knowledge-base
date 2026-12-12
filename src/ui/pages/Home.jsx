@@ -5,15 +5,16 @@ import { DISCIPLINE_COLOR } from '../../viz.js';
 import { KB, DAYS, FOUNDATION_DISC, TRACK_KO, notePlacement } from '../data.js';
 import { useLearning, prog, priorities } from '../store-hook.js';
 import { href } from '../router.js';
-import { ConceptStrip, OpenShelf, ShelfLegend, shelfGroups, pullBook } from '../Bookshelf.jsx';
-import { StatusPill, Minutes, ArticleDisc, BriefBadge, Html, artHref } from '../components.jsx';
+import { ShelfOverview, ShelfIndex, ShelfLegend, shelfTree, CATEGORY_OF, pullBook } from '../Bookshelf.jsx';
+import { usePrefs, setPrefs, SHELF_VIEWS } from '../prefs.js';
+import { StatusPill, Minutes, ArticleDisc, BriefBadge, Html, Seg, artHref } from '../components.jsx';
 
-let lastOpen = null; // 홈을 다시 열어도 펼친 서가 유지
+let lastSel = null; let lastCats = null; // 홈을 다시 열어도 고른 분야·펼친 분류 유지
 
 const fmtDue = (iso) => { const d = Math.round((Date.parse(iso) - Date.now()) / 86400000); return d <= 0 ? '오늘' : `${d}일 뒤`; };
 
 /** 오늘 꺼낼 책. 누르면 그 분야 서가를 펼치고 같은 책을 선반에서 꺼낸다 */
-function TodayBook({ x, lane, primary, onOpen }) {
+function TodayBook({ x, lane, primary, onOpen }) { // onOpen: 그 분야 목차를 펼친다
   const a = x.article;
   const d = KB.CON[a.concept].discipline;
   return <article className={`today-book${primary ? ' primary' : ''}`} style={{ '--dc': `var(${DISCIPLINE_COLOR[d]})` }}>
@@ -76,11 +77,15 @@ export function Home() {
   const review = weeklyReview({ articles: KB.ARTICLES, progress: s.progress, now });
   const isReviewDay = weekday === st.weekly_review_day;
   const last = (KB.runs || []).find((r) => (r.created || []).length);
-  const groups = shelfGroups();
-  const [openD, setOpenD] = useState(() => (lastOpen && KB.disciplines[lastOpen] ? lastOpen : KB.CON[(pick.foundations[0] || pick.engineering[0])?.article.concept]?.discipline || KB.DISC_ORDER[0]));
-  const onOpen = (d) => { lastOpen = d; setOpenD(d); };
-  const openG = groups.find((g) => g.d === openD) || groups[0];
-  const totalPub = groups.reduce((n, g) => n + g.pub, 0);
+  const ui = usePrefs();
+  const tree = shelfTree();
+  const firstD = KB.CON[(pick.foundations[0] || pick.engineering[0])?.article.concept]?.discipline || KB.DISC_ORDER[0];
+  const [sel, setSel] = useState(() => (lastSel && KB.disciplines[lastSel] ? lastSel : firstD));
+  const [openCats, setOpenCats] = useState(() => lastCats || new Set([CATEGORY_OF(firstD)]));
+  const onSelect = (d) => { lastSel = d; setSel(d); const c = CATEGORY_OF(d); if (!openCats.has(c)) { const n = new Set(openCats).add(c); lastCats = n; setOpenCats(n); } };
+  const onToggle = (k) => { const n = new Set(openCats); if (n.has(k)) n.delete(k); else n.add(k); lastCats = n; setOpenCats(n); };
+  const selG = tree.flatMap((c) => c.groups).find((g) => g.key === sel) || tree[0].groups[0];
+  const totalPub = tree.reduce((n, c) => n + c.pub, 0);
   const picks = [...pick.foundations.map((x) => [x, '기초']), ...pick.engineering.map((x) => [x, '실무'])];
   const plannedF = KB.concepts.filter((c) => !KB.FIRST_ART[c.id] && FOUNDATION_DISC.includes(c.discipline)).sort((a, b) => KB.DEPTH[a.id] - KB.DEPTH[b.id]).slice(0, 3);
   const plannedE = pr.filter((r) => !KB.FIRST_ART[r.concept_id] && !FOUNDATION_DISC.includes(KB.CON[r.concept_id].discipline) && !KB.DOMAIN_DISC.includes(KB.CON[r.concept_id].discipline)).slice(0, 3);
@@ -93,7 +98,7 @@ export function Home() {
         <h1 id="today-h">오늘 꺼낼 책</h1>
         <p className="lede">기초 {st.daily_foundation_count}권과 실무 {st.daily_engineering_count}권을 각자의 순서로 골랐습니다.</p>
         <div className="today-books">
-          {picks.map(([x, lane], i) => <TodayBook key={x.article.id} x={x} lane={lane} primary={i === 0} onOpen={onOpen} />)}
+          {picks.map(([x, lane], i) => <TodayBook key={x.article.id} x={x} lane={lane} primary={i === 0} onOpen={onSelect} />)}
           {!picks.length ? <p className="empty">서재의 책을 모두 이해 완료로 표시했습니다. 새 책이 꽂히면 여기에 나타납니다.</p> : null}
         </div>
       </div>
@@ -106,11 +111,15 @@ export function Home() {
 
     <section className="library-wall" aria-labelledby="wall-h">
       <div className="wall-head">
-        <h2 id="wall-h">서재 <small>개념 {KB.concepts.length}개 · 공개 {totalPub}권 · 분야 {groups.length}개</small></h2>
-        <ShelfLegend />
+        <h2 id="wall-h">서재 <small>개념 {KB.concepts.length}개 · 공개 {totalPub}권 · 분야 {KB.DISC_ORDER.length}개</small></h2>
+        <Seg name="shelf-view" id="shelf-view" className="small-seg" legend="서재 보기 방식" value={ui.shelfView} options={SHELF_VIEWS} onChange={(v) => setPrefs({ shelfView: v })} />
       </div>
-      <ConceptStrip groups={groups} openD={openG.d} todayIds={todayIds} onOpen={onOpen} />
-      <OpenShelf g={openG} todayIds={todayIds} />
+      <div className="wall-sub">
+        <p className="muted small">분류를 누르면 분야가 펼쳐지고, 분야를 누르면 아래에 학습 순서 목차가 나옵니다.</p>
+        <ShelfLegend view={ui.shelfView} />
+      </div>
+      <ShelfOverview tree={tree} view={ui.shelfView} openCats={openCats} onToggle={onToggle} sel={selG.key} onSelect={onSelect} todayIds={todayIds} />
+      <ShelfIndex g={selG} todayIds={todayIds} />
     </section>
 
     <section className="home-grid" aria-label="새 소식">

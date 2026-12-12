@@ -30,8 +30,10 @@ export const FONT_ROLES = [
 export const SIZES = [['s', '작게'], ['m', '보통'], ['l', '크게'], ['xl', '아주 크게']];
 export const LEADINGS = [['compact', '촘촘', 1.65], ['normal', '보통', 1.8], ['relaxed', '넉넉', 1.95]];
 export const THEMES = [['system', '시스템'], ['light', '밝게'], ['dark', '어둡게']];
+/** 홈 서재 보기 방식(같은 데이터, 다른 그림) */
+export const SHELF_VIEWS = [['waffle', '점 격자'], ['bars', '진도 막대'], ['tiles', '면적 타일'], ['rings', '진도 링']];
 
-const DEFAULT = { theme: 'system', size: 'm', leading: 'normal', fonts: { heading: 'system', body: 'system', ui: 'system', mono: 'system' } };
+const DEFAULT = { theme: 'system', size: 'm', leading: 'normal', shelfView: 'waffle', fonts: { heading: 'system', body: 'system', ui: 'system', mono: 'system' } };
 
 function read() {
   try {
@@ -42,6 +44,7 @@ function read() {
       theme: THEMES.some(([k]) => k === raw.theme) ? raw.theme : DEFAULT.theme,
       size: SIZES.some(([k]) => k === raw.size) ? raw.size : DEFAULT.size,
       leading: LEADINGS.some(([k]) => k === raw.leading) ? raw.leading : DEFAULT.leading,
+      shelfView: SHELF_VIEWS.some(([k]) => k === raw.shelfView) ? raw.shelfView : DEFAULT.shelfView,
       fonts,
     };
   } catch { return { ...DEFAULT, fonts: { ...DEFAULT.fonts } }; }

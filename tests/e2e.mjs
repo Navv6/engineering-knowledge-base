@@ -29,6 +29,16 @@ async function check(name, fn) {
   console.log(results[results.length - 1], `(${Date.now() - t0}ms)`);
 }
 const assert = (c, m) => { if (!c) throw new Error(m); };
+/** 홈 서재에서 분야 목차를 연다(분류가 접혀 있으면 먼저 펼침) */
+async function openDisc(page, d) {
+  await page.waitForSelector(`.ov-disc[data-disc="${d}"]`, { state: 'attached' });
+  if (!(await page.isVisible(`.ov-disc[data-disc="${d}"]`))) {
+    const cat = await page.evaluate((x) => document.querySelector(`.ov-disc[data-disc="${x}"]`).closest('.ov-cat').dataset.cat, d);
+    await page.click(`.ov-head[aria-controls="ov-sub-${cat}"]`);
+  }
+  await page.click(`.ov-disc[data-disc="${d}"]`);
+  await page.waitForSelector(`.shelf-index[data-shelf="${d}"]`);
+}
 
 async function newPage(browser, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 1, ...opts });
@@ -56,7 +66,7 @@ if (process.env.TRACE) {
 }
 const { ctx, page, errors } = await newPage(browser);
 
-await check('첫 화면(오늘): 오늘 꺼낼 책 두 권, 개념 띠(공개·준비 중), 펼친 서가, 브랜드·아이콘', async () => {
+await check('첫 화면(오늘): 오늘 꺼낼 책 두 권, 서재 개요(분류→분야), 학습 순서 목차, 브랜드·아이콘', async () => {
   await page.goto(BASE);
   assert((await page.title()).includes('Curio'), `제목 ${await page.title()}`);
   for (const sel of ['link[rel="icon"]', 'link[rel="apple-touch-icon"]']) {
@@ -66,20 +76,26 @@ await check('첫 화면(오늘): 오늘 꺼낼 책 두 권, 개념 띠(공개·�
   await page.evaluate(() => window.__ekb.store.update((st) => { st.settings.reading_level = 3; })); // 아래 상세 검사는 심화 단계(전체 절) 기준
   await page.waitForSelector('h1:has-text("오늘 꺼낼 책")');
   assert((await page.$$('.today-book')).length >= 2, '오늘 꺼낼 책 부족');
-  // 개념 띠: 개념마다 책등 하나, 채운 책등 = 공개된 글이 있는 개념, 윤곽 = 준비 중
+  // 서재 개요(기본: 점 격자): 큰 분류 3개 줄에 개념마다 칸 하나, 채운 칸 = 공개된 글이 있는 개념
   const [nCon, nPubCon, nDisc] = await page.evaluate(() => { const K = window.__ekb.KB; return [K.concepts.length, Object.keys(K.ART_BY_CONCEPT).length, Object.keys(K.disciplines).length]; });
-  assert((await page.$$('.cs-spine')).length === nCon, `개념 띠 ${(await page.$$('.cs-spine')).length} ≠ ${nCon}`);
-  assert((await page.$$('.cs-spine:not(.plan)')).length === nPubCon, `공개 책등 ${(await page.$$('.cs-spine:not(.plan)')).length} ≠ ${nPubCon}`);
-  assert((await page.$$('.cs-group')).length === nDisc, '분야 칸 수');
-  assert((await page.$$('.cs-spine.today')).length >= 2, '오늘 꺼낼 책 표시 없음');
-  // 펼친 서가: 고른 분야의 책만, 공개된 글은 링크·준비 중은 윤곽
-  const open = await page.getAttribute('.cs-group[aria-pressed="true"]', 'data-disc');
-  const [nOpenArt, nOpenCon] = await page.evaluate((d) => { const K = window.__ekb.KB; const cs = K.concepts.filter((c) => c.discipline === d); return [cs.reduce((n, c) => n + (K.ART_BY_CONCEPT[c.id] || []).length, 0), cs.filter((c) => !K.ART_BY_CONCEPT[c.id]).length]; }, open);
-  assert((await page.$$('.open-shelf a.spine')).length === nOpenArt, `${open} 서가 책 수`);
-  assert((await page.$$('.open-shelf .spine.plan')).length === nOpenCon, `${open} 서가 준비 중 수`);
-  await page.click('.cs-group[data-disc="ACC"]');
-  await page.waitForSelector('.open-shelf[data-shelf="ACC"]');
-  assert((await page.$$('.open-shelf .spine.plan')).length > 0 && (await page.$$('.open-shelf .spine.plan[href]')).length === 0, '준비 중 책이 링크로 표시됨');
+  assert(await page.locator('.ov-waffle').count() === 1, '기본 보기가 점 격자가 아님');
+  assert(await page.locator('.ov-head').count() === 3, '큰 분류 수');
+  assert(await page.locator('.ov-head .cell').count() === nCon, `개념 칸 ${await page.locator('.ov-head .cell').count()} ≠ ${nCon}`);
+  assert(await page.locator('.ov-head .cell:not(.plan)').count() === nPubCon, '공개 칸 수');
+  assert(await page.locator('.ov-disc').count() === nDisc, '분야 수');
+  assert(await page.locator('.ov-head .cell.today').count() >= 2, '오늘 꺼낼 책 표시 없음');
+  // 학습 순서 목차: 고른 분야의 개념 전부, 공개된 글만 링크
+  const sel = await page.getAttribute('.ov-disc[aria-pressed="true"]', 'data-disc');
+  const [nSelCon, nSelArt] = await page.evaluate((d) => { const K = window.__ekb.KB; const cs = K.concepts.filter((c) => c.discipline === d); return [cs.length, cs.filter((c) => K.ART_BY_CONCEPT[c.id]).length]; }, sel);
+  assert(await page.locator('.shelf-index .ix-item').count() === nSelCon, `${sel} 목차 항목 수`);
+  assert(await page.locator('.shelf-index .ix-item a.spine').count() === nSelArt, `${sel} 목차 링크 수`);
+  assert((await page.textContent('.shelf-index .ix-n')).trim() === '01', '학습 순서 번호');
+  // 분류 펼치기 → 분야 고르기
+  if (!(await page.isVisible('.ov-disc[data-disc="ACC"]'))) await page.click('.ov-head[aria-controls="ov-sub-domain"]');
+  assert((await page.getAttribute('.ov-head[aria-controls="ov-sub-domain"]', 'aria-expanded')) === 'true', '분류 펼침 상태');
+  await page.click('.ov-disc[data-disc="ACC"]');
+  await page.waitForSelector('.shelf-index[data-shelf="ACC"]');
+  assert(await page.locator('.shelf-index .ix-item.plan').count() > 0 && await page.locator('.shelf-index .ix-item.plan a').count() === 0, '준비 중 개념이 링크로 표시됨');
   await shot(page, '01-home');
 });
 
@@ -103,16 +119,16 @@ await check('예전 주소를 새 주소로 바꿔 준다(#a-ID, #today, #founda
 
 await check('서재에서 책 꺼내기: 책을 누르면 글이 열리고 표지가 보임, 책갈피 끈 표시', async () => {
   await page.goto(BASE);
-  await page.click('.cs-group[data-disc="MATH"]');
+  await openDisc(page, 'MATH');
   await page.click('.spine[data-id="MATH-CALC-001"]');
   await page.waitForFunction(() => location.hash === '#/a/MATH-CALC-001');
   await page.waitForSelector('.book-cover');
   assert((await page.textContent('main h1')) === '미분과 경사하강법', await page.textContent('main h1'));
   await page.evaluate(() => window.__ekb.store.update((s) => { s.progress['MATH-CALC-001'] = { ...(s.progress['MATH-CALC-001'] || {}), bookmarked: true, status: 'unread' }; }));
   await page.goto(BASE);
-  await page.waitForSelector('.cs-group[data-disc="MATH"]');
-  assert(await page.locator('.cs-group[data-disc="MATH"] .cs-spine[data-ribbon="bookmark"]').count() === 1, '개념 띠에 책갈피 끈 없음');
-  await page.click('.cs-group[data-disc="MATH"]');
+  await page.waitForSelector('.ov-disc[data-disc="MATH"]', { state: 'attached' });
+  assert(await page.locator('.ov-disc[data-disc="MATH"] .cell[data-ribbon="bookmark"]').count() === 1, '서재 개요에 책갈피 표시 없음');
+  await openDisc(page, 'MATH');
   assert((await page.getAttribute('.spine[data-id="MATH-CALC-001"]', 'data-ribbon')) === 'bookmark', '책갈피 끈 없음');
   assert((await page.textContent('.bookmarks')).includes('미분과 경사하강법'), '책갈피 목록에 없음');
   await page.evaluate(() => window.__ekb.store.update((s) => { delete s.progress['MATH-CALC-001']; }));
@@ -513,20 +529,29 @@ await check('설정: 변경 저장, 내보내기→가져오기 왕복, 초기�
 });
 
 
-await check('화면 설정: 역할별 글꼴(제목·본문)·테마·글자 크기 적용, 새로고침 후 유지, 학습 기록과 분리', async () => {
+await check('화면 설정: 역할별 글꼴(제목·본문)·테마·글자 크기·홈 서재 보기 적용, 새로고침 후 유지, 학습 기록과 분리', async () => {
   await page.goto(`${BASE}#/me/settings`);
   await page.selectOption('#font-heading', 'pretendard');
   await page.selectOption('#font-body', 'serif');
   await page.click('fieldset.seg label:has-text("어둡게")');
   await page.click('fieldset.seg label:has-text("크게")');
+  await page.click('#pf-shelf label:has-text("진도 링")');
   await page.waitForFunction(() => document.fonts.check('16px "Pretendard Variable"', '가'), null, { timeout: 8000 });
   await page.reload(); await page.waitForSelector('#font-heading');
   const v = await page.evaluate(() => ({ h: getComputedStyle(document.querySelector('main h1')).fontFamily, b: getComputedStyle(document.querySelector('.fp-b')).fontFamily, theme: document.documentElement.dataset.theme, size: document.documentElement.dataset.size }));
   assert(v.h.includes('Pretendard') && v.b.includes('Noto Serif KR') && v.theme === 'dark' && v.size === 'l', JSON.stringify(v));
   const inState = await page.evaluate(() => JSON.stringify(window.__ekb.store.state).includes('Pretendard'));
   assert(!inState, '화면 설정이 학습 기록에 섞임');
+  // 홈 서재 보기 방식: 설정값이 홈에 반영되고, 홈의 전환 버튼도 같은 설정을 바꾼다
+  await page.goto(`${BASE}#/`);
+  await page.waitForSelector('.ov-rings');
+  await page.click('#shelf-view label:has-text("진도 막대")');
+  await page.waitForSelector('.ov-bars');
+  await page.goto(`${BASE}#/me/settings`);
+  assert(await page.isChecked('#pf-shelf input[value="bars"]'), '홈에서 바꾼 보기가 설정에 반영되지 않음');
   await page.click('button:has-text("화면 설정 기본값으로")');
   assert(await page.evaluate(() => !document.documentElement.dataset.theme && !document.documentElement.dataset.size), '기본값 복원');
+  assert(await page.isChecked('#pf-shelf input[value="waffle"]'), '서재 보기 기본값 복원');
 });
 
 /* ===== Interactive Knowledge Engine(선언형 viz 블록) ===== */
