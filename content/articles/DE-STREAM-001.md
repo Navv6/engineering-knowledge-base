@@ -17,10 +17,10 @@
   "prerequisites": ["메시지 큐와 비동기 작업(SE-QUEUE-001)", "데이터 파이프라인과 ETL(DE-PIPE-001)"],
   "tags": ["스트림 처리", "실시간", "윈도 집계", "워터마크", "Kafka", "Flink", "정확히 한 번"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-12-10",
-  "updated_at": "2026-12-10",
-  "verified_at": "2026-12-10",
+  "updated_at": "2026-12-13",
+  "verified_at": "2026-12-13",
   "sources": [
     { "title": "Akidau, T., Bradshaw, R., Chambers, C., Chernyak, S., Fernández-Moctezuma, R. J., Lax, R., McVeety, S., Mills, D., Perry, F., Schmidt, E., Whittle, S. The Dataflow Model: A Practical Approach to Balancing Correctness, Latency, and Cost in Massive-Scale, Unbounded, Out-of-Order Data Processing. Proceedings of the VLDB Endowment 8(12), 1792–1803, 2015", "source_type": "paper" },
     { "title": "Akidau, T., Chernyak, S., Lax, R. Streaming Systems: The What, Where, When, and How of Large-Scale Data Processing. O'Reilly Media, 2018", "source_type": "textbook" },
@@ -57,9 +57,9 @@
 ### 내 프로젝트에서는
 세 프로젝트 모두 **Kafka·Flink 같은 스트림 처리 도구를 썼다는 기록은 없다.** 다만 이 개념의 핵심이 실제로 작동한 곳이 있다.
 
-- **STT 평가에서 실제로 "스트리밍"을 다뤘다.** Riva Offline 평가에서 출력이 중간에 잘리는 문제가 생겨 **Streaming 방식으로 평가 파이프라인을 바꿨고**, 실시간 입력 후보로 Riva Streaming을 골랐다. 그리고 "RTF와 별개로 스트리밍 응답 지연은 추가 검증이 필요하다"고 남겼다(포트폴리오 기재). 음성을 끝까지 받은 뒤 처리하는 것이 배치, 말하는 동안 조각(chunk)마다 처리하는 것이 스트림이다. RTF(음성 길이 대비 처리 시간)는 **"따라잡을 수 있는가"**(처리 속도)를, 응답 지연은 **"얼마나 빨리 결과가 보이는가"**(대기 시간)를 말한다. 이 글 4·6절의 "처리율과 지연은 다르다"가 바로 이 구분이다.
-- **Preflight는 배치 파이프라인이다.** ERP 엑셀 파일을 올릴 때마다 동기화한다. 그래도 스트림 처리의 두 가지 안전장치가 들어 있다. ① 파일 지문을 확인해 **같은 파일이나 더 오래된 파일은 반영 전에 멈춘다** — 늦게 도착한 옛 데이터가 새 데이터를 덮지 않게 막는 것으로, 스트림에서 순서가 뒤바뀐 데이터를 다루는 문제와 같다. ② 같은 파일을 두 번 올려도 행·검토 건이 늘지 않는다(재업로드 멱등성) — 스트림 처리가 장애 뒤 데이터를 다시 흘려보낼 때 결과가 두 번 세지지 않게 하는 원리와 같다(포트폴리오 기재).
-- **Preflight의 샘플 반출 화면은 "일이 생기는 순간 반영"한다.** 누르는 순간 재고 차감·KPI 집계가 되도록 바꿨다(포트폴리오 기재). 스트림 처리 엔진을 쓴 것은 아니지만, 이벤트 하나가 생길 때마다 상태를 조금씩 갱신한다는 발상은 같다.
+- **STT 평가에서 실제로 "스트리밍"을 다뤘다.** STT(음성을 글자로 바꾸는 기술) 모델을 비교할 때, NVIDIA의 음성 인식 모델 Riva를 음성을 통째로 넣는 방식(Offline)으로 평가하자 출력이 중간에 잘리는 문제가 생겨 **조각씩 넣는 Streaming 방식으로 평가 파이프라인(데이터가 차례로 거치는 처리 단계)을 바꿨고**, 실시간 입력 후보로 Riva Streaming을 골랐다. 그리고 "RTF와 별개로 스트리밍 응답 지연은 추가 검증이 필요하다"고 남겼다(포트폴리오 기재). 음성을 끝까지 받은 뒤 처리하는 것이 배치, 말하는 동안 조각(chunk)마다 처리하는 것이 스트림이다. RTF(음성 길이 대비 처리 시간)는 **"따라잡을 수 있는가"**(처리 속도)를, 응답 지연은 **"얼마나 빨리 결과가 보이는가"**(대기 시간)를 말한다. 이 글 4·6절의 "처리율과 지연은 다르다"가 바로 이 구분이다.
+- **Preflight는 배치 파이프라인이다.** ERP(회사의 생산·재고 등을 관리하는 업무 시스템)에서 내려받은 엑셀 파일을 올릴 때마다 동기화한다. 그래도 스트림 처리의 두 가지 안전장치가 들어 있다. ① 파일 지문(파일을 알아보는 고유 표시)을 확인해 **같은 파일이나 더 오래된 파일은 반영 전에 멈춘다** — 늦게 도착한 옛 데이터가 새 데이터를 덮지 않게 막는 것으로, 스트림에서 순서가 뒤바뀐 데이터를 다루는 문제와 같다. ② 같은 파일을 두 번 올려도 행·검토 건이 늘지 않는다(재업로드 멱등성) — 스트림 처리가 장애 뒤 데이터를 다시 흘려보낼 때 결과가 두 번 세지지 않게 하는 원리와 같다(포트폴리오 기재).
+- **Preflight의 샘플 반출 화면은 "일이 생기는 순간 반영"한다.** 누르는 순간 재고 차감·KPI(핵심 성과 지표) 집계가 되도록 바꿨다(포트폴리오 기재). 스트림 처리 엔진을 쓴 것은 아니지만, 이벤트 하나가 생길 때마다 상태를 조금씩 갱신한다는 발상은 같다.
 
 ### 먼저 알면 좋은 것
 - 메시지 큐와 비동기 작업(SE-QUEUE-001): 생산자·소비자, ack, "최소 한 번" 전달, 멱등한 소비자
@@ -295,7 +295,8 @@ $d = 0$일 때를 따라가 보면, e4(01:05)가 도착하는 순간 $W = $ 10:0
 const events = [['e1', 10, 12], ['e2', 40, 41], ['e3', 55, 80], ['e4', 65, 66],
                 ['e5', 90, 91], ['e6', 110, 190], ['e7', 140, 141], ['e8', 160, 161]];
 const w = 60;                                   // 1분 고정 윈도
-const fmt = s => { const m = Math.floor(s / 60), r = s % 60; return `10:0${m}:${String(r).padStart(2, '0')}`; };
+const pad = v => String(v).padStart(2, '0');
+const fmt = s => { const t = 36000 + s; return `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t % 3600 / 60))}:${pad(t % 60)}`; };
 const order = [...events].sort((a, b) => a[2] - b[2]);   // 도착 순서
 let maxTe = -Infinity;
 const counts = {}, closed = new Set(), late = [], rows = [];
@@ -309,7 +310,7 @@ for (const [name, te, tp] of order) {
   for (const k of Object.keys(counts).map(Number).sort((a, b) => a - b)) {
     if (!closed.has(k) && (k + 1) * w <= wm) { closed.add(k); note += (note ? ' / ' : '') + `${fmt(k * w)} 윈도 닫힘 → ${counts[k]}건`; }
   }
-  rows.push([fmt(tp), `${name}(${fmt(te)})`, wm < 0 ? `09:59:${String(60 + wm).padStart(2, '0')}` : fmt(wm), note]);
+  rows.push([fmt(tp), `${name}(${fmt(te)})`, fmt(wm), note]);
 }
 table(rows, ['도착', '이벤트(사건 시간)', '워터마크', '일어난 일']);
 const open = Object.keys(counts).map(Number).filter(k => !closed.has(k));
