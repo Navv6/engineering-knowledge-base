@@ -9,6 +9,7 @@ import { parsePlay, buildPlaySource, renderPlayOut, playResultMatches } from '..
 import { validateVizBlock } from '../src/visualization/schema.js';
 import { MODELS, formatValue } from '../src/visualization/models.js';
 import { TYPE_BY_ID } from '../src/visualization/catalog.js';
+import { tocUnclassified } from '../src/reader.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT = path.join(ROOT, 'content');
@@ -507,6 +508,15 @@ export function validateAll({ graph, roles, articles, profile = { projects: [] }
     // 절 구조(동향 브리프는 별도 규칙)
     const reqSecs = meta.track === 'trends' ? REQUIRED_SECTIONS_TRENDS : meta.track === 'domain' ? REQUIRED_SECTIONS_DOMAIN : REQUIRED_SECTIONS;
     for (const sec of reqSecs) if (!new RegExp(`^## \\d+\\. .*${sec}`, 'm').test(body)) errors.push(`${tag}: 필수 절 누락 "${sec}"`);
+    // 읽기 화면 규칙(2026-12-12 교과서형 개편): 목차 번호 = 본문 절 번호이므로 0부터 빠짐없이. 서재 목록의 한 줄 = 첫 학습 목표
+    const secNums = [...body.matchAll(/^## (\d+)\.\s/gm)].map((m) => Number(m[1]));
+    if (secNums.some((n, i) => n !== i)) errors.push(`${tag}: 절 번호는 0부터 1씩 증가해야 함(목차 번호로 그대로 보임): ${secNums.join(',')}`);
+    const obj0 = Array.isArray(meta.objectives) ? String(meta.objectives[0] || '').trim() : '';
+    if (!Array.isArray(meta.objectives) || meta.objectives.length < 1) errors.push(`${tag}: objectives(학습 목표) 1개 이상 필요`);
+    else if (obj0.length < 15 || obj0.length > 90) errors.push(`${tag}: 첫 학습 목표는 15~90자(서재 목록의 한 줄 설명으로 보임): ${obj0.length}자`);
+    else if (!/[.)]$/.test(obj0) || /TODO/.test(obj0)) errors.push(`${tag}: 첫 학습 목표는 "~할 수 있다."처럼 완결된 한 문장`);
+    const odd = tocUnclassified([...body.matchAll(/^## \d+\.\s*(.+)$/gm)].map((m) => m[1]));
+    if (odd.length) warnings.push(`${tag}: 목차 묶음(시작하며·원리·실험과 풀이·실무와 복습)에 분류되지 않는 절 제목 — 앞 묶음에 붙음: ${odd.join(' / ')}`);
     if (meta.track === 'trends') {
       const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
       if (!isDate(meta.as_of)) errors.push(`${tag}: 동향 브리프에 as_of(기준일, YYYY-MM-DD) 필요`);

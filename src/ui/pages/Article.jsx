@@ -11,6 +11,7 @@ import { KB, TRACK_KO, STAGE_KO, LEVEL_KO, briefStale, notesLinking, loadArticle
 import { store, useLearning, prog, setProgress, SERVER } from '../store-hook.js';
 import { href } from '../router.js';
 import { attachGrades } from '../grading.js';
+import { tocGroups } from '../../reader.js';
 import { reducedMotion, usePrefs, setPrefs, SIZES, LEADINGS } from '../prefs.js';
 import { DiscChip, ArticleDisc, StatusPill, Minutes, PendingPill, BriefBadge, ConceptLink, Seg, artHref } from '../components.jsx';
 
@@ -124,22 +125,6 @@ function MyProgress({ a }) {
 
 /** 목차: 실제 절 번호(00, 01 …)를 그대로 쓰고 성격이 같은 절끼리 묶는다. 접힌 절(현재 단계보다 깊은 절)은 흐리게, 누르면 그 단계로 펼친다 */
 const CRUMB = { foundations: '기초 학문', engineering: '실무 기술', trends: '기술 동향', domain: '도메인 노트' };
-const TOC_GROUPS = [
-  ['시작하며', /한눈에 보기|핵심 요약/],
-  ['원리', /등장 배경|배경과 맥락|직관|정의|원리|무엇이 바뀌었나|확실한 것과 논쟁/],
-  ['실험과 풀이', /직접 해보기|계산|예제|시각화|가정|한계|오해/],
-  ['실무와 복습', /비교|선택|실무|프로젝트|이해 확인|면접|연결|선행·후속|참고/],
-];
-export function tocGroups(toc) {
-  const out = []; let g = 0;
-  for (const t of toc) {
-    const k = TOC_GROUPS.findIndex(([, re], i) => i >= g && re.test(t.text));
-    if (k >= 0) g = k;
-    if (!out.length || out[out.length - 1].label !== TOC_GROUPS[g][0]) out.push({ label: TOC_GROUPS[g][0], items: [] });
-    out[out.length - 1].items.push(t);
-  }
-  return out;
-}
 const nn = (t, i) => String(t.num ?? i).padStart(2, '0');
 
 function Toc({ a, level, active, onGo }) {

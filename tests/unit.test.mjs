@@ -300,3 +300,25 @@ test('카드뉴스 검증: 출처 규칙(공식 1 + 서로 다른 매체 2)·이
   assert.ok(bad((n) => { n.date = '2026-12-13'; }).some((e) => e.includes('늦음')));
   assert.ok(bad((n) => { n.cards[0].range = { from: 1, to: 2, label: 'x' }; }).some((e) => e.includes('누가 낸 수치')));
 });
+
+test('읽기 화면 규칙: 절 번호 연속, 첫 학습 목표(서재 한 줄), 목차 묶음', async () => {
+  const { tocGroups } = await import('../src/reader.js');
+  const content = loadContent();
+  const run = (mut) => { const c = structuredClone(content); mut(c); return validateAll(c).errors; };
+  const pick = (c) => c.articles.find((a) => a.meta.id === 'STAT-INF-001');
+  assert.ok(run((c) => { const a = pick(c); a.body = a.body.replace(/^## 3\. /m, '## 4. '); }).some((e) => e.startsWith('STAT-INF-001') && e.includes('절 번호')));
+  assert.ok(run((c) => { pick(c).meta.objectives = []; }).some((e) => e.startsWith('STAT-INF-001') && e.includes('objectives')));
+  assert.ok(run((c) => { pick(c).meta.objectives[0] = '신뢰구간'; }).some((e) => e.includes('15~90자')));
+  assert.ok(run((c) => { pick(c).meta.objectives[0] = '표본으로 모집단을 추정하는 원리를 이해하고 설명하기 위해'; }).some((e) => e.includes('완결된 한 문장')));
+  // 공개된 모든 글: 첫 묶음은 "시작하며"(00·01), 묶음 3개 이상, 묶음 순서는 앞으로만
+  const order = ['시작하며', '원리', '실험과 풀이', '실무와 복습'];
+  for (const a of content.articles.filter((x) => x.meta.status === 'published')) {
+    const toc = [...a.body.matchAll(/^## \d+\.\s*(.+)$/gm)].map((m) => ({ text: m[1] }));
+    const g = tocGroups(toc);
+    assert.equal(g[0].label, '시작하며', a.meta.id);
+    assert.equal(g[0].items.length, 2, a.meta.id);
+    assert.ok(g.length >= 3, `${a.meta.id} 묶음 ${g.length}개`);
+    const idx = g.map((x) => order.indexOf(x.label));
+    assert.deepEqual(idx, [...idx].sort((x, y) => x - y), a.meta.id);
+  }
+});
