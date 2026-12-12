@@ -1,0 +1,18 @@
+{
+  "run_id": "2026-12-12T0000",
+  "agent": "gpt",
+  "mode": "upgrade",
+  "started_at": "2026-12-11T14:57:09Z",
+  "finished_at": "2026-12-11T15:00:18Z",
+  "status": "success",
+  "created": [],
+  "upgraded": [
+    "ECON-ACC-001"
+  ],
+  "drafts": [],
+  "concepts_added": [],
+  "reviews_opened": [],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "회계 기초 v2. 전표·일부 수금·재고 동시 사례 검산, DeepVi 확인 사실 대조, 공식 원문 및 교재 확인. 본문 9194자, 쉬운 설명 619자, 배경 1005자, 출처 4건(교재 1), 단위 시험 60건."
+}
