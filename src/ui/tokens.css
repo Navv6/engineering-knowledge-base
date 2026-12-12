@@ -1,28 +1,30 @@
-/* Curio 디자인 토큰(NAVV6 디자인 원칙 v1.1: 역할 이름 토큰). 방향: 오래 쓴 서재 — 따뜻한 종이 바탕, 잉크 청록 강조, 책갈피 붉은 끈.
+/* Curio 디자인 토큰(NAVV6 디자인 원칙 v2.0 "Quiet Presence": 역할 이름 토큰).
+   방향(docs/PROJECT_DIRECTION.md): 모노크롬 중립색 + 선명한 코발트 한 가지. 분야 색은 데이터(책등·지도)에만, 상태색과 브랜드색은 분리.
+   작은 라운드(4·8px), 얇은 선, 그림자는 떠 있는 층(팔레트·미리보기)에만.
    아래쪽 "이전 이름 별칭"은 본문·시각화 코드(viz.js, content.css)가 쓰는 변수 이름을 역할 토큰에 연결한다. */
 :root {
-  --bg-canvas: #f4f1ea;
-  --surface-base: #fbf9f4;
+  --bg-canvas: #fbfbfc;
+  --surface-base: #f5f6f8;
   --surface-raised: #ffffff;
-  --surface-sunken: #ebe6dc;
-  --surface-shelf: #e4dccd;
-  --shelf-edge: #c9bca5;
-  --text-primary: #1d1b18;
-  --text-secondary: #5b554c;
-  --text-tertiary: #7a7368;
-  --border-subtle: #ddd5c7;
-  --border-strong: #bdb3a3;
-  --accent-primary: #1e5a7a;
-  --accent-soft: #d6e5ec;
+  --surface-sunken: #eef0f3;
+  --surface-shelf: #f3f4f7;
+  --shelf-edge: #c9ced8;
+  --text-primary: #121821;
+  --text-secondary: #4f5d6b;
+  --text-tertiary: #66727f;
+  --border-subtle: #e1e5eb;
+  --border-strong: #c3cad4;
+  --accent-primary: #1d3fd8;
+  --accent-soft: #e8ecff;
   --accent-on: #ffffff;
-  --ribbon: #c8443a;
-  --ribbon-soft: #f6dcd8;
-  --status-success: #2f7a4a;
-  --status-warning: #8f5d00;
-  --status-danger: #b2362b;
-  --focus-ring: #1e5a7a;
-  --shadow-raised: 0 1px 2px rgba(40, 30, 10, .06), 0 6px 18px rgba(40, 30, 10, .07);
-  --shadow-float: 0 12px 40px rgba(30, 20, 5, .22);
+  --ribbon: #d0342c;
+  --ribbon-soft: #fbe3e1;
+  --status-success: #0f7a43;
+  --status-warning: #9a5b00;
+  --status-danger: #c2261d;
+  --focus-ring: #1d3fd8;
+  --shadow-raised: 0 1px 2px rgba(18, 24, 33, .05);
+  --shadow-float: 0 12px 36px rgba(18, 24, 33, .16);
 
   /* 글꼴 역할(설정 → 화면에서 바꿈). 기본은 시스템 글꼴 */
   --font-system: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
@@ -33,9 +35,9 @@
   --font-mono: var(--font-system-mono);
   --body-leading: 1.8;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --container: 1440px;
   --gutter: clamp(16px, 3vw, 40px);
   --topbar-h: 60px;
@@ -50,11 +52,11 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg-canvas: #14161a; --surface-base: #1a1d22; --surface-raised: #21252b; --surface-sunken: #101215; --surface-shelf: #262219; --shelf-edge: #3a3326;
-    --text-primary: #ebe7df; --text-secondary: #aaa398; --text-tertiary: #8b857b; --border-subtle: #2f343b; --border-strong: #454b54;
-    --accent-primary: #7cc0e0; --accent-soft: #1b3644; --accent-on: #06222e; --ribbon: #e8705f; --ribbon-soft: #3d2320;
-    --status-success: #62c48d; --status-warning: #e0b04f; --status-danger: #f07a6e; --focus-ring: #7cc0e0;
-    --shadow-raised: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3); --shadow-float: 0 12px 40px rgba(0, 0, 0, .6);
+    --bg-canvas: #0b0f17; --surface-base: #10151f; --surface-raised: #141a26; --surface-sunken: #0a0d14; --surface-shelf: #121826; --shelf-edge: #3a4658;
+    --text-primary: #e6ebf2; --text-secondary: #9aa8b6; --text-tertiary: #8593a3; --border-subtle: #232c3b; --border-strong: #3a4658;
+    --accent-primary: #8ea2ff; --accent-soft: #1b2552; --accent-on: #0b0f17; --ribbon: #ff7a6e; --ribbon-soft: #3a1714;
+    --status-success: #4fd18c; --status-warning: #f2b84b; --status-danger: #ff7a6e; --focus-ring: #8ea2ff;
+    --shadow-raised: 0 1px 2px rgba(0, 0, 0, .4); --shadow-float: 0 12px 40px rgba(0, 0, 0, .6);
     --c1: #9aaab6; --c2: #5aa9e6; --c3: #5cc28a; --c4: #e8a54a; --c5: #e57a9c; --c6: #a58cf0;
     --d-cs: #5c9ee6; --d-math: #a688ec; --d-stat: #ec9a52; --d-se: #6fbf7e; --d-de: #3fc1c1; --d-ai: #ee7798; --d-ke: #c8ab62; --d-or: #7e8cf0; --d-ops: #93a4b4; --d-pe: #d77cbc; --d-me: #e08a63; --d-int: #4fb3dc; --d-sec: #e57373; --d-ind: #a8b84e; --d-econ: #5cc49e; --d-mgt: #b58ed6; --d-acc: #d29a62; --d-hum: #9aa6b4; --d-med: #ef7fae;
     --node: #3c4f5c;
@@ -62,11 +64,11 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg-canvas: #14161a; --surface-base: #1a1d22; --surface-raised: #21252b; --surface-sunken: #101215; --surface-shelf: #262219; --shelf-edge: #3a3326;
-  --text-primary: #ebe7df; --text-secondary: #aaa398; --text-tertiary: #8b857b; --border-subtle: #2f343b; --border-strong: #454b54;
-  --accent-primary: #7cc0e0; --accent-soft: #1b3644; --accent-on: #06222e; --ribbon: #e8705f; --ribbon-soft: #3d2320;
-  --status-success: #62c48d; --status-warning: #e0b04f; --status-danger: #f07a6e; --focus-ring: #7cc0e0;
-  --shadow-raised: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3); --shadow-float: 0 12px 40px rgba(0, 0, 0, .6);
+  --bg-canvas: #0b0f17; --surface-base: #10151f; --surface-raised: #141a26; --surface-sunken: #0a0d14; --surface-shelf: #121826; --shelf-edge: #3a4658;
+    --text-primary: #e6ebf2; --text-secondary: #9aa8b6; --text-tertiary: #8593a3; --border-subtle: #232c3b; --border-strong: #3a4658;
+    --accent-primary: #8ea2ff; --accent-soft: #1b2552; --accent-on: #0b0f17; --ribbon: #ff7a6e; --ribbon-soft: #3a1714;
+    --status-success: #4fd18c; --status-warning: #f2b84b; --status-danger: #ff7a6e; --focus-ring: #8ea2ff;
+    --shadow-raised: 0 1px 2px rgba(0, 0, 0, .4); --shadow-float: 0 12px 40px rgba(0, 0, 0, .6);
   --c1: #9aaab6; --c2: #5aa9e6; --c3: #5cc28a; --c4: #e8a54a; --c5: #e57a9c; --c6: #a58cf0;
   --d-cs: #5c9ee6; --d-math: #a688ec; --d-stat: #ec9a52; --d-se: #6fbf7e; --d-de: #3fc1c1; --d-ai: #ee7798; --d-ke: #c8ab62; --d-or: #7e8cf0; --d-ops: #93a4b4; --d-pe: #d77cbc; --d-me: #e08a63; --d-int: #4fb3dc; --d-sec: #e57373; --d-ind: #a8b84e; --d-econ: #5cc49e; --d-mgt: #b58ed6; --d-acc: #d29a62; --d-hum: #9aa6b4; --d-med: #ef7fae;
   --node: #3c4f5c;

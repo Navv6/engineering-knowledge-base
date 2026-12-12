@@ -10,8 +10,9 @@ export const artHref = (id) => href(`/a/${id}`);
 export function DiscChip({ d }) {
   return <span className="chip disc" style={{ '--dc': `var(${DISCIPLINE_COLOR[d]})` }}>{KB.disciplines[d]?.ko || d}</span>;
 }
+const GLYPH = { unread: '○', reading: '◐', understood: '●', review: '↻' };
 export function StatusPill({ st }) {
-  return <span className={`pill st-${st}`}>{STATUS[st]?.ko || st}</span>;
+  return <span className={`pill st-${st}`}><span className="glyph" aria-hidden="true">{GLYPH[st] || '○'}</span>{STATUS[st]?.ko || st}</span>;
 }
 export const Minutes = ({ a }) => <span className="chip mono">{a.reading_minutes}분</span>;
 export function PendingPill({ a }) {

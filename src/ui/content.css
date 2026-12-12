@@ -4,16 +4,20 @@
 .eyebrow { font-size: .76rem; color: var(--muted); letter-spacing: .04em; margin: 0 0 .4rem; }
 .lede { color: var(--muted); font-size: 1.02rem; margin: .3rem 0 0; }
 .empty { color: var(--muted); border: 1px dashed var(--line); border-radius: var(--r); padding: 14px 16px; background: var(--surface); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: .5rem 0; }
-.chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: .76rem; color: var(--muted); background: var(--surface); white-space: nowrap; }
-.chip.disc { border-color: var(--dc); color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: .5rem 0; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; font-size: .8rem; color: var(--muted); background: none; white-space: nowrap; }
+.chip.transfer, .chip.note-shelf-badge { border: 1px solid var(--line); border-radius: var(--r); padding: 0 6px; }
+.chip.disc { color: var(--ink); font-weight: 500; }
 .chip.disc::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dc); }
 .chip.req-required { border-color: var(--bad); } .chip.req-preferred { border-color: var(--warn); }
-.pill { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: .74rem; font-weight: 500; border: 1px solid transparent; white-space: nowrap; }
-.pill.st-unread { background: var(--surface-2); color: var(--muted); }
-.pill.st-reading { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
-.pill.st-understood { color: var(--ok); border-color: var(--ok); }
-.pill.st-review { color: var(--warn); border-color: var(--warn); }
+/* 상태: 알약 대신 기호 + 글자(Status Glyph). 색만으로 구분하지 않는다 */
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: var(--r); font-size: .78rem; font-weight: 500; border: 1px solid transparent; white-space: nowrap; }
+.pill[class*="st-"] { padding: 0; border: 0; }
+.pill .glyph { font-size: .9em; line-height: 1; }
+.pill.st-unread { color: var(--muted); }
+.pill.st-reading { color: var(--accent); }
+.pill.st-understood { color: var(--ok); }
+.pill.st-review { color: var(--warn); }
 .pill.ok { color: var(--ok); border-color: var(--ok); } .pill.warn { color: var(--warn); border-color: var(--warn); } .pill.ghost { color: var(--muted); border-color: var(--line); }
 .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--r); border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer; text-decoration: none; }
 .btn:hover { filter: brightness(1.07); }

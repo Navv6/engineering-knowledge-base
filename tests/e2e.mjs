@@ -56,7 +56,7 @@ if (process.env.TRACE) {
 }
 const { ctx, page, errors } = await newPage(browser);
 
-await check('첫 화면(오늘): 오늘 꺼낼 책 두 권, 서재 선반에 모든 책, 브랜드·아이콘', async () => {
+await check('첫 화면(오늘): 오늘 꺼낼 책 두 권, 개념 띠(공개·준비 중), 펼친 서가, 브랜드·아이콘', async () => {
   await page.goto(BASE);
   assert((await page.title()).includes('Curio'), `제목 ${await page.title()}`);
   for (const sel of ['link[rel="icon"]', 'link[rel="apple-touch-icon"]']) {
@@ -66,9 +66,20 @@ await check('첫 화면(오늘): 오늘 꺼낼 책 두 권, 서재 선반에 모
   await page.evaluate(() => window.__ekb.store.update((st) => { st.settings.reading_level = 3; })); // 아래 상세 검사는 심화 단계(전체 절) 기준
   await page.waitForSelector('h1:has-text("오늘 꺼낼 책")');
   assert((await page.$$('.today-book')).length >= 2, '오늘 꺼낼 책 부족');
-  const nArt = await page.evaluate(() => window.__ekb.KB.ARTICLES.length);
-  assert((await page.$$('.spine')).length === nArt, `선반 책 ${(await page.$$('.spine')).length} ≠ ${nArt}`);
-  assert((await page.$$('.spine.today')).length >= 2, '오늘 꺼낼 책 표시 없음');
+  // 개념 띠: 개념마다 책등 하나, 채운 책등 = 공개된 글이 있는 개념, 윤곽 = 준비 중
+  const [nCon, nPubCon, nDisc] = await page.evaluate(() => { const K = window.__ekb.KB; return [K.concepts.length, Object.keys(K.ART_BY_CONCEPT).length, Object.keys(K.disciplines).length]; });
+  assert((await page.$$('.cs-spine')).length === nCon, `개념 띠 ${(await page.$$('.cs-spine')).length} ≠ ${nCon}`);
+  assert((await page.$$('.cs-spine:not(.plan)')).length === nPubCon, `공개 책등 ${(await page.$$('.cs-spine:not(.plan)')).length} ≠ ${nPubCon}`);
+  assert((await page.$$('.cs-group')).length === nDisc, '분야 칸 수');
+  assert((await page.$$('.cs-spine.today')).length >= 2, '오늘 꺼낼 책 표시 없음');
+  // 펼친 서가: 고른 분야의 책만, 공개된 글은 링크·준비 중은 윤곽
+  const open = await page.getAttribute('.cs-group[aria-pressed="true"]', 'data-disc');
+  const [nOpenArt, nOpenCon] = await page.evaluate((d) => { const K = window.__ekb.KB; const cs = K.concepts.filter((c) => c.discipline === d); return [cs.reduce((n, c) => n + (K.ART_BY_CONCEPT[c.id] || []).length, 0), cs.filter((c) => !K.ART_BY_CONCEPT[c.id]).length]; }, open);
+  assert((await page.$$('.open-shelf a.spine')).length === nOpenArt, `${open} 서가 책 수`);
+  assert((await page.$$('.open-shelf .spine.plan')).length === nOpenCon, `${open} 서가 준비 중 수`);
+  await page.click('.cs-group[data-disc="ACC"]');
+  await page.waitForSelector('.open-shelf[data-shelf="ACC"]');
+  assert((await page.$$('.open-shelf .spine.plan')).length > 0 && (await page.$$('.open-shelf .spine.plan[href]')).length === 0, '준비 중 책이 링크로 표시됨');
   await shot(page, '01-home');
 });
 
@@ -92,12 +103,16 @@ await check('예전 주소를 새 주소로 바꿔 준다(#a-ID, #today, #founda
 
 await check('서재에서 책 꺼내기: 책을 누르면 글이 열리고 표지가 보임, 책갈피 끈 표시', async () => {
   await page.goto(BASE);
+  await page.click('.cs-group[data-disc="MATH"]');
   await page.click('.spine[data-id="MATH-CALC-001"]');
   await page.waitForFunction(() => location.hash === '#/a/MATH-CALC-001');
   await page.waitForSelector('.book-cover');
   assert((await page.textContent('main h1')) === '미분과 경사하강법', await page.textContent('main h1'));
   await page.evaluate(() => window.__ekb.store.update((s) => { s.progress['MATH-CALC-001'] = { ...(s.progress['MATH-CALC-001'] || {}), bookmarked: true, status: 'unread' }; }));
   await page.goto(BASE);
+  await page.waitForSelector('.cs-group[data-disc="MATH"]');
+  assert(await page.locator('.cs-group[data-disc="MATH"] .cs-spine[data-ribbon="bookmark"]').count() === 1, '개념 띠에 책갈피 끈 없음');
+  await page.click('.cs-group[data-disc="MATH"]');
   assert((await page.getAttribute('.spine[data-id="MATH-CALC-001"]', 'data-ribbon')) === 'bookmark', '책갈피 끈 없음');
   assert((await page.textContent('.bookmarks')).includes('미분과 경사하강법'), '책갈피 목록에 없음');
   await page.evaluate(() => window.__ekb.store.update((s) => { delete s.progress['MATH-CALC-001']; }));
@@ -683,7 +698,7 @@ await check('모바일 320px: 엔진 블록 가로 넘침 없음·컨트롤 표�
 });
 await check('다크 모드 토큰 적용', async () => {
   const bg = await mobile.page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  assert(bg === 'rgb(20, 22, 26)', bg);
+  assert(bg === 'rgb(11, 15, 23)', bg);
 });
 await check('모바일 콘솔 오류 없음', async () => { assert(mobile.errors.length === 0, mobile.errors.join(' | ')); });
 await mobile.ctx.close();
