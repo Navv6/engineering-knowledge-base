@@ -680,3 +680,30 @@ details.qa > :not(summary) { font-family: var(--font-body); }
 .library .ladder-stage li { margin: 4px 0; line-height: 1.45; }
 .library .ladder-stage li .mono { display: none; }
 @media (max-width: 760px) { .library .ladder-stages { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- 다른 화면을 같은 시각 언어로 (2026-12-12 검토) ---------- */
+/* 페이지 제목: 서재와 같은 크기 */
+.page-head h1 { font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem); margin: 8px 0 0; }
+.page-head .lede { margin-top: .6rem; }
+/* 문항 목록: 상자 대신 얇은 선 행, 펼침 표시는 행 안쪽 */
+.qa-list details.qa { border: 0; border-bottom: 1px solid var(--border-subtle); border-radius: 0; background: none; margin: 0; padding: 0 4px; }
+.qa-list details.qa:first-of-type { border-top: 1px solid var(--border-strong); }
+.qa-list details.qa > summary { list-style: none; display: block; position: relative; padding: 14px 0 14px 24px; }
+.qa-list details.qa > summary::-webkit-details-marker { display: none; }
+.qa-list details.qa > summary::before { content: ""; position: absolute; left: 4px; top: calc(14px + .5em); width: 7px; height: 7px; border-right: 1.5px solid var(--text-secondary); border-bottom: 1.5px solid var(--text-secondary); transform: rotate(-45deg); transition: transform .15s; }
+.qa-list details.qa[open] > summary::before { transform: rotate(45deg); }
+.qa-list details.qa[open] > summary { border-bottom: 0; }
+.qa-list details.qa > :not(summary) { margin-left: 24px; }
+.qa-list details.qa.picked { box-shadow: inset 3px 0 0 var(--accent-primary); border-color: var(--border-subtle); }
+.review-item { background: none; border: 0; border-bottom: 1px solid var(--border-subtle); border-radius: 0; padding: 4px 4px; margin: 0; }
+/* 지도 분야: 상자 대신 선 행 */
+.atlas-grid { gap: 0 32px; }
+.atlas-tile { background: none; border: 0; border-bottom: 1px solid var(--border-subtle); border-radius: 0; padding: 14px 4px; }
+.atlas-tile:hover { background: color-mix(in srgb, var(--surface-sunken) 60%, transparent); border-color: var(--border-subtle); }
+.atlas-group h2 { padding-bottom: 8px; border-bottom: 1px solid var(--border-strong); }
+/* 나: 패널 상자 대신 위쪽 선 */
+.me-grid { gap: 16px 32px; }
+.me-grid > .panel { background: none; border: 0; border-top: 1px solid var(--border-strong); border-radius: 0; padding: 14px 0 0; }
+/* 좁은 화면에서 파일 선택이 화면 밖으로 밀리지 않게 */
+.row .inline { max-width: 100%; flex-wrap: wrap; }
+.row input[type="file"] { max-width: 100%; }

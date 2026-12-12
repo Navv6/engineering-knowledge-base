@@ -71,7 +71,7 @@ export function Review({ tab }) {
   const t = ['questions', 'weekly'].includes(tab) ? tab : '';
   return <div className="review-page">
     <PageHead title="복습" lede={t === '' ? `채점한 문항은 ${SRS_INTERVALS.join('·')}일 간격으로 다시 나옵니다. 먼저 떠올려 보고 정답을 펼친 뒤 스스로 채점하세요.` : null} />
-    <Tabs label="복습 방식" current={t} items={[['', '오늘 복습', '/review', dueN], ['questions', '문항 전체(Interview)', '/review/questions', KB.questionCount], ['weekly', '주간 복습', '/review/weekly']]} />
+    <Tabs label="복습 방식" current={t} items={[['', '오늘 복습', '/review', dueN], ['questions', '문항 전체', '/review/questions', KB.questionCount], ['weekly', '주간 복습', '/review/weekly']]} />
     {t === 'weekly' ? <Weekly /> : <Questions key={t} dueOnly={t === ''} />}
   </div>;
 }

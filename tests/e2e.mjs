@@ -529,6 +529,9 @@ await check('Interview: 전체 문항 표시, 유형 필터, 답 접힘', async 
   await page.goto(`${BASE}#/review/questions`);
   await page.waitForSelector('#iv-list details');
   const nQ = await page.evaluate(() => window.__ekb.KB.questions.length);
+  // 접힌 문항 한 줄은 낮아야 한다(펼침 표시·유형·질문이 한 줄 흐름. 예전에 질문이 18px 열로 밀려 958px가 된 적 있음)
+  const sumH = await page.$eval('#iv-list details summary', (e) => e.getBoundingClientRect().height);
+  assert(sumH < 120, `접힌 문항 높이 ${sumH}px`);
   assert((await page.$$('#iv-list details')).length === nQ, '문항 수');
   await page.selectOption('#iv-type', 'applied');
   const n = (await page.$$('#iv-list details')).length;

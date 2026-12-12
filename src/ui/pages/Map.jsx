@@ -49,12 +49,12 @@ function ExploreDetail({ id, onPick, stc }) {
   const Pick = ({ cid }) => <button type="button" className="linkish" data-cid={cid} onClick={() => onPick(cid)}>{KB.CON[cid]?.title_ko || cid}</button>;
   const Chips = ({ ids }) => (ids.length ? ids.map((x, i) => <span key={x}>{i ? ' · ' : ''}<Pick cid={x} /></span>) : <span className="muted">없음</span>);
   return <>
-    <p className="eyebrow"><DiscChip d={c.discipline} /> <span className="muted small">단계 {KB.DEPTH[id]}</span></p>
+    <p className="eyebrow"><DiscChip d={c.discipline} /> <span className="muted small">{(KB.DEPTH[id] || 0) + 1}단계</span></p>
     <h2>{c.title_ko}</h2><p className="en">{c.title_en}</p>
     {a ? <p><StatusPill st={stc[id]} /> <a className="btn small" href={artHref(a.id)}>책 펼치기</a></p> : <p className="muted">책 준비 중{c.planned_article ? ` (${c.planned_article})` : ''}</p>}
     <h3>학습 경로 <small className="muted">{path.length ? `선행 ${path.length}개 · 책 ${pathArts.length}권 중 ${doneN}권 이해` : '선행 개념 없음, 바로 읽을 수 있습니다'}</small></h3>
     {nextUp ? <p className="small">다음에 읽을 것: <a href={artHref(KB.FIRST_ART[nextUp].id)}>{KB.CON[nextUp].title_ko}</a></p> : null}
-    {path.length ? <ol className="ex-path">{path.map((x) => <li key={x} className={stc[x] === 'understood' ? 'done' : ''}><Pick cid={x} /> {KB.FIRST_ART[x] ? <StatusPill st={stc[x]} /> : <span className="pill ghost">준비 중</span>} <small className="muted">단계 {KB.DEPTH[x]}</small></li>)}<li className="here"><b>{c.title_ko}</b></li></ol> : null}
+    {path.length ? <ol className="ex-path">{path.map((x) => <li key={x} className={stc[x] === 'understood' ? 'done' : ''}><Pick cid={x} /> {KB.FIRST_ART[x] ? <StatusPill st={stc[x]} /> : <span className="pill ghost">준비 중</span>} <small className="muted">{(KB.DEPTH[x] || 0) + 1}단계</small></li>)}<li className="here"><b>{c.title_ko}</b></li></ol> : null}
     <dl className="kv"><dt>바로 위 선행</dt><dd><Chips ids={nb.prerequisites} /></dd><dt>다음에 배울 개념</dt><dd><Chips ids={nb.next} /></dd><dt>응용</dt><dd><Chips ids={nb.applications} /></dd><dt>관련</dt><dd><Chips ids={[...nb.related, ...nb.appliedFrom]} /></dd></dl>
   </>;
 }
@@ -98,7 +98,7 @@ function Explore() {
 export function MapPage({ mode }) {
   const m = mode === 'concepts' ? 'concepts' : '';
   return <div className="map-page">
-    <PageHead title="지도" lede={m ? `개념 ${KB.concepts.length}개를 분야별로 묶었습니다. 개념을 고르면 그 개념까지 가는 학습 경로(먼저 알아야 할 개념을 배울 순서)와 다음 개념을 보여 줍니다. 단계는 선행 깊이(0 = 선행 개념 없음)입니다.` : '분야마다 얼마나 읽었는지 한눈에 봅니다. 분야를 고르면 입문부터 전문가 수준까지 이어지는 노선을 따라갈 수 있습니다.'} />
+    <PageHead title="지도" lede={m ? `개념 ${KB.concepts.length}개를 분야별로 묶었습니다. 개념을 고르면 그 개념까지 가는 학습 경로(먼저 알아야 할 개념을 배울 순서)와 다음 개념을 보여 줍니다. 단계는 먼저 알아야 할 개념의 깊이입니다(1단계 = 선행 개념 없음, 서재의 기초 학문 단계와 같음).` : '분야마다 얼마나 읽었는지 한눈에 봅니다. 분야를 고르면 입문부터 전문가 수준까지 이어지는 노선을 따라갈 수 있습니다.'} />
     <Tabs label="지도 보기 방식" current={m} items={[['', '분야', '/map'], ['concepts', '개념 탐색', '/map/concepts']]} />
     {m ? <Explore /> : <Atlas />}
   </div>;
