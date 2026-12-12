@@ -20,13 +20,16 @@ const NAV = [
 ];
 const Icon = ({ d }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 
+/** 로고: 파비콘(public/favicon.svg)과 같은 그림, 같은 색. 테마와 관계없이 고정 */
 export function BrandMark({ size = 30 }) {
-  return <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-    <rect width="64" height="64" rx="14" fill="var(--accent-primary)" />
-    <rect x="14" y="14" width="10" height="38" rx="2" fill="var(--bg-canvas)" />
-    <rect x="27" y="18" width="10" height="34" rx="2" fill="var(--bg-canvas)" opacity=".8" />
-    <rect x="40" y="12" width="10" height="40" rx="2" fill="var(--bg-canvas)" transform="rotate(8 45 32)" />
-    <path d="M30 10v16l3-3 3 3V10z" fill="var(--ribbon)" />
+  return <svg className="brand-mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" fill="#1d3fd8" />
+    <g transform="translate(4.8 4.8) scale(.85)">
+      <rect x="14" y="14" width="10" height="38" rx="2" fill="#fff" />
+      <rect x="27" y="18" width="10" height="34" rx="2" fill="#fff" opacity=".8" />
+      <rect x="40" y="12" width="10" height="40" rx="2" fill="#fff" transform="rotate(8 45 32)" />
+      <path d="M30 10v16l3-3 3 3V10z" fill="#d0342c" />
+    </g>
   </svg>;
 }
 
