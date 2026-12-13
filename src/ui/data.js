@@ -39,6 +39,9 @@ export async function loadIndex() {
   KB.DOMAIN_DISC = KB.DISC_ORDER.filter((d) => raw.disciplines[d].group === 'domain');
   KB.NOTES = ARTICLES.filter((a) => a.track === 'domain').sort((a, b) => b.updated_at.localeCompare(a.updated_at) || a.id.localeCompare(b.id));
   KB.NEWS = raw.news || [];
+  // 질문 답변(ADR-011): 답한 질문(최근 순)과 서버 질문 ID → 답 ID | 'declined'
+  KB.ANSWERS = raw.answers || [];
+  KB.ANSWERED_REFS = raw.answeredRefs || {};
   KB.BRIEFS = ARTICLES.filter((a) => a.track === 'trends').sort((a, b) => (b.as_of || '').localeCompare(a.as_of || ''));
   // 본문 검색 평문을 불러오기 전에는 요약문으로 검색한다(제목·별칭·태그 검색은 그대로 정확)
   KB.INDEX = buildSearchIndex(ARTICLES.map((a) => ({ ...a, plain: a.summaryText || '' })), KB.CON);

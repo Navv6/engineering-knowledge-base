@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as core from '../src/core.js';
-import { detectCycles, protectMath, renderArticleBody, validateAll, loadContent, planDomainNext, validateNews } from '../scripts/lib.mjs';
+import { detectCycles, protectMath, renderArticleBody, validateAll, loadContent, planDomainNext, validateNews, validateAnswers } from '../scripts/lib.mjs';
 
 test('IR 지표: 설명집 6장 예제 값과 일치', () => {
   const m = core.irMetrics(['d3', 'd2', 'd8', 'd5', 'd1'], ['d2', 'd5', 'd7'], 5);
@@ -265,6 +265,33 @@ test('카드뉴스 검증: 출처 규칙(공식 1 + 서로 다른 매체 2)·이
   assert.ok(bad((n) => { n.id = 'other'; }).some((e) => e.includes('파일 이름')));
   assert.ok(bad((n) => { n.date = '2026-12-13'; }).some((e) => e.includes('늦음')));
   assert.ok(bad((n) => { n.cards[0].range = { from: 1, to: 2, label: 'x' }; }).some((e) => e.includes('누가 낸 수치')));
+});
+
+test('질문 답변 검증(ADR-011): 답한 질문의 형식, 거절은 원문 없이, 독자 질문은 서버 ID 필요', () => {
+  const pub = new Set(['STAT-BAYES-001']);
+  const ok = { file: '2026-12-12-x.json', id: '2026-12-12-x', status: 'answered', origin: 'reader', question_ref: 'q_abcdef123456', question: '검사에서 양성이면 정말 병일까?', asked_at: '2026-12-11', answered_at: '2026-12-12',
+    short: '꼭 그렇지는 않습니다. 병이 드물수록 틀린 양성이 진짜 양성보다 많아질 수 있어 흔한 정도를 함께 봐야 합니다.',
+    sections: [{ label: '원리', title: '사전 확률', points: ['a'] }, { label: '흔한 오해', title: '정확도', points: ['b'], caution: true }], article: 'STAT-BAYES-001', also: [] };
+  assert.deepEqual(validateAnswers([ok], pub), []);
+  const bad = (mut) => { const n = structuredClone(ok); mut(n); return validateAnswers([n], pub); };
+  assert.ok(bad((n) => { delete n.question_ref; }).some((e) => e.includes('question_ref')));
+  assert.ok(bad((n) => { n.origin = 'curio'; }).some((e) => e.includes('question_ref를 넣지 않음')));
+  assert.ok(bad((n) => { n.short = '짧다'; }).some((e) => e.includes('40~300자')));
+  assert.ok(bad((n) => { n.sections = [n.sections[0]]; }).some((e) => e.includes('2~4절')));
+  assert.ok(bad((n) => { n.sections[0].label = '잡담'; }).some((e) => e.includes('label')));
+  assert.ok(bad((n) => { n.article = 'NOPE-001'; }).some((e) => e.includes('공개된 설명집이 아님')));
+  assert.ok(bad((n) => { n.article = null; }).some((e) => e.includes('next_topic')));
+  assert.deepEqual(bad((n) => { n.article = null; n.next_topic = '기압과 귀'; }), []);
+  assert.ok(bad((n) => { n.answered_at = '2026-12-13'; }).some((e) => e.includes('파일 이름 날짜')));
+  assert.ok(bad((n) => { n.asked_at = '2026-12-13'; }).some((e) => e.includes('늦음')));
+  const dec = { file: '2026-12-12-y.json', id: '2026-12-12-y', status: 'declined', origin: 'reader', question_ref: 'q_zzzzzz123456', decline_reason: 'off_topic', answered_at: '2026-12-12' };
+  assert.deepEqual(validateAnswers([dec], pub), []);
+  assert.ok(validateAnswers([{ ...dec, question: '원문' }], pub).some((e) => e.includes('비공개')));
+  assert.ok(validateAnswers([{ ...dec, decline_reason: 'meh' }], pub).some((e) => e.includes('decline_reason')));
+  assert.ok(validateAnswers([ok, { ...dec, question_ref: ok.question_ref }], pub).some((e) => e.includes('중복')));
+  // 저장소의 실제 답변은 모두 통과
+  const content = loadContent();
+  assert.deepEqual(validateAnswers(content.answers, new Set(content.articles.filter((a) => a.meta.status === 'published').map((a) => a.meta.id))), []);
 });
 
 test('읽기 화면 규칙: 절 번호 연속, 첫 학습 목표(서재 한 줄), 목차 묶음', async () => {

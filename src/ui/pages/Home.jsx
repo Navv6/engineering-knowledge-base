@@ -76,11 +76,10 @@ export function Home() {
         <p className="muted">매일 아침 짧은 답과 자세한 설명을 달고, 더 깊이 읽을 설명집으로 이어 드립니다.</p>
       </div>
       <AskForm compact />
-      <div className="ask-recent">
+      {answered().length ? <div className="ask-recent">
         <div className="row-group-h"><h3>최근 답변</h3><a className="small" href={href('/ask')}>질문 전체 보기</a></div>
         <ol className="rows">{answered().slice(0, 3).map((x) => <AskRow key={x.id} x={x} />)}</ol>
-        <p className="ask-mock small">시안: 질문과 답은 화면 구성을 보여 주기 위한 예시입니다.</p>
-      </div>
+      </div> : null}
     </section>
     {active ? <p className="home-progress small"><span>이해 완료 <b>{done}</b>편</span>{dueN ? <a className="due" href={href('/review')}>오늘 복습 <b>{dueN}</b>문항</a> : <span>오늘 복습 <b>0</b>문항</span>}{reading ? <a className="resume" href={artHref(reading.id)}>이어 읽기 · {reading.title} →</a> : null}</p> : null}
   </div>;

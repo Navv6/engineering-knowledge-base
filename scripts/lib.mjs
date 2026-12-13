@@ -288,7 +288,70 @@ export function loadContent() {
   const news = fs.existsSync(ndir) ? fs.readdirSync(ndir).filter((f) => f.endsWith('.json')).sort().map((f) => {
     try { return { file: f, ...JSON.parse(fs.readFileSync(path.join(ndir, f), 'utf8')) }; } catch (e) { return { file: f, parseError: e.message }; }
   }) : [];
-  return { graph, articles, profile, reviews, news };
+  const adir = path.join(CONTENT, 'answers');
+  const answers = fs.existsSync(adir) ? fs.readdirSync(adir).filter((f) => f.endsWith('.json')).sort().map((f) => {
+    try { return { file: f, ...JSON.parse(fs.readFileSync(path.join(adir, f), 'utf8')) }; } catch (e) { return { file: f, parseError: e.message }; }
+  }) : [];
+  return { graph, articles, profile, reviews, news, answers };
+}
+
+/**
+ * 질문 답변(content/answers/*.json, ADR-011) 검증.
+ *  - 파일 이름 = id = <답한 날짜 YYYY-MM-DD>-<영문소문자-슬러그>
+ *  - status answered: 질문·짧은 답·상세(원리·예시·흔한 오해 등 2~4절)·설명집 바로가기(공개된 ID 또는 null + next_topic)
+ *  - status declined: 일상의 호기심이 아니거나 답할 수 없는 질문. 질문 원문은 저장소에 남기지 않는다(question_ref와 사유만).
+ *  - origin reader(독자가 보낸 질문)는 question_ref(서버 질문 ID) 필수, curio(Curio가 고른 질문)는 없음
+ */
+export const ANSWER_LABELS = ['원리', '예시', '흔한 오해', '더 알아보기'];
+export const DECLINE_REASONS = ['off_topic', 'duplicate', 'unclear', 'inappropriate'];
+export function validateAnswers(answers, publishedIds) {
+  const errors = [];
+  const ymd = /^\d{4}-\d{2}-\d{2}$/;
+  const ref = /^q_[a-z0-9]{12,32}$/;
+  const len = (v) => [...String(v || '')].length;
+  const seen = new Set(); const refs = new Set();
+  for (const x of answers) {
+    const tag = `질문 답변 ${x.file}`;
+    if (x.parseError) { errors.push(`${tag}: JSON 오류 — ${x.parseError}`); continue; }
+    const stem = x.file.replace(/\.json$/, '');
+    if (x.id !== stem) errors.push(`${tag}: id는 파일 이름과 같아야 함(${stem})`);
+    if (!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(stem)) errors.push(`${tag}: 파일 이름은 YYYY-MM-DD-영문소문자-슬러그.json`);
+    if (seen.has(x.id)) errors.push(`${tag}: id 중복`); seen.add(x.id);
+    if (!ymd.test(x.answered_at || '')) errors.push(`${tag}: answered_at 형식 YYYY-MM-DD`);
+    else if (!stem.startsWith(x.answered_at)) errors.push(`${tag}: 파일 이름 날짜는 answered_at과 같아야 함`);
+    if (!['reader', 'curio'].includes(x.origin)) errors.push(`${tag}: origin은 reader|curio`);
+    if (x.origin === 'reader' && !ref.test(x.question_ref || '')) errors.push(`${tag}: 독자 질문은 question_ref(q_로 시작하는 서버 질문 ID) 필요`);
+    if (x.origin === 'curio' && x.question_ref) errors.push(`${tag}: Curio가 고른 질문에는 question_ref를 넣지 않음`);
+    if (x.question_ref) { if (refs.has(x.question_ref)) errors.push(`${tag}: question_ref 중복(한 질문에 답은 하나)`); refs.add(x.question_ref); }
+    if (x.status === 'declined') {
+      if (x.origin !== 'reader') errors.push(`${tag}: declined는 독자 질문에만`);
+      if (!DECLINE_REASONS.includes(x.decline_reason)) errors.push(`${tag}: decline_reason은 ${DECLINE_REASONS.join('|')}`);
+      for (const k of ['question', 'short', 'sections', 'article']) if (x[k] != null) errors.push(`${tag}: declined에는 ${k}를 남기지 않음(질문 원문 비공개)`);
+      continue;
+    }
+    if (x.status !== 'answered') { errors.push(`${tag}: status는 answered|declined`); continue; }
+    if (!x.question || len(x.question) < 8 || len(x.question) > 120) errors.push(`${tag}: question 필요(8~120자)`);
+    if (!ymd.test(x.asked_at || '')) errors.push(`${tag}: asked_at 형식 YYYY-MM-DD`);
+    else if (x.answered_at && x.asked_at > x.answered_at) errors.push(`${tag}: 질문일이 답변일보다 늦음`);
+    if (!x.short || len(x.short) < 40 || len(x.short) > 300) errors.push(`${tag}: short(짧은 답) 40~300자`);
+    const secs = Array.isArray(x.sections) ? x.sections : [];
+    if (secs.length < 2 || secs.length > 4) errors.push(`${tag}: sections는 2~4절`);
+    secs.forEach((c, i) => {
+      const ct = `${tag} 절 ${i + 1}`;
+      if (!ANSWER_LABELS.includes(c.label)) errors.push(`${ct}: label은 ${ANSWER_LABELS.join('|')}`);
+      if (!c.title || len(c.title) > 40) errors.push(`${ct}: title 필요(40자 이하)`);
+      const pts = Array.isArray(c.points) ? c.points : [];
+      if (pts.length < 1 || pts.length > 4) errors.push(`${ct}: points는 1~4줄`);
+      pts.forEach((p) => { if (!p || len(p) > 160) errors.push(`${ct}: points 한 줄은 1~160자`); });
+    });
+    if (x.article != null && !publishedIds.has(x.article)) errors.push(`${tag}: article ${x.article}가 공개된 설명집이 아님`);
+    if (x.article == null && (!x.next_topic || len(x.next_topic) > 40)) errors.push(`${tag}: 이어 읽을 설명집이 없으면 next_topic(다음에 쓸 글 주제, 40자 이하) 필요`);
+    const also = x.also || [];
+    if (also.length > 3) errors.push(`${tag}: also는 3개 이하`);
+    for (const id of also) if (!publishedIds.has(id)) errors.push(`${tag}: also ${id}가 공개된 설명집이 아님`);
+    if (/TODO|TBD|lorem/i.test(JSON.stringify(x))) errors.push(`${tag}: 미완성 표시(TODO/TBD) 포함`);
+  }
+  return errors;
 }
 
 /**
@@ -410,7 +473,7 @@ export function prerequisiteDepth(nodes, edges) {
 }
 
 /** 전체 검증. 반환: { errors: [], warnings: [], rendered: Map(id → render) } */
-export function validateAll({ graph, articles, profile = { projects: [] }, reviews = [], news = [] }) {
+export function validateAll({ graph, articles, profile = { projects: [] }, reviews = [], news = [], answers = [] }) {
   const errors = [];
   const warnings = [];
   const conceptIds = new Set();
@@ -598,7 +661,9 @@ export function validateAll({ graph, articles, profile = { projects: [] }, revie
     }
   }
   errors.push(...validateReviews(reviews, ids));
-  errors.push(...validateNews(news, new Set(articles.filter((a) => a.meta.status === 'published').map((a) => a.meta.id))));
+  const publishedIds = new Set(articles.filter((a) => a.meta.status === 'published').map((a) => a.meta.id));
+  errors.push(...validateNews(news, publishedIds));
+  errors.push(...validateAnswers(answers, publishedIds));
   return { errors, warnings, rendered };
 }
 

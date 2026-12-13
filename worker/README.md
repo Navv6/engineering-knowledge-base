@@ -91,6 +91,32 @@ Cloudflare 대시보드 → **Workers & Pages** → `curio` → **Settings** →
 3. 기존 아티팩트·GitHub Pages 기록 옮기기: 예전 화면의 **학습 설정 → 내보내기**로 JSON을 받고, 새 주소의 **학습 설정 → 가져오기**로 넣습니다.
 4. 서버 저장이 실패하면(로그인 만료 등) 배지가 **동기화 실패**로 바뀌고 이 브라우저에는 계속 저장됩니다. 다시 로그인하면 됩니다.
 
+## 5. 질문 게시판(ADR-011)
+
+질문 접수(`/api/questions`)는 3단계(로그인)가 끝나면 바로 동작합니다. D1 표는 첫 요청 때 자동으로 만들어집니다. 매일 예약 작업이 대기 질문을 읽으려면 **읽기 토큰**을 두 곳에 같은 값으로 넣습니다. 토큰은 저장소에 커밋하지 않습니다.
+
+1. PC에서 토큰을 만듭니다(64자리 무작위 값).
+
+```bash
+openssl rand -hex 32
+```
+
+2. Worker에 Secret으로 등록합니다: 대시보드 **Workers & Pages** → `curio` → **Settings** → **Variables and Secrets** → **Add** → Type **Secret**, 이름 `QUESTIONS_TOKEN`, 값은 1의 토큰. (또는 `worker` 폴더에서 아래 명령)
+
+```bash
+npx wrangler secret put QUESTIONS_TOKEN
+```
+
+3. Claude 예약 작업 환경에 같은 토큰을 네트워크 자격 증명으로 등록합니다(호스트: `curio.<하위도메인>.workers.dev`, 헤더 `Authorization: Bearer`). 예약 작업이 요청할 때 자동으로 붙습니다.
+4. `content/automation.json`의 `questions_feed`에 `https://curio.<하위도메인>.workers.dev`를 적어 커밋합니다(비밀값 아님).
+5. 확인: 아래 명령이 `{"count":…}`를 돌려주면 됩니다. 토큰이 틀리면 401, 등록 전이면 503입니다.
+
+```bash
+curl -s -H "Authorization: Bearer <토큰>" https://curio.<하위도메인>.workers.dev/feed/questions
+```
+
+`/feed/*`는 Access 보호 경로(`/api`) 밖이라 로그인 없이 토큰으로만 열립니다. 응답에는 질문자 정보가 없습니다.
+
 ## 설정 (`wrangler.jsonc`)
 
 | 값 | 기본 | 설명 |
@@ -99,8 +125,10 @@ Cloudflare 대시보드 → **Workers & Pages** → `curio` → **Settings** →
 | `vars.MODEL_LABEL` | `Gemma 4` | 버튼에 보이는 이름 |
 | `vars.MAX_TOKENS` | `3000` | 응답 최대 토큰 |
 | `vars.DAILY_LIMIT` | `30` | 한 사람의 하루 AI 피드백 횟수(UTC 기준, 한국 오전 9시 초기화). `0`이면 제한 없음 |
-| `ratelimits[0].simple` | 60초에 5회 | 로그인 계정별 피드백 호출 제한(위치마다 대략 적용) |
-| `assets.run_worker_first` | `["/api/*"]` | API만 Worker 코드가 처리, 나머지는 정적 파일 |
+| `vars.QUESTION_DAILY_LIMIT` | `5` | 한 사람이 하루에 남길 수 있는 질문 수(UTC 기준). `0`이면 제한 없음 |
+| Secret `QUESTIONS_TOKEN` | 없음 | 예약 작업이 `/feed/questions`를 읽는 토큰(§5). 없으면 그 경로는 503 |
+| `ratelimits[0].simple` | 60초에 5회 | 로그인 계정별 피드백·질문 호출 제한(위치마다 대략 적용) |
+| `assets.run_worker_first` | `["/api/*", "/feed/*"]` | API와 예약 작업 피드만 Worker 코드가 처리, 나머지는 정적 파일 |
 
 ## 무료 한도와 운영 메모
 

@@ -37,6 +37,9 @@ write('index.json', {
   articles, sourceChecks, draftCount: content.articles.length - pub.length,
   questionCount: questions.length, runs, automation, profile: profileSummary(content.profile),
   // 카드뉴스: 최근 작성일 순 60묶음까지(화면은 이번 주 것을 위에, 나머지는 지난 소식 목록에)
+  // 질문 답변(ADR-011): 공개 목록은 답한 것만 최근 순. answeredRefs는 서버가 '답변 대기'에서 뺄 질문 ID(거절 포함, 질문 원문 없음)
+  answers: content.answers.filter((x) => x.status === 'answered').map(({ file, question_ref, ...x }) => x).sort((a, b) => b.answered_at.localeCompare(a.answered_at) || a.id.localeCompare(b.id)),
+  answeredRefs: Object.fromEntries(content.answers.filter((x) => x.question_ref).map((x) => [x.question_ref, x.status === 'answered' ? x.id : x.status])),
   news: content.news.map(({ file, ...n }) => n).sort((a, b) => b.published_at.localeCompare(a.published_at) || b.date.localeCompare(a.date) || a.id.localeCompare(b.id)).slice(0, 60),
 });
 write('search.json', pub.map(({ meta }) => ({ id: meta.id, plain: rendered.get(meta.id).plain })));

@@ -3,6 +3,8 @@
 //   /api/me      로그인 사용자 확인
 //   /api/state   학습 기록 읽기·쓰기(D1, 사용자별) — 기기 간 동기화
 //   /api/feedback 30초 설명 AI 피드백(Workers AI, 키 없음)
+//   /api/questions 질문 남기기(POST)·내 질문 보기(GET) — 로그인 사용자만(ADR-011)
+//   /feed/questions 답변 대기 질문 목록 — 매일 예약 작업만(Bearer QUESTIONS_TOKEN, Access 밖 경로)
 //
 // 인증: Cloudflare Access가 Worker 앞에서 로그인을 요구한다. 정적 파일을 쓰는 Worker에는 ctx.access가
 // 전달되지 않으므로(공식 문서) Access가 붙이는 Cf-Access-Jwt-Assertion 토큰을 jose로 직접 검증한다
@@ -14,7 +16,7 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { feedbackPrompt, EXPLAIN_MIN, EXPLAIN_MAX } from '../../src/feedback-prompt.js';
 import { sanitizeState } from '../../src/store.js';
 
-export const LIMITS = { title: 200, objective: 300, objectives: 12, summary: 4000, stateBytes: 512 * 1024, feedbackBytes: 16384 };
+export const LIMITS = { question: 300, questionMin: 8, title: 200, objective: 300, objectives: 12, summary: 4000, stateBytes: 512 * 1024, feedbackBytes: 16384 };
 const DEFAULT_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 
 const json = (status, body, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
@@ -54,6 +56,9 @@ async function ensureSchema(db) {
   await db.prepare('CREATE TABLE IF NOT EXISTS state (user_id TEXT PRIMARY KEY, email TEXT NOT NULL DEFAULT \'\', data TEXT NOT NULL, saved_at TEXT, updated_at TEXT NOT NULL)').run();
   // AI 피드백 사용량: 사용자·날짜(UTC, Workers AI 무료 한도와 같은 기준)별 횟수
   await db.prepare('CREATE TABLE IF NOT EXISTS usage (user_id TEXT NOT NULL, day TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day))').run();
+  // 질문(ADR-011): 질문자 계정은 저장하되 공개·예약 작업에는 내보내지 않는다. 답은 저장소(content/answers)에 쓴다.
+  await db.prepare('CREATE TABLE IF NOT EXISTS questions (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL)').run();
+  await db.prepare('CREATE INDEX IF NOT EXISTS questions_user ON questions (user_id, created_at)').run();
   ready.add(db);
 }
 export function resetSchemaFlag() { ready = new WeakSet(); } // 테스트용
@@ -95,6 +100,78 @@ async function putState(request, env, user) {
   await env.DB.prepare('INSERT INTO state (user_id, email, data, saved_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(user_id) DO UPDATE SET email = excluded.email, data = excluded.data, saved_at = excluded.saved_at, updated_at = excluded.updated_at')
     .bind(user.id, user.email, JSON.stringify(clean), clean.savedAt, now).run();
   return json(200, { ok: true, savedAt: clean.savedAt });
+}
+
+// ---------- 질문(ADR-011) ----------
+export const questionLimit = (env) => Math.max(0, Number(env.QUESTION_DAILY_LIMIT ?? 5) || 0);
+/** 질문 본문 검사: 공백 정리 후 8~300자. 통과하면 { text }, 아니면 { error } */
+export function validateQuestion(p) {
+  const raw = p && typeof p === 'object' ? p.text : null;
+  if (typeof raw !== 'string') return { error: '질문이 없습니다.' };
+  const text = raw.replace(/\s+/g, ' ').trim();
+  if ([...text].length < LIMITS.questionMin) return { error: `질문은 ${LIMITS.questionMin}자 이상 써 주세요.` };
+  if ([...text].length > LIMITS.question) return { error: `질문은 ${LIMITS.question}자 이내로 써 주세요.` };
+  return { text };
+}
+const newQuestionId = () => `q_${crypto.randomUUID().replace(/-/g, '').slice(0, 20)}`;
+
+async function postQuestion(request, env, user) {
+  if (Number(request.headers.get('content-length') || 0) > 4096) return json(413, { error: '요청이 너무 큽니다.' });
+  if (env.RATE_LIMITER) {
+    const { success } = await env.RATE_LIMITER.limit({ key: `q:${user.id}` });
+    if (!success) return json(429, { error: '요청이 너무 잦습니다. 1분 뒤 다시 시도하세요.' });
+  }
+  let payload; try { payload = await request.json(); } catch { return json(400, { error: '요청 형식이 올바르지 않습니다.' }); }
+  const v = validateQuestion(payload);
+  if (v.error) return json(400, { error: v.error });
+  await ensureSchema(env.DB);
+  const limit = questionLimit(env);
+  if (limit) {
+    const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM questions WHERE user_id = ?1 AND created_at >= ?2').bind(user.id, today()).first();
+    if (Number(row?.n || 0) >= limit) return json(429, { error: `질문은 하루 ${limit}개까지 남길 수 있습니다. 내일 다시 남겨 주세요.`, reason: 'daily_limit' });
+  }
+  const q = { id: newQuestionId(), text: v.text, created_at: new Date().toISOString() };
+  await env.DB.prepare('INSERT INTO questions (id, user_id, text, created_at) VALUES (?1, ?2, ?3, ?4)').bind(q.id, user.id, q.text, q.created_at).run();
+  return json(201, q);
+}
+
+async function myQuestions(env, user) {
+  await ensureSchema(env.DB);
+  const { results } = await env.DB.prepare('SELECT id, text, created_at FROM questions WHERE user_id = ?1 ORDER BY created_at DESC LIMIT 50').bind(user.id).all();
+  return json(200, { questions: results || [] });
+}
+
+/** 길이와 무관한 시간에 문자열 비교(토큰 추측 방지) */
+export function sameToken(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  const x = new TextEncoder().encode(a); const y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i += 1) d |= (x[i] || 0) ^ (y[i] || 0);
+  return d === 0;
+}
+
+/** 이미 답했거나 거절한 질문 ID: 배포된 학습 데이터(index.json의 answeredRefs)에서 읽는다 */
+async function answeredRefs(request, env) {
+  try {
+    const r = await env.ASSETS.fetch(new Request(new URL('/data/index.json', request.url)));
+    if (!r.ok) return null;
+    const j = await r.json();
+    return new Set(Object.keys(j.answeredRefs || {}));
+  } catch { return null; }
+}
+
+/** 예약 작업용: 답변 대기 질문(오래된 순, 질문자 정보 없음) */
+async function openQuestions(request, env) {
+  if (!env.QUESTIONS_TOKEN) return json(503, { error: '질문 읽기 토큰(QUESTIONS_TOKEN)이 설정되지 않았습니다.' });
+  const auth = request.headers.get('authorization') || '';
+  if (!sameToken(auth.replace(/^Bearer\s+/i, ''), env.QUESTIONS_TOKEN)) return json(401, { error: '토큰이 올바르지 않습니다.' });
+  if (!env.DB) return json(503, { error: '저장소(D1)가 연결되지 않았습니다.' });
+  const done = await answeredRefs(request, env);
+  if (!done) return json(503, { error: '배포된 답변 목록을 읽지 못했습니다.' });
+  await ensureSchema(env.DB);
+  const { results } = await env.DB.prepare('SELECT id, text, created_at FROM questions ORDER BY created_at ASC LIMIT 500').all();
+  const open = (results || []).filter((q) => !done.has(q.id));
+  return json(200, { count: open.length, questions: open.slice(0, 20) });
 }
 
 // ---------- 피드백(Workers AI) ----------
@@ -184,6 +261,8 @@ export function createHandler({ verify = verifyAccessJwt } = {}) {
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
+      // 예약 작업 전용(로그인 대신 토큰). 브라우저용 경로가 아니므로 GET만.
+      if (url.pathname === '/feed/questions') return request.method === 'GET' ? openQuestions(request, env) : json(405, { error: '허용되지 않은 메서드입니다.' });
       if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
       // 같은 출처 요청만(사이트와 API가 같은 주소). 다른 출처의 브라우저 요청은 Origin 헤더로 거른다.
       const origin = request.headers.get('origin');
@@ -202,6 +281,12 @@ export function createHandler({ verify = verifyAccessJwt } = {}) {
         if (!env.DB) return json(503, { error: '학습 기록 저장소(D1)가 연결되지 않았습니다.' });
         if (request.method === 'GET') return getState(env, user);
         if (request.method === 'PUT') return putState(request, env, user);
+        return json(405, { error: '허용되지 않은 메서드입니다.' });
+      }
+      if (url.pathname === '/api/questions') {
+        if (!env.DB) return json(503, { error: '질문 저장소(D1)가 연결되지 않았습니다.' });
+        if (request.method === 'POST') return postQuestion(request, env, user);
+        if (request.method === 'GET') return myQuestions(env, user);
         return json(405, { error: '허용되지 않은 메서드입니다.' });
       }
       if (route === 'POST /api/feedback') {

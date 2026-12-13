@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { generateKeyPair, exportJWK, SignJWT } from 'jose';
-import worker, { createHandler, validatePayload, textOfChunk, normalizeStream, identify, verifyAccessJwt, resetSchemaFlag, safeNext } from '../worker/src/index.js';
+import worker, { createHandler, validatePayload, textOfChunk, normalizeStream, identify, verifyAccessJwt, resetSchemaFlag, safeNext, validateQuestion, sameToken } from '../worker/src/index.js';
 import { parseWorkerSSE, workerGenerate } from '../src/ai-worker.js';
 
 const HOST = 'https://ekb.test.workers.dev';
@@ -20,6 +20,7 @@ function d1() {
     bind: (...a) => stmt(sql, a),
     first: async () => db.prepare(sql).get(...args) ?? null,
     run: async () => { db.prepare(sql).run(...args); return { success: true }; },
+    all: async () => ({ results: db.prepare(sql).all(...args) }),
   });
   return { prepare: (sql) => stmt(sql), raw: db };
 }
@@ -223,4 +224,51 @@ test('하루 사용 한도: 사용자별로 세고 넘으면 429(모델 호출 �
   assert.equal(me.dailyLimit, 2); assert.equal(me.usedToday, 3, '한도를 넘긴 시도도 센다');
   const free = makeEnv({ daily: 0 });
   for (let i = 0; i < 3; i++) assert.equal((await app.fetch(req('/api/feedback', { method: 'POST', body: GOOD }), free)).status, 200);
+});
+
+test('질문(ADR-011): 로그인 사용자만 남김, 공백 정리·길이 검사, 내 질문만 보임, 하루 한도', async () => {
+  resetSchemaFlag();
+  const env = { ...makeEnv(), QUESTION_DAILY_LIMIT: '2' };
+  assert.equal((await app.fetch(req('/api/questions', { method: 'POST', body: { text: '비 오는 날엔 왜 라면이 당길까?' }, token: null }), env)).status, 401);
+  assert.equal((await app.fetch(req('/api/questions', { method: 'POST', body: { text: '짧아' } }), env)).status, 400);
+  assert.equal((await app.fetch(req('/api/questions', { method: 'POST', body: { text: '가'.repeat(301) } }), env)).status, 400);
+  assert.equal((await app.fetch(req('/api/questions', { method: 'POST', body: '{' }), env)).status, 400);
+  const r = await app.fetch(req('/api/questions', { method: 'POST', body: { text: '  비 오는 날엔\n 왜 라면이 당길까?  ' } }), env);
+  assert.equal(r.status, 201);
+  const q = await r.json();
+  assert.match(q.id, /^q_[a-z0-9]{20}$/);
+  assert.equal(q.text, '비 오는 날엔 왜 라면이 당길까?');
+  assert.ok(env.calls.some(([k, key]) => k === 'limit' && key === 'q:user-a'));
+  assert.equal((await app.fetch(req('/api/questions', { method: 'POST', body: { text: '비행기에서 귀가 먹먹한 이유는?' } }), env)).status, 201);
+  const over = await app.fetch(req('/api/questions', { method: 'POST', body: { text: '세 번째 질문은 막혀야 한다' } }), env);
+  assert.equal(over.status, 429); assert.equal((await over.json()).reason, 'daily_limit');
+  // 다른 사용자는 남의 질문을 보지 못한다
+  assert.equal((await (await app.fetch(req('/api/questions', { token: 'ok-b' }), env)).json()).questions.length, 0);
+  const mine = (await (await app.fetch(req('/api/questions'), env)).json()).questions;
+  assert.equal(mine.length, 2); assert.deepEqual(Object.keys(mine[0]).sort(), ['created_at', 'id', 'text']);
+  assert.equal((await app.fetch(req('/api/questions', { method: 'DELETE' }), env)).status, 405);
+  assert.equal((await app.fetch(req('/api/questions', { method: 'POST', body: { text: '저장소 없이 질문하기' } }), { ...env, DB: undefined })).status, 503);
+  assert.deepEqual(validateQuestion({ text: 1 }), { error: '질문이 없습니다.' });
+});
+
+test('예약 작업용 /feed/questions: 토큰 필수(Access 밖), 답·거절한 질문 제외, 질문자 정보 없음', async () => {
+  resetSchemaFlag();
+  const env = makeEnv();
+  for (const text of ['첫 번째 궁금한 질문입니다', '두 번째 궁금한 질문입니다', '세 번째 궁금한 질문입니다']) await app.fetch(req('/api/questions', { method: 'POST', body: { text } }), env);
+  const ids = (await (await app.fetch(req('/api/questions'), env)).json()).questions.map((q) => q.id).reverse();
+  const feed = (headers = {}) => new Request(`${HOST}/feed/questions`, { headers });
+  assert.equal((await app.fetch(feed(), env)).status, 503); // 토큰 미설정
+  const env2 = { ...env, QUESTIONS_TOKEN: 'secret-token-123', ASSETS: { fetch: async (rq) => new URL(rq.url).pathname === '/data/index.json' ? Response.json({ answeredRefs: { [ids[0]]: '2026-12-13-a', [ids[1]]: 'declined' } }) : new Response('x') } };
+  assert.equal((await app.fetch(feed(), env2)).status, 401);
+  assert.equal((await app.fetch(feed({ authorization: 'Bearer secret-token-12' }), env2)).status, 401);
+  const ok = await app.fetch(feed({ authorization: 'Bearer secret-token-123' }), env2);
+  assert.equal(ok.status, 200);
+  const body = await ok.json();
+  assert.equal(body.count, 1);
+  assert.deepEqual(body.questions.map((q) => q.id), [ids[2]]);
+  assert.ok(!JSON.stringify(body).includes('user-a') && !JSON.stringify(body).includes('a@example.com'));
+  assert.equal((await app.fetch(new Request(`${HOST}/feed/questions`, { method: 'POST', headers: { authorization: 'Bearer secret-token-123' } }), env2)).status, 405);
+  // 배포 데이터를 못 읽으면 전부를 '대기'로 내보내지 않고 503
+  assert.equal((await app.fetch(feed({ authorization: 'Bearer secret-token-123' }), { ...env2, ASSETS: { fetch: async () => new Response('no', { status: 404 }) } })).status, 503);
+  assert.ok(sameToken('abc', 'abc') && !sameToken('abc', 'abd') && !sameToken('', '') && !sameToken('abc', 'abcd'));
 });

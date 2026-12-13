@@ -786,7 +786,7 @@ const workerSSE = (...t) => t.map((x) => `data: ${JSON.stringify({ t: x })}\n\n`
 const json = (r, status, obj) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(obj) });
 /** 서버 흉내: me·state(메모리 저장)·feedback. 호출 기록을 돌려준다. */
 async function mockServer(ctx, { me = { email: 'me@example.com', storage: true, feedback: true, model: 'Gemma 4', dailyLimit: 30, usedToday: 4 }, meStatus = 200, stored = null, putStatus = 200, feedback = null } = {}) {
-  const log = { puts: [], feedback: [], db: stored };
+  const log = { puts: [], feedback: [], db: stored, questions: [] };
   await ctx.route(`${API}**`, async (r) => {
     const u = new URL(r.request().url()); const m = r.request().method();
     // Access가 /api/*를 지키면 로그인 전 요청은 팀 로그인 페이지로 302
@@ -794,6 +794,8 @@ async function mockServer(ctx, { me = { email: 'me@example.com', storage: true, 
     if (u.pathname === '/api/me') return meStatus === 200 ? json(r, 200, me) : json(r, meStatus, { error: '로그인이 필요합니다.', reason: 'login' });
     if (u.pathname === '/api/state' && m === 'GET') return json(r, 200, log.db ? { data: log.db, savedAt: log.db.savedAt } : { data: null, savedAt: null });
     if (u.pathname === '/api/state' && m === 'PUT') { const d = JSON.parse(r.request().postData()); log.puts.push(d); if (putStatus !== 200) return json(r, putStatus, { error: '실패' }); log.db = d; return json(r, 200, { ok: true, savedAt: d.savedAt }); }
+    if (u.pathname === '/api/questions' && m === 'POST') { const t = JSON.parse(r.request().postData()).text; if (log.questions.length >= 5) return json(r, 429, { error: '질문은 하루 5개까지 남길 수 있습니다. 내일 다시 남겨 주세요.', reason: 'daily_limit' }); const q = { id: `q_e2e${String(log.questions.length).padStart(16, '0')}`, text: t, created_at: new Date().toISOString() }; log.questions.unshift(q); return json(r, 201, q); }
+    if (u.pathname === '/api/questions' && m === 'GET') return json(r, 200, { questions: log.questions });
     if (u.pathname === '/api/feedback') { log.feedback.push(JSON.parse(r.request().postData())); return feedback ? feedback(r) : r.fulfill({ status: 200, contentType: 'text/event-stream', body: workerSSE('1) 잘 설명한 점: ', '정의가 정확하다.') }); }
     return json(r, 404, { error: 'not found' });
   });
@@ -970,19 +972,76 @@ await check('카드뉴스: 홈은 표지 한 장(둘 이상이면 자동 넘김)
   await c.ctx.close();
 });
 
-await check('질문 게시판(시안 데이터): 홈 질문 영역, #/ask 목록, #/ask/ID 짧은 답·상세·설명집 바로가기, 상단 메뉴', async () => {
+await check('질문 게시판: 홈 질문 영역, #/ask 답변 목록, #/ask/ID 짧은 답·상세·설명집 바로가기, 상단 메뉴', async () => {
   const b = await newPage(browser);
   await b.page.goto(BASE);
   await b.page.waitForSelector('.ask-home .ask-form input');
   assert(await b.page.locator('.ask-home .ask-row').count() === 3, '최근 답변 3줄');
   assert(await b.page.locator('.ov-waffle').count() === 0, '홈에 서재 점 격자가 남음');
   assert(await b.page.locator('.nav a[href="#/ask"]').count() === 1, '상단 메뉴에 질문 없음');
+  assert(await b.page.locator('text=시안').count() === 0, '시안 표시가 남음');
   await b.page.click('.ask-home a[href="#/ask"]');
   await b.page.waitForSelector('.ask-page .ask-row');
-  await b.page.click('.ask-row[data-ask="q-positive-test"] h3 a');
+  const n = await b.page.evaluate(() => window.__ekb.KB.ANSWERS.length);
+  assert(await b.page.locator('.ask-page .ask-row').count() === n, '답변 완료 목록');
+  await b.page.click('.ask-row[data-ask="2026-12-10-positive-test"] h3 a');
   await b.page.waitForSelector('.ask-detail .ask-short');
   assert(await b.page.locator('.ask-detail .mag-sec').count() === 3, '상세 절 3개');
   assert((await b.page.getAttribute('.ask-go-card', 'href')) === '#/a/STAT-BAYES-001', '설명집 바로가기');
+  assert((await b.page.textContent('.ask-detail .mag-kicker')).includes('Curio가 고른 질문'), '질문 출처 표시');
+  await b.page.goto(`${BASE}#/ask/nope`);
+  await b.page.waitForFunction(() => document.querySelector('main h1')?.textContent === '질문을 찾을 수 없습니다');
+  assert(b.errors.length === 0, b.errors.join(' | '));
+  await b.ctx.close();
+});
+
+await check('질문 남기기(ADR-011): 서버 없음·로그인 필요 안내, 로그인하면 접수 → 내 질문(대기·완료·답하지 않음)', async () => {
+  // 서버가 없는 주소(정적 파일): 접수하지 않고 안내
+  let b = await newPage(browser);
+  await b.page.goto(BASE);
+  await b.page.fill('#ask-q-home', '짧아');
+  await b.page.click('.ask-home .ask-form button');
+  await b.page.waitForFunction(() => document.querySelector('.ask-home .ask-note')?.textContent.includes('8자 이상'));
+  await b.page.fill('#ask-q-home', '비 오는 날엔 왜 라면이 더 당길까?');
+  await b.page.click('.ask-home .ask-form button');
+  await b.page.waitForFunction(() => document.querySelector('.ask-home .ask-note')?.textContent.includes('이 주소에서는 질문을 받을 수 없습니다'));
+  assert(b.errors.length === 0, b.errors.join(' | '));
+  await b.ctx.close();
+  // 로그인 전(401): 로그인 링크
+  b = await newPage(browser);
+  let log = await mockServer(b.ctx, { meStatus: 401 });
+  await b.page.goto(`${BASE}#/ask`);
+  await b.page.fill('#ask-q', '비행기가 내려갈 때 귀가 먹먹한 이유는?');
+  await b.page.click('.ask-page .ask-form button');
+  await b.page.waitForSelector('.ask-page .ask-note a[href*="api/login"]');
+  assert(log.questions.length === 0, '로그인 전에 접수됨');
+  await b.ctx.close();
+  // 로그인: 접수 → 입력창 비움 → 내 질문에 '답변 대기'
+  b = await newPage(browser);
+  log = await mockServer(b.ctx);
+  await b.page.goto(`${BASE}#/ask`);
+  await b.page.waitForSelector('.ask-page .ask-row');
+  assert(await b.page.locator('.ask-mine').count() === 0, '질문이 없는데 내 질문 칸이 보임');
+  await b.page.fill('#ask-q', '  비행기가 내려갈 때\n 귀가 먹먹한 이유는?  ');
+  await b.page.click('.ask-page .ask-form button');
+  await b.page.waitForFunction(() => document.querySelector('.ask-page .ask-note')?.textContent.startsWith('질문을 받았습니다'));
+  assert(log.questions[0].text === '비행기가 내려갈 때 귀가 먹먹한 이유는?', `보낸 질문 ${log.questions[0]?.text}`);
+  assert((await b.page.inputValue('#ask-q')) === '', '입력창이 비워지지 않음');
+  await b.page.waitForSelector('.ask-mine [data-mine]');
+  assert((await b.page.textContent('.ask-mine [data-mine] .row-meta')) === '답변 대기', '대기 상태');
+  // 예약 작업이 하나는 답하고 하나는 거절했다고 치면(빌드된 answeredRefs)
+  log.questions.push({ id: 'q_e2e_answered_0000000', text: '양성이면 정말 병일까?', created_at: '2026-12-09T00:00:00Z' }, { id: 'q_e2e_declined_0000000', text: '주식 뭐 살까?', created_at: '2026-12-09T00:00:00Z' });
+  await b.page.evaluate(() => { const K = window.__ekb.KB; K.ANSWERED_REFS = { q_e2e_answered_0000000: '2026-12-10-positive-test', q_e2e_declined_0000000: 'declined' }; location.hash = '/library'; });
+  await b.page.waitForSelector('#lib-results'); await b.page.evaluate(() => { location.hash = '/ask'; });
+  await b.page.waitForSelector('.ask-mine [data-mine="q_e2e_declined_0000000"]');
+  assert((await b.page.textContent('.ask-mine [data-mine="q_e2e_answered_0000000"] .row-meta')) === '답변 완료', '완료 상태');
+  assert((await b.page.getAttribute('.ask-mine [data-mine="q_e2e_answered_0000000"] h3 a', 'href')) === '#/ask/2026-12-10-positive-test', '내 질문 → 답');
+  assert((await b.page.textContent('.ask-mine [data-mine="q_e2e_declined_0000000"] .row-meta')) === '답하지 않음', '거절 상태');
+  // 하루 한도: 서버 문구 그대로
+  for (let i = 0; i < 4; i += 1) log.questions.push({ id: `q_fill${i}`, text: 'x', created_at: '' });
+  await b.page.fill('#ask-q', '여섯 번째 질문은 막혀야 한다');
+  await b.page.click('.ask-page .ask-form button');
+  await b.page.waitForFunction(() => document.querySelector('.ask-page .ask-note')?.textContent.includes('하루 5개까지'));
   assert(b.errors.length === 0, b.errors.join(' | '));
   await b.ctx.close();
 });

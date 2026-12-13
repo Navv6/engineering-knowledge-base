@@ -15,7 +15,8 @@
 		"directory": "../dist",
 		"binding": "ASSETS",
 		"run_worker_first": [
-			"/api/*"
+			"/api/*",
+			"/feed/*"
 		]
 	},
 	"ai": {
@@ -49,7 +50,10 @@
 		"MODEL_LABEL": "Gemma 4",
 		"MAX_TOKENS": "3000",
 		// 한 사람의 하루 AI 피드백 횟수(가입자끼리 무료 한도를 나눠 쓰므로). 0이면 제한 없음
-		"DAILY_LIMIT": "30"
+		"DAILY_LIMIT": "30",
+		// 한 사람이 하루에 남길 수 있는 질문 수(ADR-011). 답은 매일 예약 작업이 3건까지 단다. 0이면 제한 없음
+		"QUESTION_DAILY_LIMIT": "5"
+		// QUESTIONS_TOKEN(예약 작업이 /feed/questions를 읽는 토큰)은 비밀값이라 여기 두지 않는다: 대시보드 Variables and Secrets에서 Secret으로 등록
 	},
 	"observability": {
 		"enabled": true
