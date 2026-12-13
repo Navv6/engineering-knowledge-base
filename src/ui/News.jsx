@@ -3,7 +3,7 @@
 //    이번 주 소식이 둘 이상이면 표지를 3초마다 넘긴다. 없으면 '새 소식 없음'과 지난 소식 링크.
 //  #/news: 지난 소식 줄 목록(서재 목록과 같은 모양).  #/news/ID: 한 소식의 상세(본문 카드 → 절, 이어 읽기·출처는 옆 칸).
 //  이어 읽기·출처는 데이터에서 자동으로 만든다(작성자는 본문 카드 1~4장만 쓴다).
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { dateInTZ } from '../core.js';
 import { KB, TZ } from './data.js';
 import { href } from './router.js';
@@ -34,19 +34,37 @@ function digest(c) {
 
 /** 표지 한 장(누르면 상세): 위는 배너와 같은 파란 띠(분야·날짜·제목·리드), 아래는 본문 카드 요점 */
 function Cover({ n }) {
+  // 넓은 화면에서 표지는 오늘의 읽기 배너 높이에 맞춘다. 요점이 넘치면 뒤에서부터 숨기고 '나머지 N가지'로 알린다.
+  const body = useRef(null);
+  const [hid, setHid] = useState(0);
+  useLayoutEffect(() => {
+    const el = body.current;
+    if (!el) return undefined;
+    const fit = () => {
+      const items = [...el.querySelectorAll('.nw-digest li')];
+      items.forEach((li) => { li.hidden = false; });
+      let k = 0;
+      while (el.scrollHeight > el.clientHeight + 1 && k < items.length - 1) { items[items.length - 1 - k].hidden = true; k += 1; }
+      setHid(k);
+    };
+    fit();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [n.id]);
   return <a className="nw-card nw-cover" href={newsHref(n.id)} data-news={n.id}>
     <span className="nw-band">
       <span className="nw-tags"><span>{NEWS_FIELD_KO[n.field]}</span><span>{md(n.date)}</span></span>
       <h3 className="nw-title">{nb(n.title)}</h3>
       <span className="nw-lede">{n.lede}</span>
     </span>
-    <span className="nw-body">
+    <span className="nw-body" ref={body}>
       <span className="nw-k">핵심 {n.cards.length}가지</span>
       <ol className="nw-digest">{n.cards.map((c, i) => <li key={i} className={c.caution ? 'caution' : ''}>
         <b className="mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</b>
         <span><small>{c.label}</small>{(() => { const d = digest(c); return typeof d === 'string' ? nb(d) : d; })()}</span>
       </li>)}</ol>
-      <span className="nw-foot"><span className="nw-more">자세히 읽기 <span aria-hidden="true">→</span></span></span>
+      <span className="nw-foot">{hid ? <span className="nw-rest">나머지 {hid}가지</span> : null}<span className="nw-more">자세히 읽기 <span aria-hidden="true">→</span></span></span>
     </span>
   </a>;
 }
