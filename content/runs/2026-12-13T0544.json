@@ -1,0 +1,18 @@
+{
+  "run_id": "2026-12-13T0544",
+  "kind": "review",
+  "trigger": "schedule",
+  "started_at": "2026-12-13T05:44:34+09:00",
+  "finished_at": "2026-12-13T05:48:48+09:00",
+  "status": "success",
+  "created": [],
+  "news": [],
+  "updated": ["CS-DIST-001", "DE-COL-001", "AI-REC-001", "DE-STREAM-001", "DE-ORCH-001", "TREND-PY-001"],
+  "drafts": [],
+  "skipped": [],
+  "errors": [],
+  "created_count": 0,
+  "updated_count": 6,
+  "skipped_count": 0,
+  "notes": "주간 검수(지난 7일 공개 6편). 모든 계산 예제·runjs @expect를 node로 재계산했고 계산 오류는 없었다. 수정: CS-DIST-001 Preflight '사내 서버 한 대에서 PostgreSQL 운영'·'단일 장애 지점' 단정을 profile 근거(개발/운영 서버 분리, 복제 여부 기록 없음)에 맞춰 조건부·점검 질문으로, DeepVi 이중 쓰기 서술을 조건부로, 0절 용어 풀이. DE-COL-001 0절 용어 풀이(DB·페이지·ERP·XML·ZIP·STT 등), '6,000개 문장'→'평가 음성 6,000개'(profile: KsponSpeech 3,000+3,000). AI-REC-001 0절 쉬운 질문 Q2의 미정의 기하평균 제거, DeepVi 검색 서술을 profile(뉴스 k=5, 거시·종합·일반 질문만 상위 3개 문서 요약)에 맞춤, 용어 풀이. DE-STREAM-001 runjs 워터마크 표시 버그(d>70초에서 음수 초 표기) 수정(결과값 불변), 0절 용어 풀이. DE-ORCH-001 10절 '진입 차수가 모두 1인 일렬 DAG'→'첫 단계(진입 차수 0)를 빼면 모두 1', 0절 용어 풀이. TREND-PY-001 profile에 없는 사실(Python 데이터 수집, FastAPI가 LangChain 로드, CSV 처리) 제거·'기록 없음' 처리, 6절 벤치마크 측정 주체를 원문 링크 출처(doesjitgobrrr.com, faster-cpython 저장소)로 바꾸고 '확인 필요' 표시, 0절 용어 풀이. 출처 확인: PostgreSQL 19판 문서 4건(high-availability, storage-page-layout, logical-replication, explicit-locking; 스트리밍 복제 기본 비동기는 하위 절 warm-standby.html에서 확인), Parquet README·Encodings, Google 추천 시스템 과정, TREND-PY-001의 whatsnew 3.15·PEP 790/686/597/810/619 — 모두 HTTP 200·내용 일치 → source-checks 기록. 확인 필요로 남김: DE-COL-001 Abadi 외 서베이 연도(2013으로 흔히 인용, PDF 머리글 2012), TREND-PY-001 벤치마크 원자료 미열람. 도메인 노트 교차 점검: ECON-ACC-001, IND-OEE-001의 수치·정의 모두 재계산 일치 → 검수 요청 없음(참고: ECON-ACC-001 개념체계 인용 연도 2018/2021 표기 혼재, 공학 서술 아님). 만료된 브리프 없음(TREND-DB-001 2027-02-26, TREND-RT-001 2027-03-05, TREND-PY-001 2027-03-12까지). 열린 교차 검수 요청 없음. next-candidates gaps: 없음."
+}
