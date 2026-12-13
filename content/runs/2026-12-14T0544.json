@@ -1,0 +1,21 @@
+{
+  "run_id": "2026-12-14T0544",
+  "kind": "daily",
+  "trigger": "schedule",
+  "track": "engineering",
+  "started_at": "2026-12-13T20:44:00Z",
+  "finished_at": "2026-12-13T21:40:00Z",
+  "status": "success",
+  "created": ["PE-REQ-001"],
+  "news": [],
+  "answers": [],
+  "declined": [],
+  "updated": [],
+  "drafts": [],
+  "skipped": [{ "concept": "news:2026-12-11-foundayo-type2-diabetes", "reason": "카드뉴스 검증(validate)은 통과했으나 E2E 2건 실패: 카드뉴스 E2E가 소식 1묶음만 있다고 가정하고, 소식이 2묶음이면 나타나는 홈 소식 목록(.nw-digest·.nw-k·.nw-rest·.nw-more)이 색 대비 기준(axe color-contrast)에 걸림. 화면·테스트 코드는 예약 작업이 고치지 않으므로 카드 파일만 뺐다." }],
+  "errors": [],
+  "created_count": 1,
+  "updated_count": 0,
+  "skipped_count": 1,
+  "notes": "월요일(KST) 작성 모드. pick: requirements-discovery → PE-REQ-001(선행 구멍 없음, open_reviews 없음). 6절 확률 예제(1-(1-p)^n: p=0.3,n=5 → 83.2%, p=0.1,n=5 → 41.0%, 90% 도달 7명·22명)는 node로 검산, runjs @expect 4개 일치. 질문 피드 미설정(questions_feed 빈 값)이라 질문 답변 단계는 건너뜀. 카드뉴스: 확인된 소식은 FDA의 Foundayo(orforglipron) 제2형 당뇨병 승인(2026-12-11, 릴리·FDA 공식 + CNBC·Patient Care Online·FirstWord Pharma·AJMC 검색 대조) 1건. 비교 임상 A1C 수치는 검색 결과마다 달라(1.9 vs 1.5 / 2.2 vs 1.4) 뺌. AI·보안 분야는 12-11~12-14 사이 공식 발표+복수 매체 조건을 만족한 소식 없음(MS IIS 긴급 패치는 공식 MSRC 페이지 미확인). 개발 작업 필요: 홈 소식이 2묶음 이상일 때 .nw-digest 등 글자 색 대비 4.5:1 미달(밝게·어둡게 모두), 카드뉴스 E2E가 실제 소식 개수에 의존 — 고치기 전까지는 카드뉴스를 추가하면 E2E가 실패한다."
+}
