@@ -1,0 +1,73 @@
+{
+  "id": "2026-12-14-deepseek-v4-1-flash-1214",
+  "date": "2026-12-14",
+  "published_at": "2026-12-16",
+  "field": "ai",
+  "title": "DeepSeek, V4.1-Flash-1214 공개",
+  "lede": "DeepSeek가 V4.1 Flash의 새 판(1214)을 내놓았다. 컴퓨터 화면을 직접 조작하는 기능을 더했고, 가중치를 MIT 라이선스로 공개했다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "화면을 직접 다루는 에이전트용 판",
+      "points": [
+        "기존 V4.1 Flash의 새 체크포인트(12월 14일자)",
+        "보도에 따르면 DeepSeek 모델 가운데 처음으로 컴퓨터 사용(computer use) 지원",
+        "여러 도구를 한 번에 부르는 병렬 도구 호출 추가",
+        "가중치를 Hugging Face에 MIT 라이선스로 공개(오픈 웨이트)"
+      ]
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        {
+          "value": "61.1",
+          "label": "Terminal-Bench 4.1 점수(DeepSeek 발표)"
+        }
+      ],
+      "points": [
+        "에이전트가 터미널에서 일을 해내는지 보는 시험 Terminal-Bench 4.1의 점수"
+      ],
+      "foot": "벤치마크는 DeepSeek 자체 수치, 독립 검증 전"
+    },
+    {
+      "label": "주의할 점",
+      "title": "화면을 만지는 모델은 권한부터",
+      "caution": true,
+      "points": [
+        "컴퓨터 사용은 모델이 클릭·입력을 직접 하므로, 쓸 수 있는 프로그램과 계정을 좁혀 두는 것이 먼저다",
+        "한 회사가 낸 점수 하나로 다른 모델과 순위를 정하지 않는다"
+      ]
+    }
+  ],
+  "related_articles": [
+    "AI-AGENT-001",
+    "AI-LLMEVAL-001",
+    "AI-LLM-001"
+  ],
+  "sources": [
+    {
+      "publisher": "DeepSeek API Docs",
+      "title": "Change Log",
+      "url": "https://api-docs.deepseek.com/updates/",
+      "official": true
+    },
+    {
+      "publisher": "VentureBeat",
+      "title": "DeepSeek V4.1-Flash-1214 arrives as open weights under MIT License with autonomous desktop control",
+      "url": "https://venturebeat.com/technology/deepseek-v4-1-flash-1214-arrives-as-open-weights-under-mit-license-with-autonomous-desktop-control"
+    },
+    {
+      "publisher": "MarkTechPost",
+      "title": "DeepSeek-V4.1-Flash-1214 Adds Computer Use and Parallel Tool Calls",
+      "url": "https://www.marktechpost.com/2026/12/14/deepseek-v4-1-flash-1214-computer-use/",
+      "date": "2026-12-14"
+    },
+    {
+      "publisher": "TestingCatalog",
+      "title": "DeepSeek releases V4.1-Flash-1214 with computer use",
+      "url": "https://www.testingcatalog.com/deepseek-releases-v4-1-flash-1214-with-better-computer-use/"
+    }
+  ],
+  "checked_at": "2026-12-16",
+  "check_note": "이 환경에서는 공식 변경 기록(api-docs.deepseek.com)을 직접 열 수 없어(네트워크 허용 목록 밖), 웹 검색 결과에서 서로 다른 매체 2곳 이상이 같은 내용을 보도한 사실만 넣었다: 12월 14일 공개, MIT 오픈 웨이트, 컴퓨터 사용·병렬 도구 호출, Terminal-Bench 4.1 61.1(DeepSeek 수치). 한 곳에서만 보인 VRAM 요구량·API 가격은 뺐다."
+}

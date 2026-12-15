@@ -946,7 +946,7 @@ await check('카드뉴스: 홈은 표지 한 장(둘 이상이면 자동 넘김)
   await b.page.waitForSelector('text=소식을 찾을 수 없습니다');
   // 이번 주 소식이 둘 이상이면 표지가 3초마다 넘어가고, 정지 버튼으로 멈추며, 화살표는 카드 안에 있다
   await b.page.goto(BASE); await b.page.waitForSelector('.home-top .nw-cover');
-  await b.page.evaluate(() => { const K = window.__ekb.KB; K.NEWS.push({ ...K.NEWS[0], id: 'e2e-second', title: '두 번째 소식' }); location.hash = '/library'; });
+  await b.page.evaluate(() => { const K = window.__ekb.KB; K.NEWS.push({ ...K.NEWS.find((x) => x.id === '2026-12-11-gpt-6-3-astra'), id: 'e2e-second', title: '두 번째 소식' }); location.hash = '/library'; });
   await b.page.waitForSelector('#lib-results'); await b.page.evaluate(() => { location.hash = '/'; });
   await b.page.waitForSelector('.nw-carousel'); await b.page.mouse.move(0, 0);
   const cnt = () => b.page.evaluate(() => document.querySelector('.nw-count').textContent.trim());

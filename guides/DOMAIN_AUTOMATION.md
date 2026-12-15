@@ -41,8 +41,11 @@ GPT 예약 작업이 매번 이 순서를 따른다.
 ## 2. 오늘 할 일 정하기
 
 ```bash
+git fetch --prune origin '+refs/heads/gpt/*:refs/remotes/origin/gpt/*'
 node scripts/next-candidates.mjs --domain
 ```
+
+- **병합 대기 PR 건너뛰기(2026-12-16 추가)**: 스크립트는 `origin/gpt/domain-*` 브랜치가 바꿨지만 아직 `main`에 없는 노트를 후보에서 뺀다(출력의 `in_open_pr`). 그래서 이전 PR이 병합을 기다리는 동안에도 같은 노트에 멈추지 않고 다음 노트를 `main`에서 새 브랜치로 작업한다. 노트마다 파일이 따로라 PR끼리 충돌하지 않는다. 자동 감지가 안 되는 환경이면 열린 PR의 노트 ID를 `--exclude ID,ID`로 넘긴다. 같은 노트로 PR을 두 번 열지 않는다.
 
 1. `open_reviews`가 있으면 먼저 처리한다(도메인 노트 대상 검수 요청, `guides/REVIEWS.md` §3). 하루 최대 2건.
 2. `mode`를 본다. 출력의 `reason`에 왜 그 모드인지 적혀 있다.
@@ -60,7 +63,7 @@ node scripts/next-candidates.mjs --domain
 
 ### 2-1. 보강 모드 (기존 노트 품질 올리기)
 
-`pick`(= `upgrade_queue[0]`)의 노트 파일을 연다. 경고 메시지(`npm run validate`의 "품질 하한 미달(보강 예정)")에 무엇이 부족한지 나와 있다.
+`pick`(= `upgrade_queue`에서 열린 PR에 없는 첫 노트)의 노트 파일을 연다. 경고 메시지(`npm run validate`의 "품질 하한 미달(보강 예정)")에 무엇이 부족한지 나와 있다.
 
 1. **새로 쓰듯이 다시 쓴다.** 기존 문장을 조금 늘리는 수준이 아니라, §4의 구성과 §4-1 하한을 모두 채운다. 기존 계산 예제가 맞으면 살린다(다시 검산).
 2. 교재·논문 출처를 찾아 넣고, 기존 웹 출처는 이번 실행에서 열어 확인된 것만 남긴다.

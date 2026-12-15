@@ -156,6 +156,22 @@ test('도메인 순서: 보강 → 산업 1편 → 그 산업에 쓰이는 학�
   const afterTwo = planDomainNext({ graph, articles: noPending, history: [indId('erp-business-flow'), learnIds[0], learnIds[learnIds.length - 1]] });
   assert.equal(afterTwo.mode, 'industry');
   assert.equal(afterTwo.pick.discipline, 'IND');
+  // 열린 PR에서 작업 중인 노트는 다시 고르지 않는다(2026-12-16)
+  const pend = articles.map((a) => ({ ...a, meta: { ...a.meta, quality_pending: a.meta.track === 'domain' ? true : a.meta.quality_pending } }));
+  const p0 = planDomainNext({ graph, articles: pend, history: [] });
+  assert.equal(p0.mode, 'upgrade');
+  const p1 = planDomainNext({ graph, articles: pend, history: [], exclude: [p0.pick.id] });
+  assert.equal(p1.mode, 'upgrade');
+  assert.notEqual(p1.pick.id, p0.pick.id);
+  assert.ok(p1.reason.includes('병합 대기'));
+  // 보강 대기가 모두 PR에 있으면 산업·학습 순서로 넘어가고, PR에 있는 개념은 새 후보에서도 빠진다
+  const allIds = pend.filter((a) => a.meta.track === 'domain').map((a) => a.meta.id);
+  const p2 = planDomainNext({ graph, articles: pend, history: [], exclude: allIds });
+  assert.ok(['industry', 'learning', 'none'].includes(p2.mode), p2.mode);
+  if (p2.pick) {
+    const p3 = planDomainNext({ graph, articles: pend, history: [], exclude: [...allIds, p2.pick.concept] });
+    assert.notEqual(p3.pick?.concept, p2.pick.concept);
+  }
 });
 
 test('교차 검수 요청: 형식·대상·처리 결과 검사', () => {

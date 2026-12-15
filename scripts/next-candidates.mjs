@@ -11,8 +11,13 @@
 // --domain: 도메인 노트(GPT 예약 작업) 후보. 도메인 개념(content/domain-concepts.json)만 본다.
 //   (규칙은 scripts/lib.mjs#planDomainNext 주석 참고)
 //   순서(2026-12-12): ① quality_pending 보강(mode upgrade) → ② 산업 1편(mode industry) → 학습 노트 1~2편(mode learning) 반복.
-//   출력: JSON { mode, pick, reason, upgrade_queue[], industry[], learning[], remaining, by_field, open_reviews[] }
+//   출력: JSON { mode, pick, reason, in_open_pr[], upgrade_queue[], industry[], learning[], remaining, by_field, open_reviews[] }
+//   열린 PR(2026-12-16 추가): 병합 대기 중인 노트를 다시 고르지 않도록, 원격 추적 브랜치 origin/gpt/domain-* 가
+//   main에 아직 없는 content/domain/*.md 를 바꾼 노트를 후보에서 뺀다. 먼저
+//   git fetch --prune origin '+refs/heads/gpt/*:refs/remotes/origin/gpt/*' 를 실행해 둔다.
+//   --exclude ID,ID 로 직접 지정할 수도 있다. 브랜치의 노트 내용이 main 이력에 있으면(스쿼시 병합 포함) 병합된 것으로 보고 빼지 않는다.
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { loadContent, planDomainNext, CONTENT } from './lib.mjs';
 import * as core from '../src/core.js';
@@ -56,7 +61,26 @@ if (domainMode) {
   const rdir = path.join(CONTENT, 'domain-runs');
   const history = fs.existsSync(rdir) ? fs.readdirSync(rdir).filter((f) => f.endsWith('.json')).sort()
     .flatMap((f) => { try { return JSON.parse(fs.readFileSync(path.join(rdir, f), 'utf8')).created || []; } catch { return []; } }) : [];
-  const plan = planDomainNext({ graph, articles, history });
+  const exclude = new Set();
+  const exArg = process.argv.indexOf('--exclude');
+  if (exArg > 0 && process.argv[exArg + 1]) process.argv[exArg + 1].split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => exclude.add(x));
+  const git = (...args) => execFileSync('git', args, { cwd: path.join(CONTENT, '..'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  try {
+    const base = git('rev-parse', '--verify', '--quiet', 'origin/main') ? 'origin/main' : 'main';
+    const branches = git('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/gpt/').split('\n').filter((b) => /\/domain-/.test(b));
+    for (const b of branches) {
+      for (const f of git('diff', '--name-only', '--diff-filter=AM', `${base}...${b}`, '--', 'content/domain/').split('\n')) {
+        const m = f.match(/^content\/domain\/([A-Z]+-[A-Z0-9]+-\d{3})\.md$/);
+        if (!m) continue;
+        // 스쿼시·리베이스로 병합된 브랜치도 main과 차이가 남는다: 브랜치의 그 파일 내용이 main 이력에 한 번이라도 있었으면 병합된 것으로 본다
+        const blob = git('rev-parse', `${b}:${f}`);
+        const merged = git('log', '--format=%H', base, '--', f).split('\n').filter(Boolean)
+          .some((c) => { try { return git('rev-parse', `${c}:${f}`) === blob; } catch { return false; } });
+        if (!merged) exclude.add(m[1]);
+      }
+    }
+  } catch { /* git이 없거나 원격 추적 브랜치가 없으면 --exclude만 쓴다 */ }
+  const plan = planDomainNext({ graph, articles, history, exclude: [...exclude] });
   const dorder = [...DOMAIN];
   const nPub = (d) => pub.filter((a) => a.meta.track === 'domain' && byId[a.meta.concept]?.discipline === d).length;
   console.log(JSON.stringify({ ...plan, by_field: Object.fromEntries(dorder.map((d) => [d, nPub(d)])), open_reviews: openReviews }, null, 2));

@@ -673,9 +673,12 @@ export function validateAll({ graph, articles, profile = { projects: [] }, revie
  *  - history: 실행 기록(content/domain-runs)의 created를 시간순으로 이은 ID 목록
  *  - 학습 노트 후보: 선행이 갖춰진 것 중 '최근 산업 노트와 이어지는 것'(같은 개념 2점, 같은 세부 분야 1점) → 단계 낮은 것 → 분야·세부 분야 순서
  *  - 산업 후보: 선행이 갖춰진 것 중 공개된 학습 노트가 적용되는 것 → 노트가 적은 세부 분야 → 순서
- * 반환: { mode: 'upgrade'|'industry'|'learning'|'none', pick, reason, upgrade_queue, industry, learning, learning_since_industry, last_industry }
+ *  - exclude: 이미 열린 PR에서 작업 중인 노트 ID·개념 ID(2026-12-16 추가). main에 아직 반영되지 않아 같은 노트를 다시 고르는 일을 막는다.
+ *    보강 대기 노트가 모두 PR에 있으면 산업·학습 순서로 넘어간다.
+ * 반환: { mode: 'upgrade'|'industry'|'learning'|'none', pick, reason, upgrade_queue, industry, learning, learning_since_industry, last_industry, in_open_pr }
  */
-export function planDomainNext({ graph, articles, history = [] }) {
+export function planDomainNext({ graph, articles, history = [], exclude = [] }) {
+  const ex = new Set(exclude);
   const dom = new Set(graph.domainDisciplines || []);
   const byId = new Map(graph.concepts.map((c) => [c.id, c]));
   const pub = articles.filter((a) => a.meta.status === 'published');
@@ -692,7 +695,8 @@ export function planDomainNext({ graph, articles, history = [] }) {
 
   const upgradeQueue = pub.filter((a) => a.meta.track === 'domain' && a.meta.quality_pending === true)
     .sort((a, b) => (depth[a.meta.concept] - depth[b.meta.concept]) || a.meta.id.localeCompare(b.meta.id))
-    .map((a) => ({ id: a.meta.id, file: `content/${a.dir}/${a.file}`, concept: a.meta.concept, title: a.meta.title, discipline: byId.get(a.meta.concept)?.discipline }));
+    .map((a) => ({ id: a.meta.id, file: `content/${a.dir}/${a.file}`, concept: a.meta.concept, title: a.meta.title, discipline: byId.get(a.meta.concept)?.discipline, in_open_pr: ex.has(a.meta.id) || ex.has(a.meta.concept) }));
+  const upgradeReady = upgradeQueue.filter((u) => !u.in_open_pr);
 
   // 실행 기록에서 마지막 산업 노트와 그 뒤 학습 노트 수
   const isInd = (artId) => byId.get(artById.get(artId)?.meta.concept)?.discipline === INDUSTRY_DISC;
@@ -701,7 +705,7 @@ export function planDomainNext({ graph, articles, history = [] }) {
   for (const id of known) { if (isInd(id)) { lastInd = id; since = 0; } else since++; }
   const lastIndConcept = lastInd ? byId.get(artById.get(lastInd).meta.concept) : null;
 
-  const open = graph.concepts.filter((c) => dom.has(c.discipline) && !covered.has(c.id) && ready(c.id));
+  const open = graph.concepts.filter((c) => dom.has(c.discipline) && !covered.has(c.id) && ready(c.id) && !ex.has(c.id) && !ex.has(draftOf(c.id)?.meta.id || c.planned_article));
   const closeness = (c) => {
     if (!lastIndConcept) return 0;
     const a = apps(c.id);
@@ -718,8 +722,10 @@ export function planDomainNext({ graph, articles, history = [] }) {
     .map((c) => describe(c));
 
   let mode, pick, reason;
-  if (upgradeQueue.length) {
-    mode = 'upgrade'; pick = upgradeQueue[0]; reason = `품질 하한 미달 기존 노트 ${upgradeQueue.length}편 보강이 먼저(guides/DOMAIN_AUTOMATION.md §2-1)`;
+  const inPr = upgradeQueue.length - upgradeReady.length;
+  const prNote = inPr ? ` · ${inPr}편은 열린 PR에서 병합 대기라 건너뜀` : '';
+  if (upgradeReady.length) {
+    mode = 'upgrade'; pick = upgradeReady[0]; reason = `품질 하한 미달 기존 노트 ${upgradeQueue.length}편 보강이 먼저(guides/DOMAIN_AUTOMATION.md §2-1)${prNote}`;
   } else {
     // 산업 1편 → 학습 1~2편. 학습 1편 뒤에는 최근 산업과 이어지는 후보가 있을 때만 한 편 더
     let want = !lastInd || since >= 2 ? 'industry' : since === 0 ? 'learning' : (learning[0]?.closeness > 0 ? 'learning' : 'industry');
@@ -729,6 +735,7 @@ export function planDomainNext({ graph, articles, history = [] }) {
     reason = want === 'none' ? '남은 후보 없음: guides/DOMAIN_AUTOMATION.md §2에 따라 새 개념을 추가해야 함'
       : want === 'industry' ? (lastInd ? `최근 산업 노트(${lastInd}) 뒤 학습 노트 ${since}편 → 산업 차례` : '산업 노트 기록 없음 → 산업 차례')
         : `최근 산업 노트(${lastInd}) 뒤 학습 노트 ${since}편 → 학습 차례${pick?.closeness ? '(그 산업과 이어지는 개념)' : ''}`;
+    reason += prNote;
   }
-  return { mode, pick, reason, upgrade_queue: upgradeQueue, industry: industry.slice(0, 5), learning: learning.slice(0, 5), remaining: { industry: industry.length, learning: learning.length }, learning_since_industry: since, last_industry: lastInd };
+  return { mode, pick, reason, in_open_pr: [...ex].sort(), upgrade_queue: upgradeQueue, industry: industry.slice(0, 5), learning: learning.slice(0, 5), remaining: { industry: industry.length, learning: learning.length }, learning_since_industry: since, last_industry: lastInd };
 }

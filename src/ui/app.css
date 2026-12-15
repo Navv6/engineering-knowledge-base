@@ -548,7 +548,7 @@ details.qa > :not(summary) { font-family: var(--font-body); }
 .nw-arrows button:hover, .nw-play:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
 .nw-empty { flex: 1; margin: 0; padding: 14px 16px; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); color: var(--text-secondary); font-size: .92rem; }
 .nw-empty b { color: var(--text-primary); }
-@keyframes nw-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes nw-in { from { transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { .nw-cover { animation: none; } }
 
 /* 상세: 매거진형 */
