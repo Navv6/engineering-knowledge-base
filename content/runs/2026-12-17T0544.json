@@ -1,0 +1,23 @@
+{
+  "run_id": "2026-12-17T0544",
+  "kind": "daily",
+  "trigger": "schedule",
+  "track": "engineering",
+  "started_at": "2026-12-16T20:44:00Z",
+  "finished_at": "2026-12-16T21:20:00Z",
+  "status": "success",
+  "created": [
+    "PE-POC-001"
+  ],
+  "news": [],
+  "answers": [],
+  "declined": [],
+  "updated": [],
+  "drafts": [],
+  "skipped": [],
+  "errors": [],
+  "created_count": 1,
+  "updated_count": 0,
+  "skipped_count": 0,
+  "notes": "목요일(KST) 작성 모드(카드뉴스 요일 아님). pick: poc-scoping → PE-POC-001(선행 구멍 없음, gaps 없음, open_reviews 없음). 5~6절 예제(45/50 → ±8.3%p, 81.7~98.3% 판단 불가; 180/200 → ±4.2%p, 85.8~94.2% 통과; 100건 84.1~95.9%; 400건 87.1~92.9%; Wilson 45/50 78.6~95.7%, 180/200 85.1~93.4%; 필요 건수 ±5%p 138.3→139, ±10%p 35, ±3%p 385; 3의 규칙 100건 3%·정확 2.95%, 30건 9.5%, 300건 0.994%; Q2 80/100 ±7.84%p; 10절 STT 어림 ±1.6%p)는 node로 검산, runjs @expect 3개 일치. 프로젝트 연결은 profile.json의 STT 평가(데이터·지표 고정, 용도별 결론, Riva Offline→Streaming 변경, 0.85 임계값 근거 미기재), 로컬 LLM 타당성 검토 기준, DeepVi 운영 범위·정량 지표 미기재, Preflight 운영 첫 업로드 검토 건 몰림만 인용하고 'PoC라고 부른 기록은 없음'을 명시. 문서 분류 PoC는 설명용 가상 사례로 표시. 질문 피드 미설정(questions_feed 빈 값)이라 질문 답변 단계는 건너뜀."
+}
