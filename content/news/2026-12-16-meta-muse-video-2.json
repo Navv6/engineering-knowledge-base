@@ -1,0 +1,78 @@
+{
+  "id": "2026-12-16-meta-muse-video-2",
+  "date": "2026-12-16",
+  "published_at": "2026-12-18",
+  "field": "ai",
+  "title": "Meta, Muse Video 2·Muse Image 2 공개",
+  "lede": "Meta가 영상·이미지 생성 모델의 두 번째 판을 내놓았다. 영상은 소리까지 맞춰 최대 30초를 한 번에 만들고, 만든 장면을 이어 붙이거나 말로 고칠 수 있다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "소리 있는 30초 영상을 한 번에",
+      "points": [
+        "글로 설명하면 화면과 맞춘 소리가 들어간 영상을 최대 30초까지 생성",
+        "이미 만든 장면을 이어서 늘리기(extension), 자연어로 영상 일부를 고치는 편집 지원",
+        "이미지 모델 Muse Image 2도 함께 공개",
+        "Muse 앱과 개발자용 Meta Model API·Muse Code부터 단계적으로 배포"
+      ],
+      "foot": "보도에 따르면 Runway·Higgsfield·fal 같은 외부 서비스에서도 사용 가능"
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        { "value": "30초", "label": "한 번에 만드는 영상 최대 길이" },
+        { "value": "$0.08/초", "label": "API 영상 가격(보도마다 다름)" }
+      ],
+      "points": [
+        "가격은 일부 매체만 초당 $0.08로 보도했고, 발표 당시 가격이 공개되지 않았다는 보도도 있다",
+        "최소 길이·해상도도 보도마다 다름"
+      ],
+      "foot": "영상 순위표 1위라는 보도가 있으나 점수는 매체마다 달라 싣지 않았다"
+    },
+    {
+      "label": "주의할 점",
+      "title": "그럴듯한 영상일수록 출처 확인",
+      "caution": true,
+      "points": [
+        "소리까지 맞춘 30초 영상은 실제 촬영과 구분하기 더 어렵다. 피드에서 본 영상은 AI 표시와 출처를 먼저 확인한다",
+        "순위표 1위 보도와 별개로, 독립된 품질 시험 결과는 아직 나오지 않았다"
+      ]
+    }
+  ],
+  "related_articles": [
+    "AI-NN-001",
+    "AI-LLMEVAL-001"
+  ],
+  "sources": [
+    {
+      "publisher": "Meta Newsroom",
+      "title": "Tell Your Story With New Muse Image and Video Features",
+      "url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+      "official": true
+    },
+    {
+      "publisher": "TechCrunch",
+      "title": "Meta's Muse can now make images and videos, so brace for holiday AI slop",
+      "url": "https://techcrunch.com/2026/12/16/metas-muse-can-now-make-images-and-videos-so-brace-for-holiday-ai-slop/",
+      "date": "2026-12-16"
+    },
+    {
+      "publisher": "TestingCatalog",
+      "title": "Meta releases Muse Image 2 and Muse Video 2 on Muse and APIs",
+      "url": "https://www.testingcatalog.com/meta-releases-muse-image-2-and-muse-video-2-on-muse-and-apis/"
+    },
+    {
+      "publisher": "AlphaSignal",
+      "title": "Meta Releases Muse Video 2 to Turn Reference Images Into Editable Sequences",
+      "url": "https://alphasignal.ai/news/meta-releases-muse-video-2-to-turn-reference-images-into-editable-sequences"
+    },
+    {
+      "publisher": "TechBriefly",
+      "title": "Meta rolls out Muse Video 2 with 30-second AI video generation",
+      "url": "https://techbriefly.com/2026/12/17/meta-rolls-out-muse-video-2-with-30-second-ai-video/",
+      "date": "2026-12-17"
+    }
+  ],
+  "checked_at": "2026-12-18",
+  "check_note": "이 환경에서는 Meta 뉴스룸(about.fb.com)과 기사 본문을 직접 열 수 없어(네트워크 허용 목록 밖), 웹 검색 결과에서 서로 다른 매체 2곳 이상이 같은 내용을 보도한 사실만 넣었다: 12월 16일(미국 시간) 공개, 최대 30초·소리 동기화, 장면 연장·자연어 편집, Muse 앱·Meta Model API·Muse Code 배포. 가격은 매체마다 달라 '보도마다 다름'으로 표시했고, 순위표 점수 차·스마트 안경 지원 범위처럼 보도가 엇갈린 세부는 뺐다."
+}
