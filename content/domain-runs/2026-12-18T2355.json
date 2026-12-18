@@ -1,0 +1,18 @@
+{
+  "run_id": "2026-12-18T2355",
+  "agent": "gpt",
+  "mode": "upgrade",
+  "started_at": "2026-12-18T14:55:38Z",
+  "finished_at": "2026-12-18T15:00:23.289Z",
+  "status": "success",
+  "created": [],
+  "upgraded": [
+    "IND-QMS-001"
+  ],
+  "drafts": [],
+  "concepts_added": [],
+  "reviews_opened": [],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "품질경영 체계 v2. ISO 판 이력·프로세스 접근·ASQ 자료·교재 서지 확인. 가상 사출과 부적합률 계산 11건 검산. 본문 9698자, 쉬운 설명 660자, 배경 837자, 출처 5건(교재 1). 단위 시험 64건 통과. 선택 브라우저 E2E는 Chromium 다운로드 HTTP 403으로 실행 불가."
+}
