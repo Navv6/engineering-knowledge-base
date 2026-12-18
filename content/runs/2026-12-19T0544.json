@@ -1,0 +1,22 @@
+{
+  "run_id": "2026-12-19T0544",
+  "kind": "brief",
+  "trigger": "schedule",
+  "started_at": "2026-12-18T20:44:25Z",
+  "finished_at": "2026-12-18T21:20:00Z",
+  "status": "success",
+  "created": [
+    "TREND-SEC-001"
+  ],
+  "news": [],
+  "answers": [],
+  "declined": [],
+  "updated": [],
+  "drafts": [],
+  "skipped": [],
+  "errors": [],
+  "created_count": 1,
+  "updated_count": 0,
+  "skipped_count": 0,
+  "notes": "토요일 브리프: scope nodejs-26-json-parse-cve-2026-143945 (유효 브리프 postgresql-19·nodejs-26-lts·python-3-15와 겹치지 않음), concept web-security. 이번 주 카드뉴스(DeepSeek V4.1-Flash-1214, Google Lyria 4, Meta Muse Video 2, Cisco ASA/FTD)는 공식 출처 호스트(blog.google, cisa.gov, api-docs.deepseek.com 등)가 이 환경에서 프록시 차단(403/ENOTFOUND)되어 직접 열 수 없어 브리프 주제로 쓰지 않았고, 카드 brief 연결도 하지 않음. 출처 직접 확인(curl, HTTP 200): nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability — 'Node.js 26.15.1 fixes a critical vulnerability in JSON.parse', CVE-2026-143945 Critical, V8 14.6 JSON 파서가 깊게 중첩된 잘못된 문서 거부 시 내부 상태 불일치·SyntaxError는 던져지나 메모리 손상, try/catch·프레임워크 JSON 본문 파서도 영향, DoS·RCE(26.15.0 공식 바이너리 대상 공격 코드 보고·보안팀 재현), RCE 조건 3가지(파싱한 JSON을 응답에 돌려주는 엔드포인트·정확한 바이너리·역방향 프록시 없음, nginx 뒤에서는 실패, 그래도 멈춤 가능), 영향 26.x≤26.15.0·27.0.0-alpha.0.3.0 이하, 수정 26.15.1·27.0.0-alpha.0.4.0, 24·22 영향 없음, V8 c00d450dc609 백포트(#68338), 12월 17일 정기 릴리스에 포함 후 보안 영향 확정·목금·연휴 직전 공지 사과, 권장 조치(node --version, 업그레이드, 모든 프로세스·옛 기반 이미지 컨테이너 재시작), 최종 갱신 2026-12-17; nodejs.org/en/blog/release/v26.15.1 — 2026-12-17, Version 26.15.1 'Lithium' (LTS), 커밋 목록에 'deps: V8: cherry-pick c00d450dc609' #68338. nodejs.org/en/security/는 GitHub로 리디렉트되어 403(프록시 차단) → 출처에서 뺌. postgresql.org·nodejs.org 외 공식 호스트는 대부분 차단. runjs @expect 26.14.0→1, 26.15.0→1, 26.15.1→0, 24.15.0→0 검증 통과. 'node -e' 로 문자열 비교 '26.9.0'>'26.15.1' === true 확인(본문 예시). 프로젝트 연결: Preflight 스택(Express·Next.js)·브라우저 파싱 후 값만 서버 저장·개발/운영 분리(11.10)·시험 704/64·PowerShell 설치 스크립트만 인용, Node.js 버전·JSON 전송 여부·프록시 사용은 기록 없음 → 점검 질문. 질문 피드 미설정(questions_feed 비어 있음) → 질문 답변 건너뜀. 카드뉴스는 월·수·금 대상이라 오늘(토) 없음."
+}
