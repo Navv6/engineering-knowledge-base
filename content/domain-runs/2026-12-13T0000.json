@@ -1,0 +1,18 @@
+{
+  "run_id": "2026-12-13T0000",
+  "agent": "gpt",
+  "mode": "upgrade",
+  "started_at": "2026-12-12T15:00:25Z",
+  "finished_at": "2026-12-12T15:07:01.496Z",
+  "status": "success",
+  "created": [],
+  "upgraded": [
+    "IND-MFG-001"
+  ],
+  "drafts": [],
+  "concepts_added": [],
+  "reviews_opened": [],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "제조 운영 v2. 작업지시 1,000개 상태 대사, 가용량, 사출 산출, 평균 재공을 Node.js로 검산. ISA 표준과 ANSI 공개 미리보기, NIST 원문, 교재 서지 및 Preflight 근거 확인. 본문 12930자, 쉬운 설명 748자, 배경 905자, 출처 4건(교재 1), 단위 시험 61건."
+}
