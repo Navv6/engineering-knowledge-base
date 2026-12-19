@@ -670,6 +670,16 @@
       "ok": true,
       "date": "2026-12-13",
       "note": "HTTP 200. 3.10 지원 종료 2026-10-01 확인 → TREND-PY-001과 일치."
+    },
+    "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability": {
+      "ok": true,
+      "date": "2026-12-20",
+      "note": "보안 공지 확인: CVE-2026-143945 Critical, 영향 26.x≤26.15.0·27.0.0-alpha.0.3.0 이하, 수정판 26.15.1/27.0.0-alpha.0.4.0, 24·22 영향 없음, RCE 3조건·try/catch 무용·재시작 권고 문구 일치"
+    },
+    "https://nodejs.org/en/blog/release/v26.15.1": {
+      "ok": true,
+      "date": "2026-12-20",
+      "note": "Node.js 26.15.1 (LTS) 2026-12-17 릴리스 노트, V8 cherry-pick(#68338) 항목 확인"
     }
   }
 }

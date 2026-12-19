@@ -1,0 +1,23 @@
+{
+  "run_id": "2026-12-20T0544",
+  "kind": "review",
+  "trigger": "schedule",
+  "started_at": "2026-12-20T05:44:29+09:00",
+  "finished_at": "2026-12-20T05:47:02+09:00",
+  "status": "success",
+  "created": [],
+  "news": [],
+  "answers": [],
+  "declined": [],
+  "updated": [
+    "PE-REQ-001",
+    "TREND-SEC-001"
+  ],
+  "drafts": [],
+  "skipped": [],
+  "errors": [],
+  "created_count": 0,
+  "updated_count": 2,
+  "skipped_count": 0,
+  "notes": "주간 검수(지난 7일 공개 6편: PE-REQ-001, PE-ADR-001, PE-COMM-001, PE-POC-001, OPS-CTR-001, TREND-SEC-001). 모든 계산 예제·runjs @expect를 node로 재계산했고 계산 오류는 없었다. 0절은 6편 모두 수식 없이 사칙연산만 사용. 수정: PE-REQ-001 0절 \"Preflight 설계 변경 대부분이 처음에 몰랐던 요구사항\" 단정을 profile 근거에 맞춰 \"여럿은 ~로 읽을 수 있다\"로, 6절 \"ADR-02도 데이터에서 드러난 종류\"를 \"드문 예외에 해당(발견 경위는 기록 없음)\"으로. TREND-SEC-001 \"DeepVi, STT 평가 각각 Python 기반\"을 profile(STT 스택에 Python 기록 없음)에 맞춰 \"DeepVi는 Python 기반\"으로. 서지(저자·연도·판) 점검 이상 없음. 출처 확인: nodejs.org 보안 공지·v26.15.1 릴리스 노트 열람·내용 일치 → source-checks 기록. 미확인: OPS-CTR-001의 man7.org(namespaces.7, cgroups.7)·docs.docker.com/build/cache — 환경 네트워크 허용 목록 밖(DNS 실패), 본문에 이미 확인 필요 표시. PE-*·OPS-CTR-001은 URL 출처 없음(서지만). 만료된 브리프 없음(TREND-DB-001 2027-02-26, TREND-RT-001 2027-03-05, TREND-PY-001 2027-03-12, TREND-SEC-001 2027-03-19). 열린 교차 검수 요청 없음. 질문 피드 미설정. next-candidates gaps: 없음(다음 pick: INT-API-001 API 연동 패턴)."
+}
