@@ -1,0 +1,75 @@
+{
+  "id": "2026-12-18-google-gemini-helium",
+  "date": "2026-12-18",
+  "published_at": "2026-12-21",
+  "field": "ai",
+  "title": "Google, Gemini Helium 공개",
+  "lede": "나온 지 한 달 남짓 된 Gemini Hydrogen을 대신하는 더 빠르고 효율적인 모델. 대량 작업과 여러 하위 에이전트를 동시에 돌리는 용도를 겨냥했다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "같은 값에, 더 적은 말로 같은 답",
+      "points": [
+        "Gemini Hydrogen의 후속 모델로, 대량·반복 작업과 코딩, 병렬 하위 에이전트를 겨냥",
+        "Gemini API·Google AI Studio·Antigravity·기업용 Gemini에 배포 시작",
+        "Gemini 앱에서는 AI Pro·Ultra 구독자에게, 무료 사용자는 자동 모델 선택으로 사용",
+        "이름 앞의 세대 번호(4)를 붙이는지는 보도마다 다름"
+      ]
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        { "value": "$1.50 / $7.50", "label": "API 가격(100만 토큰당 입력/출력), Hydrogen과 같음" },
+        { "value": "100만 토큰", "label": "한 번에 넣을 수 있는 입력 길이(컨텍스트)" },
+        { "value": "40% 넘게", "label": "기본 사고 설정에서 Hydrogen 대비 출력 토큰 감소(Google 발표)" }
+      ],
+      "foot": "토큰 감소는 Google 자체 측정이며 독립 검증 전"
+    },
+    {
+      "label": "주의할 점",
+      "title": "절감 폭은 설정에 따라 다르다",
+      "caution": true,
+      "points": [
+        "목록 가격은 그대로라서, 비용이 줄어드는 근거는 출력 토큰 수가 줄어드는 데 있다",
+        "외부 시험에서는 가장 높은 사고 설정일 때 절감이 없거나 오히려 늘었다는 보도도 있어 보도마다 다름",
+        "옮겨 가기 전에 내 작업으로 토큰 수와 품질을 직접 재 보는 것이 안전하다"
+      ]
+    }
+  ],
+  "related_articles": [
+    "AI-LLM-001",
+    "AI-LLMEVAL-001",
+    "AI-AGENT-001"
+  ],
+  "sources": [
+    {
+      "publisher": "Google 블로그",
+      "title": "Gemini Helium: fast AI for high-volume workloads",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+      "official": true
+    },
+    {
+      "publisher": "9to5Google",
+      "title": "Google announces 'Gemini Helium' to replace one-month-old Hydrogen",
+      "url": "https://9to5google.com/2026/12/18/gemini-helium/",
+      "date": "2026-12-18"
+    },
+    {
+      "publisher": "Android Authority",
+      "title": "Google introduces Gemini Helium, the faster and more efficient model replacing Hydrogen",
+      "url": "https://www.androidauthority.com/google-introduces-gemini-helium-3748410/"
+    },
+    {
+      "publisher": "The Next Web",
+      "title": "Google replaces Gemini 4 Hydrogen with Helium after five weeks",
+      "url": "https://thenextweb.com/news/gemini-helium-replaces-hydrogen-google"
+    },
+    {
+      "publisher": "Fello AI",
+      "title": "Gemini Helium: Price, Benchmarks and Who Gets It Free",
+      "url": "https://felloai.com/gemini-helium/"
+    }
+  ],
+  "checked_at": "2026-12-21",
+  "check_note": "이 환경에서는 Google 블로그와 기사 본문을 직접 열 수 없어(네트워크 허용 목록 밖), 웹 검색 결과에서 서로 다른 매체 2곳 이상이 같은 내용을 보도한 사실만 넣었다(발표일, Hydrogen 대체, 가격 $1.50/$7.50·Hydrogen과 같음, 100만 토큰, 기본 설정 40% 넘는 출력 토큰 감소, 배포 범위). 한 곳에서만 보인 지능 지수 점수와 로보틱스 작업 수치는 뺐다. 최고 사고 설정에서 절감이 없었다는 외부 시험은 보도마다 달라 그렇게 표시했다."
+}
