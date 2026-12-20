@@ -1,0 +1,18 @@
+{
+  "run_id": "2026-12-21T0002",
+  "agent": "gpt",
+  "mode": "upgrade",
+  "started_at": "2026-12-20T15:02:05Z",
+  "finished_at": "2026-12-20T15:06:43.097Z",
+  "status": "success",
+  "created": [],
+  "upgraded": [
+    "IND-BOM-001"
+  ],
+  "drafts": [],
+  "concepts_added": [],
+  "reviews_opened": [],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "BOM과 공정 라우팅 v2. 공식 원문 3건과 교재 서지 1건 확인. 다단계 소요량·재고·시간·순불출 계산 17건 검산. 본문 9524자, 쉬운 설명 557자, 배경 730자. 단위 테스트 64건 통과. 선택 브라우저 E2E는 Chromium 다운로드 HTTP 403으로 실행 불가."
+}
