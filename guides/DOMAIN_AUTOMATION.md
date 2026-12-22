@@ -190,7 +190,7 @@ npm run new -- <ID> <concept-id> domain
    - 노트 ID, 분야·세부 분야·단계, 모드(upgrade / industry / learning)와 `next-candidates`의 `reason`
    - `npm run validate` 출력에서 그 노트의 ✓ 줄(본문·쉬운 설명·배경 글자 수, 출처 수)
    - 출처 목록, 검수 요청 여부, 자체 검수 체크리스트 결과
-5. 처음 몇 주는 사용자가 PR을 읽고 병합한다. 직접 `main`에 푸시하지 않는다. force push 금지.
+5. 병합은 Claude 일일 예약 작업이 검토한 뒤 그날 배포와 함께 한다(2026-12-22부터, `AUTOMATION.md` §3-6). 허용 경로 밖 파일을 바꾸거나 계산·사실 오류가 있으면 병합되지 않는다. 직접 `main`에 푸시하지 않는다. force push 금지.
 6. PR 확인(GitHub Actions `check`)이 실패하면 고쳐서 같은 브랜치에 다시 푸시한다.
 
 ## 7. 실패 처리

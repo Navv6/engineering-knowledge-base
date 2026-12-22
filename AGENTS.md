@@ -4,7 +4,7 @@
 
 ## 예약 작업으로 실행 중이라면 (콘텐츠)
 
-- **GPT·Codex 예약 작업**: 도메인 노트 담당이다. `guides/DOMAIN_AUTOMATION.md`의 절차를 그대로 따른다. 쓸 수 있는 파일은 `content/domain/`, `content/domain-concepts.json`, `content/domain-runs/`, `content/reviews/`뿐이다. 결과는 `gpt/domain-<YYYYMMDD>` 브랜치의 PR로 올리고 `main`에 직접 푸시하지 않는다.
+- **GPT·Codex 예약 작업**: 도메인 노트 담당이다. `guides/DOMAIN_AUTOMATION.md`의 절차를 그대로 따른다. 쓸 수 있는 파일은 `content/domain/`, `content/domain-concepts.json`, `content/domain-runs/`, `content/reviews/`뿐이다. 결과는 `gpt/domain-<YYYYMMDD>` 브랜치의 PR로 올리고 `main`에 직접 푸시하지 않는다. 병합은 Claude 일일 예약 작업이 검토 후 한다(`AUTOMATION.md` §3-6).
 - **Claude 예약 작업**: 공학 설명집 담당이다. `AUTOMATION.md`를 따른다.
 - 상대 영역의 파일에서 오류를 발견하면 고치지 말고 검수 요청을 남긴다(`guides/REVIEWS.md`).
 - 분야별 작성 기준은 `guides/fields/`에 있다. 쓰기 전에 해당 분야 파일을 읽는다(`guides/README.md`의 라우팅 표).
