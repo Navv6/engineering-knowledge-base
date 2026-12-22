@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as core from '../src/core.js';
 import { detectCycles, protectMath, renderArticleBody, validateAll, loadContent, planDomainNext, validateNews, validateAnswers } from '../scripts/lib.mjs';
+import { DOC_ID, docTitles, makeIdHider } from '../scripts/hide-ids.mjs';
 
 test('IR 지표: 설명집 6장 예제 값과 일치', () => {
   const m = core.irMetrics(['d3', 'd2', 'd8', 'd5', 'd1'], ['d2', 'd5', 'd7'], 5);
@@ -331,5 +332,32 @@ test('읽기 화면 규칙: 절 번호 연속, 첫 학습 목표(서재 한 줄)
     assert.ok(g.length >= 3, `${a.meta.id} 묶음 ${g.length}개`);
     const idx = g.map((x) => order.indexOf(x.label));
     assert.deepEqual(idx, [...idx].sort((x, y) => x - y), a.meta.id);
+  }
+});
+
+test('문서 ID 숨기기: 이름이 있으면 괄호만 지우고, 없으면 제목으로 바꾸고 조사를 맞춘다', () => {
+  const docs = new Map([
+    ['DE-DB-002', { title: '트랜잭션과 ACID', names: ['트랜잭션과 ACID'] }],
+    ['SE-TEST-001', { title: '소프트웨어 테스트와 유지보수', names: ['소프트웨어 테스트와 유지보수'] }],
+    ['IND-TRACE-001', { title: '로트 추적성', names: ['로트 추적성'] }],
+  ]);
+  const h = makeIdHider(docs);
+  assert.equal(h('- 선행: 트랜잭션과 ACID(DE-DB-002), 소프트웨어 테스트와 유지보수(SE-TEST-001)'), '- 선행: 트랜잭션과 ACID, 소프트웨어 테스트와 유지보수');
+  assert.equal(h('한 묶음으로 처리한다(DE-DB-002).'), '한 묶음으로 처리한다(「트랜잭션과 ACID」).');
+  assert.equal(h('- 로트 추적성(IND-TRACE-001, 계보)'), '- 로트 추적성(계보)');
+  assert.equal(h('**IND-TRACE-001**는 계보를, SE-TEST-001과 함께'), '**「로트 추적성」**은 계보를, 「소프트웨어 테스트와 유지보수」와 함께');
+  assert.equal(h('ISO-9001과 KATEX는 그대로'), 'ISO-9001과 KATEX는 그대로');
+});
+
+test('문서 ID 숨기기: 실제 글 전체의 화면용 HTML·검색 문장·선행 지식에 ID가 없다', () => {
+  const content = loadContent();
+  const { rendered } = validateAll(content);
+  const hide = makeIdHider(docTitles(content));
+  for (const { meta } of content.articles) {
+    const r = rendered.get(meta.id);
+    const text = r.html.replace(/<[^>]+>/g, ' ');
+    assert.ok(!DOC_ID.test(text), `${meta.id} 본문: ${text.match(DOC_ID)?.[0]}`);
+    assert.ok(!DOC_ID.test(r.plain), `${meta.id} 검색 문장`);
+    for (const p of meta.prerequisites || []) assert.ok(!DOC_ID.test(hide(p)), `${meta.id} 선행 지식: ${p}`);
   }
 });

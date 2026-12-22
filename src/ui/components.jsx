@@ -79,7 +79,7 @@ export function PageHead({ eyebrow, title, lede, children }) {
 export function LadderItem({ c }) {
   const a = KB.FIRST_ART[c.id];
   return a
-    ? <li><a href={artHref(a.id)}>{c.title_ko}</a> <span className="mono muted small">{a.id}</span> <StatusPill st={prog(a.id).status} /><PendingPill a={a} /></li>
+    ? <li><a href={artHref(a.id)}>{c.title_ko}</a> <StatusPill st={prog(a.id).status} /><PendingPill a={a} /></li>
     : <li className="planned">{c.title_ko} <small>준비 중</small></li>;
 }
 export { STAGE_KO };

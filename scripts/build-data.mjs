@@ -6,6 +6,7 @@
 // Vite가 public/을 dist/로 복사한다. public/data는 빌드 산출물이라 저장소에 넣지 않는다.
 import fs from 'node:fs';
 import path from 'node:path';
+import { docTitles, hideIdsDeep, makeIdHider } from './hide-ids.mjs';
 import { ROOT, CONTENT, loadContent, validateAll, profileSummary } from './lib.mjs';
 
 const content = loadContent();
@@ -22,6 +23,7 @@ const automation = JSON.parse(fs.readFileSync(path.join(CONTENT, 'automation.jso
 const out = path.join(ROOT, 'public', 'data');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'a'), { recursive: true });
+const hide = makeIdHider(docTitles(content));
 const write = (rel, obj) => fs.writeFileSync(path.join(out, rel), JSON.stringify(obj));
 
 const articles = pub.map(({ meta }) => {
@@ -30,7 +32,7 @@ const articles = pub.map(({ meta }) => {
   return { ...meta, toc: r.toc, summaryHtml: r.summaryHtml, summaryText: r.summaryText, qids: r.questions.map((q) => q.qid) };
 });
 const questions = pub.flatMap(({ meta }) => rendered.get(meta.id).questions);
-write('index.json', {
+write('index.json', hideIdsDeep({
   generatedAt: new Date().toISOString(),
   disciplines: content.graph.disciplines, concepts: content.graph.concepts, relations: content.graph.relations,
   domainDisciplines: content.graph.domainDisciplines || [],
@@ -41,7 +43,7 @@ write('index.json', {
   answers: content.answers.filter((x) => x.status === 'answered').map(({ file, question_ref, ...x }) => x).sort((a, b) => b.answered_at.localeCompare(a.answered_at) || a.id.localeCompare(b.id)),
   answeredRefs: Object.fromEntries(content.answers.filter((x) => x.question_ref).map((x) => [x.question_ref, x.status === 'answered' ? x.id : x.status])),
   news: content.news.map(({ file, ...n }) => n).sort((a, b) => b.published_at.localeCompare(a.published_at) || b.date.localeCompare(a.date) || a.id.localeCompare(b.id)).slice(0, 60),
-});
+}, hide));
 write('search.json', pub.map(({ meta }) => ({ id: meta.id, plain: rendered.get(meta.id).plain })));
 write('questions.json', questions);
 

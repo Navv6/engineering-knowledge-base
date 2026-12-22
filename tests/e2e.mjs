@@ -456,10 +456,29 @@ await check('기술 동향: 기준일·유효기간 표시, 설명집 연결, �
   assert(!errors.length, errors.join(' | '));
 });
 
+await check('문서 ID는 화면에 보이지 않음(주소·데이터에만), 산업 도메인 → 크로스도메인', async () => {
+  const seen = () => page.evaluate(() => {
+    const re = /\b[A-Z]{2,6}-[A-Z]{2,6}-\d{3}\b/; const out = [];
+    const t = document.body.textContent.match(re); if (t) out.push(t[0]);
+    for (const el of document.querySelectorAll('[title],[aria-label],[alt],[placeholder]')) for (const k of ['title', 'aria-label', 'alt', 'placeholder']) { const m = (el.getAttribute(k) || '').match(re); if (m) out.push(`${k}=${m[0]}`); }
+    return out;
+  });
+  for (const r of ['/', '/ask', '/news', '/library', '/library/foundations', '/library/engineering', '/library/trends', '/library/domain', '/map', '/map/concepts', '/field/IND', '/review', '/review/questions', '/me', '/me/gap', '/me/settings', '/a/IND-ERP-001', '/a/TREND-DB-001', '/a/DE-DB-001']) {
+    await page.goto(`${BASE}#${r}`); await page.waitForSelector('main h1'); if (r.startsWith('/a/')) await page.waitForSelector('#prose');
+    const left = await seen(); assert(!left.length, `${r}: ${left.join(', ')}`);
+  }
+  await page.goto(`${BASE}#/library/domain`); await page.waitForSelector('.domain-field[data-disc="IND"]');
+  const t = await page.locator('main').textContent();
+  assert(t.includes('크로스도메인') && !t.includes('산업 도메인'), '크로스도메인 명칭 미적용');
+  await page.goto(`${BASE}#/library?q=ERP`); await page.waitForSelector('#lib-results .card');
+  const found = await seen(); assert(!found.length, `서재 검색 결과: ${found.join(', ')}`);
+  await page.fill('#lib-q', ''); await page.goto(`${BASE}#/`); await page.reload(); await page.waitForSelector('main h1'); // 검색어(메모리 상태)를 다음 테스트에 남기지 않음
+});
+
 await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설명집과 양방향 연결, Library 필터', async () => {
   await page.goto(`${BASE}#/library/domain`);
   const industry = page.locator('.domain-field[data-disc="IND"]');
-  assert(await industry.locator('h2 .chip').count() === 0, '산업 도메인 제목에 업종 배지가 표시됨');
+  assert(await industry.locator('h2 .chip').count() === 0, '크로스도메인 제목에 업종 배지가 표시됨');
   const common = industry.locator('.domain-shelf[data-shelf="공통"]');
   const manufacturing = industry.locator('.domain-shelf[data-shelf="제조"]');
   // 목차(챕터)는 접지 않고 펼쳐 둔다: 제목 아래 노트 행이 바로 보임

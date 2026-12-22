@@ -57,7 +57,7 @@ export function Palette({ onClose }) {
         {results.map((r, i) => (
           <li key={`${r.kind}-${r.key}`} id={`pal-${i}`} role="option" aria-selected={i === sel} onMouseEnter={() => setSel(i)} onClick={() => go(r)}>
             {r.kind === 'article'
-              ? <><span className="pal-kind">{TRACK_KO[r.a.track]}</span><span className="pal-title">{r.a.title}<small className="mono muted"> {r.a.id}</small></span>{r.snippet ? <span className="pal-snip">{r.snippet}</span> : null}</>
+              ? <><span className="pal-kind">{TRACK_KO[r.a.track]}</span><span className="pal-title">{r.a.title}</span>{r.snippet ? <span className="pal-snip">{r.snippet}</span> : null}</>
               : <><span className="pal-kind">이동</span><span className="pal-title">{r.title}</span></>}
           </li>
         ))}
