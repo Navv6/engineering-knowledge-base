@@ -1,0 +1,18 @@
+{
+  "run_id": "2026-12-17T0001",
+  "agent": "gpt",
+  "mode": "upgrade",
+  "started_at": "2026-12-16T15:01:50Z",
+  "finished_at": "2026-12-16T15:07:51.361Z",
+  "status": "success",
+  "created": [],
+  "upgraded": [
+    "IND-PAY-001"
+  ],
+  "drafts": [],
+  "concepts_added": [],
+  "reviews_opened": [],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "한국 카드 지급결제 v3. 국내 원문 5건 및 논문 1건의 서지 확인. 승인·매입·입금 대사와 부분 취소 예제 등 11건 검산. 본문 10510자·쉬운 설명 605자·배경 812자. 단위 테스트 64건 통과. 선택 사항인 브라우저 E2E는 Chromium 다운로드 HTTP 403으로 실행 불가."
+}
