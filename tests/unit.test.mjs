@@ -111,12 +111,14 @@ test('도메인 노트 품질 하한: 새 노트는 오류, 기존 노트(qualit
   // 내 프로젝트에서는 소절이 없으면 오류
   const noProj = run((c) => { const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001'); a.body = a.body.replace('### 내 프로젝트에서는', '### 사례'); });
   assert.ok(noProj.errors.some((e) => e.includes('내 프로젝트에서는')));
-  // 기존 노트는 경고만
-  const pending = content.articles.find((x) => x.meta.quality_pending === true);
-  assert.ok(pending, 'quality_pending 노트가 있어야 함');
-  const base = validateAll(content);
-  assert.ok(base.warnings.some((w) => w.startsWith(pending.meta.id) && w.includes('보강 예정')));
-  assert.ok(!base.errors.some((e) => e.startsWith(pending.meta.id)));
+  // 기존 노트(플래그 + 기준일 이전 작성)는 같은 미달이라도 경고만. 실제 보강 대기 노트가 모두 없어져도 검사되도록 기준 노트로 만든다
+  const pending = run((c) => {
+    const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001');
+    a.meta.quality_pending = true; a.meta.created_at = '2026-12-01';
+    a.body = a.body.replace(/## 3\. 자세히 보기[\s\S]*?(?=## 4\.)/, '## 3. 자세히 보기\n\n짧음.\n\n');
+  });
+  assert.ok(pending.warnings.some((w) => w.startsWith('IND-ERP-001') && w.includes('보강 예정')));
+  assert.ok(!pending.errors.some((e) => e.startsWith('IND-ERP-001')), pending.errors.join(' | '));
   // 새 날짜 노트에 플래그를 붙이면 거부
   const abuse = run((c) => { const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001'); a.meta.quality_pending = true; a.meta.created_at = '2026-12-20'; });
   assert.ok(abuse.errors.some((e) => e.includes('quality_pending은')));

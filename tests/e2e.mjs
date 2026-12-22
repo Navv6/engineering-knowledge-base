@@ -5,6 +5,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { loadContent } from '../scripts/lib.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -481,11 +482,15 @@ await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설�
   await cardPayment.waitFor();
   assert((await cardPayment.locator('.note-shelf-badge').textContent()) === '금융', '카드 지급결제 금융 배지 누락');
   assert(Number(await page.locator('.tab[href="#/library/domain"] .count').textContent()) >= 1, '구역 개수 없음');
-  await page.goto(`${BASE}#a-IND-OEE-001`);
-  await page.waitForSelector('.art-head');
-  assert((await page.locator('.art-head').textContent()).includes('보강 예정'), '보강 예정 표시 없음');
+  // 보강 대기 노트는 보강이 끝나면 플래그가 없어지므로 ID를 고정하지 않고 원본(content/domain)에서 고른다
+  const pendingIds = loadContent().articles.filter((a) => a.meta.status === 'published' && a.meta.quality_pending === true).map((a) => a.meta.id);
+  for (const id of pendingIds) {
+    await page.goto(`${BASE}#a-${id}`);
+    await page.waitForFunction((x) => document.querySelector('.art-head')?.textContent.includes(x), await page.evaluate((x) => window.__ekb.KB.ARTICLES.find((a) => a.id === x).title, id));
+    assert((await page.locator('.art-head').textContent()).includes('보강 예정'), `${id}: 보강 예정 표시 없음`);
+  }
   await page.goto(`${BASE}#a-IND-ERP-001`);
-  await page.waitForSelector('.art-head');
+  await page.waitForFunction((x) => document.querySelector('.art-head')?.textContent.includes(x), await page.evaluate(() => window.__ekb.KB.ARTICLES.find((a) => a.id === 'IND-ERP-001').title));
   assert(!(await page.locator('.art-head').textContent()).includes('보강 예정'), '기준 노트에 보강 예정 표시');
   await page.goto(`${BASE}#a-IND-ERP-001`);
   await page.waitForSelector('.art-head');
