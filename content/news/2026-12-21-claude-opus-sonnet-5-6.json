@@ -1,0 +1,79 @@
+{
+  "id": "2026-12-21-claude-opus-sonnet-5-6",
+  "date": "2026-12-21",
+  "field": "ai",
+  "title": "Claude Opus 5.6·Sonnet 5.6 공개, 가격은 그대로",
+  "lede": "Anthropic이 12월 21일 Claude Opus 5.6과 Sonnet 5.6을 내놓았다. API 가격은 이전 세대와 같고, Sonnet 5.6은 무료 이용자의 기본 모델이 됐다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "두 모델을 같은 날 교체",
+      "points": [
+        "Opus 5.6은 유료 요금제와 API에서, Sonnet 5.6은 무료 이용자에게도 기본으로 제공",
+        "AWS·Google Cloud·Microsoft Foundry에서도 사용 가능",
+        "고급 AI 연구·개발 관련 요청을 제한하는 새 보호 장치는 Opus 5.6에만 적용"
+      ]
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        {
+          "value": "$4 / $20",
+          "label": "Opus 5.6 입력/출력 100만 토큰당 가격(5.5와 같음)"
+        },
+        {
+          "value": "$2 / $10",
+          "label": "Sonnet 5.6 입력/출력 100만 토큰당 가격"
+        },
+        {
+          "value": "57.6%",
+          "label": "Opus 5.6의 FrontierCode 2.0 점수(Anthropic 발표)"
+        }
+      ],
+      "foot": "점수는 Anthropic 발표 자료에 실린 값이다. 이 카드에서 독립 검증은 확인하지 못했다"
+    },
+    {
+      "label": "주의할 점",
+      "title": "점수보다 내 업무로 비교",
+      "caution": true,
+      "points": [
+        "안전장치가 문제없는 요청까지 막는 경우(오탐)가 있을 수 있다고 회사도 밝혔다",
+        "작업 강도 설정에 따라 점수가 달라진다. 서로 다른 설정의 숫자를 바로 비교하지 않는다",
+        "모델을 바꾸기 전에 자주 쓰는 질문 몇십 개로 이전 모델과 나란히 비교해 본다"
+      ]
+    }
+  ],
+  "related_articles": [
+    "AI-LLM-001",
+    "AI-LLMEVAL-001",
+    "AI-EVAL-001"
+  ],
+  "sources": [
+    {
+      "publisher": "Anthropic",
+      "title": "Claude Opus 5.6",
+      "url": "https://www.anthropic.com/news/claude-opus-5-6",
+      "official": true,
+      "date": "2026-12-21"
+    },
+    {
+      "publisher": "CNBC",
+      "title": "Anthropic Claude Opus 5.6, Sonnet 5.6; OpenAI announces GPT-6.2 Cyber",
+      "url": "https://www.cnbc.com/2026/12/21/anthropic-claude-opus-sonnet-5-6-models.html",
+      "date": "2026-12-21"
+    },
+    {
+      "publisher": "The Decoder",
+      "title": "Anthropic launches Claude Opus 5.6 and Sonnet 5.6 with improved computer use and spatial reasoning",
+      "url": "https://the-decoder.com/anthropic-launches-claude-opus-5-6-and-sonnet-5-6-with-improved-computer-use-and-spatial-reasoning/"
+    },
+    {
+      "publisher": "LLM Stats",
+      "title": "Claude Opus 5.6 and Sonnet 5.6: Anthropic Holds Prices, Leans on Vision and 3D, and Reports a Few Regressions",
+      "url": "https://llm-stats.com/blog/research/claude-opus-5-6-sonnet-5-6-launch"
+    }
+  ],
+  "check_note": "Anthropic 공식 발표 페이지는 이번에 열어 날짜·가격·제공 범위·점수·안전장치 설명을 확인했다. 기사 본문은 열지 않고 웹 검색 결과로 같은 날짜와 가격, 무료 기본 모델, Opus 전용 보호 장치를 대조했다. 경쟁 모델과의 순위 비교는 회사 발표 기준이라 뺐다. 마지막 항목(직접 비교)은 일반 권고다. 이 카드를 쓴 도구(Claude Code)도 Anthropic 제품이다.",
+  "published_at": "2026-12-23",
+  "checked_at": "2026-12-23"
+}

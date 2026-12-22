@@ -1,0 +1,37 @@
+{
+  "run_id": "2026-12-23T0550",
+  "kind": "daily",
+  "trigger": "schedule",
+  "started_at": "2026-12-23T05:44:20+09:00",
+  "finished_at": "2026-12-23T05:50:34+09:00",
+  "status": "success",
+  "created": [
+    "PE-ROLL-001"
+  ],
+  "news": [
+    "2026-12-21-claude-opus-sonnet-5-6",
+    "2026-12-21-openai-gpt-6-2-cyber",
+    "2026-12-22-ltc-insurance-rate-2027"
+  ],
+  "answers": [],
+  "declined": [],
+  "merged_prs": [],
+  "rejected_prs": [
+    {
+      "branch": "gpt/domain-20261223",
+      "reason": "IND-OEE-001 v2: 내용 검토는 통과(계산 전부 일치, 바뀐 파일도 허용 범위 안). 합친 뒤 E2E 1건 실패로 병합을 뺌. tests/e2e.mjs:484-486이 IND-OEE-001에 '보강 예정' 표시가 있어야 한다고 고정해 두었는데, v2는 보강을 마쳐 그 표시가 없어진다. 노트 오류가 아니라 테스트의 예시 노트 문제이며, 테스트를 고치기 전에는 매일 같은 이유로 막힌다."
+    },
+    {
+      "branch": "gpt/domain-20261211",
+      "reason": "ECON-ACC-001 최초판(v1). 같은 노트가 PR #1로 이미 main에 들어가 이후 보강됐으므로 옛 판을 합치지 않음. 브랜치 정리 대상."
+    }
+  ],
+  "updated": [],
+  "drafts": [],
+  "skipped": [],
+  "errors": [],
+  "created_count": 1,
+  "updated_count": 0,
+  "skipped_count": 0,
+  "notes": "수요일(KST) 작성+카드뉴스. pick: change-management-rollout → PE-ROLL-001(gaps 없음, 교차 검수 요청 없음). 예제 값(발견 확률 65/88/96%·29명·59명, 문의 360/240/120/90건, 사용률 75%, 누적 −100분, Q2 89%, Q3 20·16명)은 node·손계산으로 확인, runjs @expect 4개 일치. 교재·논문은 서지 정보만 적고 원문 대조는 못함. 카드뉴스 3묶음: Anthropic 발표 페이지는 열어 확인, openai.com·cnbc.com·thehackernews.com·khanews.com은 네트워크 차단으로 열지 못해 검색 결과 대조로 확인. 장기요양보험료율 카드의 공식 출처는 복지부 보도자료 개별 주소를 찾지 못해 누리집 주소를 씀. 제외: Gemini Titanium(12-16, 직전 카드뉴스 이전), GPT-Ada(세부 확인 부족), CISA KEV 3건 추가(12-17, 이전), 공정위·금융위·국세청·금감원 업무협약(12-22, 협약 단계). GPT 노트 IND-OEE-001 출처 URL은 열어 대조하지 않음(병합 안 함). 개발 필요: tests/e2e.mjs의 '보강 예정' 검사를 특정 노트 ID 대신 현재 quality_pending인 노트로 고르게 바꿔야 GPT 보강 PR이 병합될 수 있음. 질문 피드 미설정."
+}

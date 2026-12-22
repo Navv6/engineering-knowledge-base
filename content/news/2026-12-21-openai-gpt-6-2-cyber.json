@@ -1,0 +1,79 @@
+{
+  "id": "2026-12-21-openai-gpt-6-2-cyber",
+  "date": "2026-12-21",
+  "field": "security",
+  "title": "OpenAI, 보안 전용 GPT-6.2 Cyber 제한 공개",
+  "lede": "OpenAI가 12월 21일 취약점을 찾고 고치는 데 특화한 GPT-6.2 Cyber를 공개했다. 누구나 쓰는 모델이 아니라 승인받은 보안팀에만 제공한다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "찾고, 고치고, 다시 시험",
+      "points": [
+        "취약점 악용 가능성 확인, 패치 작성, 만든 패치의 재시험까지 맡도록 만든 보안 모델",
+        "보안 전문가용 승인 프로그램 Daybreak Red를 통해서만 제공",
+        "승인된 사용자에게는 일반 모델에서 막히는 보안 작업의 제한을 일부 완화"
+      ]
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        {
+          "value": "82.7%",
+          "label": "ExploitBench Plus에서 코드 실행에 성공한 비율"
+        },
+        {
+          "value": "63.5%",
+          "label": "같은 시험의 Google Gemini Titanium"
+        },
+        {
+          "value": "36.5%",
+          "label": "같은 시험의 Anthropic Claude Mythos 5.2"
+        }
+      ],
+      "foot": "세 수치 모두 OpenAI가 발표한 값이며 독립 검증은 확인하지 못했다"
+    },
+    {
+      "label": "주의할 점",
+      "title": "방어 도구이자 공격 능력",
+      "caution": true,
+      "points": [
+        "취약점을 찾아 고치는 능력은 공격에도 쓰일 수 있다. 접근을 승인제로 묶은 배경이다",
+        "시험 점수가 우리 회사 시스템의 취약점을 그 비율로 찾는다는 뜻은 아니다",
+        "취약점 점검은 허가받은 시스템에서만 한다. 찾은 뒤 빨리 패치하는 절차가 먼저다"
+      ]
+    }
+  ],
+  "related_articles": [
+    "SE-SEC-001",
+    "AI-LLMEVAL-001",
+    "SE-TEST-001"
+  ],
+  "sources": [
+    {
+      "publisher": "OpenAI",
+      "title": "Introducing GPT-6.2 Cyber and cyber-critical models in Daybreak",
+      "url": "https://openai.com/index/introducing-gpt-6-2-cyber/",
+      "official": true,
+      "date": "2026-12-21"
+    },
+    {
+      "publisher": "CNBC",
+      "title": "Anthropic Claude Opus 5.6, Sonnet 5.6; OpenAI announces GPT-6.2 Cyber",
+      "url": "https://www.cnbc.com/2026/12/21/anthropic-claude-opus-sonnet-5-6-models.html",
+      "date": "2026-12-21"
+    },
+    {
+      "publisher": "The Hacker News",
+      "title": "Anthropic and OpenAI Launch New AI Models With Stronger Offensive Cyber Capabilities",
+      "url": "https://thehackernews.com/2026/12/anthropic-and-openai-launch-new-ai.html"
+    },
+    {
+      "publisher": "디지털투데이",
+      "title": "GPT-6.2 Cyber, Claude 5.6 launch together as AI industry clashes over safeguards",
+      "url": "https://www.digitaltoday.co.kr/en/view/142386/gpt-6-2-cyber-claude-5-6-simultaneous-launch-ai-industry-clashes-over-safeguards"
+    }
+  ],
+  "check_note": "openai.com과 The Hacker News 본문은 이 환경에서 열 수 없어(네트워크 허용 목록 밖) 웹 검색 결과를 대조해 확인했다. 12월 21일 공개, 승인제 제공, 82.7%·63.5%·36.5% 수치를 넣었다. 발표일을 12월 1일로 적은 글이 있었으나 공식 글과 CNBC 날짜를 따랐다. Amazon Bedrock 제공 여부, 가격, 다른 시험의 이전 모델 점수는 자료마다 달라 뺐다. 주의할 점의 둘째·셋째 항목은 일반 원칙이다.",
+  "published_at": "2026-12-23",
+  "checked_at": "2026-12-23"
+}
