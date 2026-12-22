@@ -1,0 +1,22 @@
+{
+  "run_id": "2026-12-23T0712",
+  "kind": "daily",
+  "trigger": "manual",
+  "started_at": "2026-12-23T07:12:26+09:00",
+  "finished_at": "2026-12-23T07:12:26+09:00",
+  "status": "success",
+  "created": [],
+  "news": [],
+  "answers": [],
+  "declined": [],
+  "merged_prs": [{ "branch": "gpt/domain-20261223", "id": "IND-OEE-001" }],
+  "rejected_prs": [],
+  "updated": ["IND-OEE-001"],
+  "drafts": [],
+  "skipped": [],
+  "errors": [],
+  "created_count": 0,
+  "updated_count": 1,
+  "skipped_count": 0,
+  "notes": "사용자 요청으로 2026-12-23T0550 실행에서 막힌 병합을 해결. tests/e2e.mjs의 '보강 예정' 검사가 IND-OEE-001에 고정돼 있던 것을 content/domain의 현재 quality_pending 노트 전부로 바꾸고, 단위 테스트도 대기 노트가 0개가 되어도 검사되게 고침. 이후 IND-OEE-001 v2 병합. 노트 출처 URL(lean.org, iso.org, nist.gov)은 네트워크 차단으로 열어 대조하지 못함."
+}
