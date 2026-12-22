@@ -1,0 +1,18 @@
+{
+  "run_id": "2026-12-20T0003",
+  "agent": "gpt",
+  "mode": "upgrade",
+  "started_at": "2026-12-19T15:03:13Z",
+  "finished_at": "2026-12-19T15:07:53.699Z",
+  "status": "success",
+  "created": [],
+  "upgraded": [
+    "IND-AUTO-001"
+  ],
+  "drafts": [],
+  "concepts_added": [],
+  "reviews_opened": [],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "자동차 제조 v2. 공개 원문 4건과 교재 1건 확인. 차량 집합 대사·검사·출하 계산 11건 검산. 본문 9797자, 쉬운 설명 604자, 배경 730자. 단위 테스트 64건. 선택 E2E는 Chromium 다운로드 HTTP 403으로 실행 불가."
+}
