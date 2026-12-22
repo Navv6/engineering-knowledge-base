@@ -1,0 +1,18 @@
+{
+  "run_id": "2026-12-23T0004",
+  "agent": "gpt",
+  "mode": "upgrade",
+  "started_at": "2026-12-22T15:04:04Z",
+  "finished_at": "2026-12-22T15:08:46.626Z",
+  "status": "success",
+  "created": [],
+  "upgraded": [
+    "IND-OEE-001"
+  ],
+  "drafts": [],
+  "concepts_added": [],
+  "reviews_opened": [],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "설비종합효율 v2. 공식 자료 3건과 교재 서지 1건 확인. 단일 품목 76%, 혼류 시간 기준 81% 등 계산 25건 검산. 본문 9244자, 쉬운 설명 540자, 배경 779자. 단위 테스트 64건. 선택 브라우저 E2E는 Chromium 다운로드 HTTP 403으로 실행 불가."
+}
