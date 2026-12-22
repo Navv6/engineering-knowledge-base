@@ -1,0 +1,27 @@
+{
+  "run_id": "2026-12-23T0711",
+  "kind": "daily",
+  "trigger": "schedule",
+  "started_at": "2026-12-23T07:09:52+09:00",
+  "finished_at": "2026-12-23T07:11:10+09:00",
+  "status": "skipped",
+  "created": [],
+  "news": [],
+  "answers": [],
+  "declined": [],
+  "merged_prs": [],
+  "rejected_prs": [],
+  "updated": [],
+  "drafts": [],
+  "skipped": [
+    {
+      "concept": "-",
+      "reason": "오늘(KST) 2026-12-23T0550 실행이 이미 success(PE-ROLL-001 + 카드뉴스 3묶음)라 중복 방지 규칙에 따라 새로 만들지 않음"
+    }
+  ],
+  "errors": [],
+  "created_count": 0,
+  "updated_count": 0,
+  "skipped_count": 1,
+  "notes": "수동 실행. 중복 방지로 설명집·카드뉴스·GPT 병합 모두 하지 않음. gpt/domain-20261223(IND-OEE-001 v2)은 여전히 대기 중: tests/e2e.mjs:484-486이 이 노트에 보강 예정 표시를 고정해 둔 상태가 그대로라 병합하면 E2E가 실패함(테스트 수정 필요). 질문 피드 미설정."
+}
