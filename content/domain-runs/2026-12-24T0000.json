@@ -1,0 +1,18 @@
+{
+  "run_id": "2026-12-24T0000",
+  "agent": "gpt",
+  "mode": "upgrade",
+  "started_at": "2026-12-23T15:00:00.000Z",
+  "finished_at": "2026-12-23T15:05:48.529Z",
+  "status": "success",
+  "created": [],
+  "upgraded": [
+    "IND-SCM-001"
+  ],
+  "drafts": [],
+  "concepts_added": [],
+  "reviews_opened": [],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "공급망 관리 v2. ASCM과 GAO 공식 자료 2건, 교재·논문 서지 2건 확인. 분할 입고·품질 보류·날짜별 약속 가능 수량·발주점과 확인 질문의 계산 20건 검산. 본문 9278자, 쉬운 설명 574자, 배경 608자. 단위 테스트 64건 통과."
+}
