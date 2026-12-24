@@ -1,0 +1,90 @@
+{
+  "id": "2026-12-21-apple-ios-27-3-1",
+  "date": "2026-12-21",
+  "published_at": "2026-12-25",
+  "field": "security",
+  "title": "아이폰 백업 기능 취약점, iOS 27.3.1로 수정",
+  "lede": "Apple이 iOS·iPadOS 27.3.1을 내놓았다. 백업 기능(MobileBackup)의 취약점이 특정인을 노린 공격에 쓰였을 수 있다는 보고가 있어, 업데이트를 미루지 않는 편이 좋다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "백업이 읽는 파일의 범위를 제한",
+      "points": [
+        "취약점 번호는 CVE-2026-145459, 위치는 기기 백업을 맡는 MobileBackup",
+        "조작된 SQLite 데이터베이스 파일을 처리하면 공격자의 코드가 실행될 수 있음",
+        "백업이 데이터베이스를 읽는 폴더를 제한하는 방식으로 고침",
+        "인증서 확인(boringssl)과 IP 주소 노출(WebKit) 문제도 함께 수정"
+      ]
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        {
+          "value": "3건",
+          "label": "이번 업데이트가 고친 취약점"
+        },
+        {
+          "value": "7.0",
+          "label": "CVE-2026-145459의 CVSS 점수(높음)"
+        },
+        {
+          "value": "12월 25일",
+          "label": "미국 연방 민간기관 조치 기한(CISA)"
+        }
+      ],
+      "foot": "CISA는 12월 22일 이 취약점을 악용 확인 목록(KEV)에 넣었다. 기한은 미국 연방 기관에만 의무다"
+    },
+    {
+      "label": "주의할 점",
+      "title": "넓게 퍼진 공격이라는 뜻은 아님",
+      "caution": true,
+      "points": [
+        "Apple은 특정인을 겨냥한 매우 정교한 공격에 쓰였을 수 있다는 보고를 안다고 밝혔다",
+        "악용 보고는 iOS 27.3 이전 버전에 관한 것이다. 공격자와 피해 규모는 확인되지 않았다",
+        "설정 → 일반 → 소프트웨어 업데이트에서 내 기기의 버전을 확인한다"
+      ]
+    }
+  ],
+  "related_articles": [
+    "SE-SEC-001",
+    "DE-DB-001"
+  ],
+  "sources": [
+    {
+      "publisher": "Apple",
+      "title": "About the security content of iOS 27.3.1 and iPadOS 27.3.1",
+      "url": "https://support.apple.com/en-us/150281",
+      "official": true,
+      "date": "2026-12-21"
+    },
+    {
+      "publisher": "CISA",
+      "title": "CISA Adds Two Known Exploited Vulnerabilities to Catalog",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/12/22/cisa-adds-two-known-exploited-vulnerabilities-catalog",
+      "official": true,
+      "date": "2026-12-22"
+    },
+    {
+      "publisher": "IBTimes UK",
+      "title": "Apple Issues iPhone Security Update Over Flaw That May Have Been Used in an 'Extremely Sophisticated Attack'",
+      "url": "https://www.ibtimes.co.uk/apple-ios-27-3-1-update-mobilebackup-flaw-1840381"
+    },
+    {
+      "publisher": "AppleMagazine",
+      "title": "Apple Releases iOS 27.3.1 and iPadOS 27.3.1 With Security Fixes",
+      "url": "https://applemagazine.com/ios-27-3-1-ipados-security-update/"
+    },
+    {
+      "publisher": "SecurityOnline",
+      "title": "CISA KEV: Apple iOS Zero-Day CVE-2026-145459 (iOS 27.3.1)",
+      "url": "https://securityonline.info/apple-ios-zero-day-cve-2026-145459-exploited/"
+    },
+    {
+      "publisher": "SC Media",
+      "title": "CISA adds ServiceNow and Apple vulnerabilities to known exploited catalog",
+      "url": "https://scworld.com/brief/cisa-adds-servicenow-and-apple-vulnerabilities-to-known-exploited-catalog"
+    }
+  ],
+  "checked_at": "2026-12-25",
+  "check_note": "기사·공지 본문은 네트워크 제한으로 열지 못했다. 웹 검색 결과에서 Apple 보안 문서와 여러 매체의 내용을 대조해 12월 21일 배포, 취약점 3건, MobileBackup 악용 보고 문구, KEV 등재와 12월 25일 기한이 같은 것만 넣었다. 일부 매체는 고친 취약점을 1건 또는 2건으로 적어, Apple 문서 검색 결과의 3건을 따랐다."
+}

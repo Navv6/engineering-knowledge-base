@@ -1,0 +1,84 @@
+{
+  "id": "2026-12-22-servicenow-ai-platform-zero-day",
+  "date": "2026-12-22",
+  "published_at": "2026-12-25",
+  "field": "security",
+  "title": "ServiceNow 취약점, 패치 전부터 공격에 쓰였다",
+  "lede": "미국 CISA가 업무 플랫폼 ServiceNow의 취약점(CVE-2026-138442)을 악용 확인 목록에 넣었다. 로그인 없이 코드를 실행할 수 있으며, 직접 설치해 쓰는 곳은 스스로 패치해야 한다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "로그인 없이 코드 실행 가능",
+      "points": [
+        "ServiceNow AI Platform에서 스크립트를 가두는 격리 공간(샌드박스)을 벗어나는 취약점",
+        "인증 없이 원격에서 코드를 실행할 수 있음",
+        "ServiceNow는 수정 전에 제한적인 악용을 확인했다고 밝힘",
+        "ServiceNow가 운영하는 인스턴스는 회사가 직접 패치함"
+      ]
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        {
+          "value": "9.3",
+          "label": "CVSS 점수(심각)"
+        },
+        {
+          "value": "12월 22일",
+          "label": "CISA 악용 확인 목록(KEV) 등재"
+        },
+        {
+          "value": "12월 25일",
+          "label": "미국 연방 민간기관 조치 기한(CISA)"
+        }
+      ],
+      "foot": "CISA 기한은 미국 연방 기관에만 의무다. 민간은 긴급도의 기준으로 본다"
+    },
+    {
+      "label": "주의할 점",
+      "title": "패치로 끝내지 말고 기록도 확인",
+      "caution": true,
+      "points": [
+        "직접 설치했거나 협력사가 관리하는 인스턴스는 수정 버전을 스스로 설치해야 한다",
+        "수정 버전 번호는 보도마다 다름. ServiceNow 권고문 KB3241765에서 확인한다",
+        "패치 전에 악용된 취약점이므로 이전 접속 기록과 연동 계정도 점검한다"
+      ]
+    }
+  ],
+  "related_articles": [
+    "SE-SEC-001",
+    "SE-AUTH-001",
+    "OPS-OBS-001"
+  ],
+  "sources": [
+    {
+      "publisher": "CISA",
+      "title": "CISA Adds Two Known Exploited Vulnerabilities to Catalog",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/12/22/cisa-adds-two-known-exploited-vulnerabilities-catalog",
+      "official": true,
+      "date": "2026-12-22"
+    },
+    {
+      "publisher": "SecurityWeek",
+      "title": "CISA Calls for Urgent Patching of ServiceNow Flaw Exploited as Zero-Day",
+      "url": "https://www.securityweek.com/cisa-calls-for-urgent-patching-of-servicenow-flaw-exploited-as-zero-day/"
+    },
+    {
+      "publisher": "SC Media",
+      "title": "CISA adds ServiceNow and Apple vulnerabilities to known exploited catalog",
+      "url": "https://scworld.com/brief/cisa-adds-servicenow-and-apple-vulnerabilities-to-known-exploited-catalog"
+    },
+    {
+      "publisher": "Beazley Security Labs",
+      "title": "Critical Sandbox Escape Vulnerability in ServiceNow AI Platform Under Active Exploitation (CVE-2026-138442)",
+      "url": "https://labs.beazley.security/advisories/BSL-A1276"
+    },
+    {
+      "publisher": "eSecurity Planet",
+      "title": "ServiceNow Patches Critical AI Platform Flaw: Who Needs to Act?",
+      "url": "https://www.esecurityplanet.com/threats/news-servicenow-ai-platform-december-patch/"
+    }
+  ],
+  "checked_at": "2026-12-25",
+  "check_note": "공지·기사 본문은 네트워크 제한으로 열지 못해 웹 검색 결과를 대조했다. CVSS 9.3, 인증 없는 코드 실행, 수정 전 제한적 악용, 호스팅 인스턴스 자동 패치, KEV 등재일과 기한은 여러 매체가 같았다. 매체마다 다른 수정 버전 번호와 권고문 공개일(12월 16~18일)은 뺐다. 등재 이전에 쓴 한 기사는 KEV에 없다고 적었으나 CISA 공지를 따랐다."
+}
