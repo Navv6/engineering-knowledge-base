@@ -1,0 +1,18 @@
+{
+  "run_id": "2026-12-25T0002",
+  "agent": "gpt",
+  "mode": "upgrade",
+  "started_at": "2026-12-24T15:02:27.000Z",
+  "finished_at": "2026-12-24T15:08:46.157Z",
+  "status": "success",
+  "created": [],
+  "upgraded": [
+    "IND-SEMI-001"
+  ],
+  "drafts": [],
+  "concepts_added": [],
+  "reviews_opened": [],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "반도체 제조 공정 v2. NIST 공식 자료 3건, 제조 교재 1건, 미국 특허 서지 2건 확인. 웨이퍼 검사·조립·최종 시험·재시험 예제 계산 17건 검산. 본문 10706자, 쉬운 설명 568자, 배경 828자. 단위 테스트 64건 통과. 브라우저 E2E는 Chromium 다운로드 HTTP 403으로 실행 불가."
+}
