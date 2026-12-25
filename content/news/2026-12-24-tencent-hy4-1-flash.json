@@ -1,0 +1,84 @@
+{
+  "id": "2026-12-24-tencent-hy4-1-flash",
+  "date": "2026-12-24",
+  "published_at": "2026-12-26",
+  "field": "ai",
+  "title": "텐센트, Hy4.1 flash 가중치 공개",
+  "lede": "텐센트가 매일 하는 업무용 AI 모델 Hy4.1 flash의 가중치를 내려받을 수 있게 공개했다. 가격은 앞 모델과 같고, 라이선스에는 사업 규모에 따른 조건이 있다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "크게 만들고 일부만 켜서 쓴다",
+      "points": [
+        "Hy4 flash의 다음 모델로, 가중치(모델이 학습한 숫자)를 공개",
+        "전체는 크지만 토큰(글 조각) 하나를 처리할 때는 일부만 계산하는 구조",
+        "한 번에 읽을 수 있는 길이는 최대 100만 토큰",
+        "숫자 정밀도를 낮춰 용량을 줄인 INT4 판도 함께 공개"
+      ]
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        {
+          "value": "2,200억 개",
+          "label": "전체 매개변수(토큰 하나에 쓰는 것은 약 120억 개)"
+        },
+        {
+          "value": "0.5 / 2위안",
+          "label": "API 가격(100만 토큰당 입력/출력), Hy4 flash와 같음"
+        },
+        {
+          "value": "74.9%",
+          "label": "컴퓨터 조작 시험 OSWorld 2.1 성공률(앞 모델보다 6.8%포인트 높음)"
+        }
+      ],
+      "foot": "OSWorld 점수는 텐센트 자체 수치, 독립 검증은 확인하지 못함"
+    },
+    {
+      "label": "주의할 점",
+      "title": "내려받기와 자유 이용은 다르다",
+      "caution": true,
+      "points": [
+        "MIT·Apache 2.0이 아니라 텐센트 자체 라이선스(Tencent Hy License)를 쓴다",
+        "연 매출 5천만 달러를 넘는 회사가 이 모델을 API로 제공하려면 따로 허가를 받아야 한다",
+        "월 이용자가 1억 명을 넘는 서비스에 쓸 때도 따로 허가가 필요하다",
+        "공개일은 보도마다 다름(12월 23일 또는 24일)"
+      ]
+    }
+  ],
+  "related_articles": [
+    "AI-LLM-001",
+    "AI-NN-001",
+    "AI-LLMEVAL-001"
+  ],
+  "sources": [
+    {
+      "publisher": "Tencent Hunyuan(GitHub)",
+      "title": "Tencent-Hunyuan/Hy4.1-flash",
+      "url": "https://github.com/Tencent-Hunyuan/Hy4.1-flash",
+      "official": true
+    },
+    {
+      "publisher": "Pandaily",
+      "title": "Tencent Hunyuan Releases Open-Weight Hy4.1 Flash With 220B Parameters and 1M Context",
+      "url": "https://pandaily.com/tencent-hunyuan-hy4-1-flash-open-weight-220b-parameters-1m-context"
+    },
+    {
+      "publisher": "TestingCatalog",
+      "title": "Tencent Hy releases and open-sources Hy4.1 flash",
+      "url": "https://www.testingcatalog.com/tencent-releases-open-source-hy4-1-flash-ai-model/"
+    },
+    {
+      "publisher": "FOSS Post",
+      "title": "Tencent Releases Hy4.1 Flash Open-Weight Model With 1M-Token Context",
+      "url": "https://fosspost.org/blog/tencent-releases-hy4-1-flash-open-weight-model-with-1m-token-context/"
+    },
+    {
+      "publisher": "BigGo Finance",
+      "title": "Tencent Open-Sources Hunyuan Hy4.1 flash: 74.9% Success Rate on Computer-Use Tasks, Pricing Unchanged From Previous Generation",
+      "url": "https://finance.biggo.com/news/d3eab071-6df9-466e-aea4-34283dd3f848"
+    }
+  ],
+  "checked_at": "2026-12-26",
+  "check_note": "텐센트의 공식 GitHub 저장소와 라이선스 문서를 열어 매개변수 수, 문맥 길이, INT4 판, OSWorld 2.1 점수, 별도 허가 조건을 확인했다. 가격(0.5/2위안)과 공개일은 저장소에 없어 웹 검색 결과를 대조했다. 공개일은 12월 23일과 24일로 갈려 다수 보도인 24일을 소식 날짜로 썼다. 매체 본문은 열지 않았다."
+}
