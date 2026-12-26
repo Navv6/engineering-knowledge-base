@@ -17,9 +17,9 @@
   "prerequisites": ["알고리즘과 자료구조(CS-ALG-001)", "엑셀 표를 다뤄 본 경험"],
   "tags": ["데이터베이스", "PostgreSQL", "정규화", "키 설계", "SQL"],
   "status": "published",
-  "version": 2,
+  "version": 3,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-12-27",
   "verified_at": "2026-11-29",
   "sources": [
     { "title": "Codd, E. F. A Relational Model of Data for Large Shared Data Banks. Communications of the ACM 13(6), 377–387, 1970", "source_type": "paper" },
@@ -84,7 +84,7 @@ Preflight의 설계 판단(포트폴리오 기재) 대부분이 이 단원의 �
 
 - **관계형 모델**은 데이터를 행(row)과 열(column)로 된 **테이블(relation)**들로 표현하고, 테이블 사이를 **키(key)** 값으로 연결한다(Codd, 1970).
 - **기본 키(primary key):** 테이블에서 각 행을 유일하게 식별하는 열(또는 열 조합). 비어 있으면 안 되고 바뀌지 않아야 한다.
-- **외래 키(foreign key):** 다른 테이블의 기본 키를 가리키는 열. DB가 "존재하지 않는 고객을 가리키는 주문"을 막아 준다.
+- **외래 키(foreign key):** 다른 테이블의 행을 가리키는 열(또는 열 묶음). 보통 그 테이블의 기본 키를 가리키며, 중복이 없도록 정한 다른 키(UNIQUE)나 같은 테이블의 행을 가리킬 수도 있다. DB가 "존재하지 않는 고객을 가리키는 주문"을 막아 준다.
 - **정규화(normalization):** 같은 사실이 한 곳에만 저장되도록 테이블을 나누는 과정. 수정 누락(이상 현상)을 줄인다. 대신 조회할 때 조인이 늘어난다.
 - 실무 설계는 정규화 원칙 위에 **원본 보존, 키 선택, 삭제 방식, 이력 관리** 같은 판단을 더한다.
 

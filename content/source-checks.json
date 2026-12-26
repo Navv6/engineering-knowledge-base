@@ -98,8 +98,8 @@
     },
     "https://arxiv.org/abs/2302.04761": {
       "ok": true,
-      "date": "2026-11-29",
-      "note": "HTTP 200, 페이지 제목 \"[2302.04761] Toolformer: Language Models Can Teach Themselves to Use Tools\" — 출처 표기와 일치"
+      "date": "2026-12-27",
+      "note": "제목·저자(Schick 외) 일치, 계산기·검색 등의 도구 사용 확인"
     },
     "https://arxiv.org/abs/2211.09110": {
       "ok": true,
@@ -203,8 +203,8 @@
     },
     "https://nodejs.org/api/crypto.html": {
       "ok": true,
-      "date": "2026-11-29",
-      "note": "HTTP 200, 페이지 제목 \"Crypto | Node.js v26.13.1 Documentation\" — 출처 표기와 일치"
+      "date": "2026-12-27",
+      "note": "인증 태그가 없거나 암호문이 변조되면 final()이 오류를 내고 암호문을 버려야 한다는 설명 확인"
     },
     "https://nodejs.org/api/http.html": {
       "ok": true,
@@ -293,8 +293,8 @@
     },
     "https://www.anthropic.com/engineering/writing-tools-for-agents": {
       "ok": true,
-      "date": "2026-11-29",
-      "note": "HTTP 200, 페이지 제목 \"Writing effective tools for AI agents \\ Anthropic\" — 출처 표기와 일치"
+      "date": "2026-12-27",
+      "note": "2025-09-11 게시, 새 동료에게 설명하듯 쓰기·user 대신 user_id 예시 확인"
     },
     "https://www.postgresql.org/docs/current/tutorial-join.html": {
       "ok": true,
@@ -463,8 +463,8 @@
     },
     "https://www.postgresql.org/docs/current/ddl-constraints.html": {
       "ok": true,
-      "date": "2026-11-29",
-      "note": "HTTP 200, 페이지 제목 \"PostgreSQL: Documentation: 19: 5.5. Constraints\" — 출처 표기와 일치 (current = 19 문서)"
+      "date": "2026-12-27",
+      "note": "외래 키가 기본 키·유니크 제약·부분 조건 없는 고유 인덱스를 참조, 자기 참조 가능 확인"
     },
     "https://www.postgresql.org/docs/current/sql-prepare.html": {
       "ok": true,
@@ -680,6 +680,21 @@
       "ok": true,
       "date": "2026-12-20",
       "note": "Node.js 26.15.1 (LTS) 2026-12-17 릴리스 노트, V8 cherry-pick(#68338) 항목 확인"
+    },
+    "https://www.anthropic.com/news/model-context-protocol": {
+      "ok": true,
+      "date": "2026-12-27",
+      "note": "2024-11-25 공개일, 데이터 원천마다 맞춤 구현이 필요해 연결이 조각난다는 배경 확인"
+    },
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview": {
+      "ok": true,
+      "date": "2026-12-27",
+      "note": "앱이 실행하는 도구와 제공사 서버에서 실행하는 도구의 구분, 결과를 돌려주는 흐름 확인"
+    },
+    "https://www.postgresql.org/docs/current/encryption-options.html": {
+      "ok": true,
+      "date": "2026-12-27",
+      "note": "hostssl/host 구분, 마운트 중 공격은 막지 못함, 서버 복호화 때 키와 데이터가 잠깐 함께 있음 확인"
     }
   }
 }
