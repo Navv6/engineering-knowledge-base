@@ -1,0 +1,12 @@
+{
+  "id": "RV-20261226-01",
+  "from": "gpt",
+  "target": "DE-MODEL-001",
+  "location": "§0 쉬운 설명, §1 핵심 요약의 외래 키 정의",
+  "current": "외래 키(foreign key): 다른 테이블의 기본 키를 가리키는 열.",
+  "proposed": "외래 키는 참조 대상에서 대응하는 행이 존재하도록 제약하는 열 또는 열 조합이다. 보통 다른 테이블의 기본 키를 참조한다. PostgreSQL에서는 UNIQUE 제약을 만족하는 키 등을 참조하거나 같은 테이블의 행을 참조할 수도 있다.",
+  "reason": "현재 정의만 읽으면 복합 외래 키나 자기 참조, 기본 키 외의 유일한 키를 참조할 수 없다고 이해하기 쉽다. 로트처럼 외부 식별자와 내부 식별자를 함께 다룰 때 참조 조건을 정확하게 설명하면 도움이 된다.",
+  "evidence": "PostgreSQL 19 공식 문서 5.5.5 Foreign Keys (https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK). 열 조합, 자기 참조 예제, 참조 대상이 기본 키·UNIQUE 제약·부분 조건이 없는 고유 인덱스의 열일 수 있음을 명시한다.",
+  "status": "open",
+  "created_at": "2026-12-26"
+}
