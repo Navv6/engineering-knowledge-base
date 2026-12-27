@@ -1,0 +1,87 @@
+{
+  "id": "2026-12-27-sk-hynix-hbm4e-mass-production",
+  "date": "2026-12-27",
+  "published_at": "2026-12-28",
+  "field": "domain",
+  "title": "SK하이닉스, AI 메모리 HBM4E 양산 시작",
+  "lede": "AI 반도체 옆에 붙는 고속 메모리 HBM의 다음 세대다. D램 칩 8개를 쌓은 32GB 제품부터 계획보다 앞당겨 만들기 시작했다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "8단 제품을 먼저, 더 일찍",
+      "points": [
+        "HBM은 D램 칩을 위로 쌓아 데이터를 한꺼번에 많이 옮기는 메모리",
+        "HBM4E 개발을 마치고 8단 32GB 제품의 양산을 시작",
+        "회사 설명: 고객 수요가 8단 중심으로 옮겨 가 양산을 앞당김",
+        "12단 48GB 제품은 지난 6월 샘플을 공급한 단계"
+      ],
+      "foot": "SK하이닉스 12월 27일 발표"
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        {
+          "value": "32GB",
+          "label": "8단 제품 용량(32기가비트 D램 8개)"
+        },
+        {
+          "value": "16Gbps 이상",
+          "label": "핀 하나가 1초에 옮기는 데이터"
+        },
+        {
+          "value": "20% 이상",
+          "label": "전력 효율 개선(HBM4 대비)"
+        }
+      ],
+      "foot": "속도와 전력 효율은 SK하이닉스가 낸 수치. 독립 검증은 확인되지 않음"
+    },
+    {
+      "label": "주의할 점",
+      "title": "양산 시작이 대량 공급은 아니다",
+      "caution": true,
+      "points": [
+        "생산 규모는 단계적으로 늘릴 계획이라고 밝혔다",
+        "고객사 이름, 가격, 수율(정상 제품 비율)은 확인되지 않았다",
+        "32기가비트(Gb) 8개가 32기가바이트(GB)다. 1바이트는 8비트이므로 32 × 8 ÷ 8 = 32"
+      ]
+    }
+  ],
+  "related_articles": [
+    "AI-NN-001",
+    "CS-CACHE-001",
+    "CS-DATA-001"
+  ],
+  "sources": [
+    {
+      "publisher": "SK하이닉스 뉴스룸",
+      "title": "SK하이닉스, ‘HBM4E’ 개발 완료하고 양산 개시",
+      "url": "https://news.skhynix.co.kr/mass-production-hbm4e/",
+      "official": true,
+      "date": "2026-12-27"
+    },
+    {
+      "publisher": "전자신문",
+      "title": "SK하이닉스, 업계 최초 'HBM4E' 8단 조기 양산 돌입",
+      "url": "https://www.etnews.com/20261227000005",
+      "date": "2026-12-27"
+    },
+    {
+      "publisher": "세계일보",
+      "title": "SK하이닉스, ‘HBM4E’ 개발 완료 양산 개시…차세대 HBM 경쟁 격화",
+      "url": "https://www.segye.com/newsView/20261227503267",
+      "date": "2026-12-27"
+    },
+    {
+      "publisher": "뉴스1",
+      "title": "SK하이닉스, HBM4E 개발 완료…8단 제품 조기 양산",
+      "url": "https://www.news1.kr/industry/general-industry/6399247"
+    },
+    {
+      "publisher": "Wccftech",
+      "title": "SK hynix's HBM4E Memory Enters Mass Production Early With 8-Hi Design That Stacks 32 GB Capacity, 16 Gbps+ Pin Speeds & 20% Better Power Efficiency",
+      "url": "https://wccftech.com/sk-hynix-hbm4e-memory-enters-mass-production-8-hi-16-gbps/"
+    }
+  ],
+  "checked_at": "2026-12-28",
+  "check_note": "기사와 뉴스룸 본문은 네트워크 제한으로 열지 못해 웹 검색 결과를 대조했다. 용량·속도·전력 효율·조기 양산 이유는 회사 발표와 국내외 여러 매체가 같았다. 한 곳에서만 보인 경쟁사 일정과 점유율은 뺐다. ‘업계 최초’라는 표현은 매체의 것이라 카드 본문에 쓰지 않았다."
+}

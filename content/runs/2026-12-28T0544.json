@@ -1,0 +1,32 @@
+{
+  "run_id": "2026-12-28T0544",
+  "kind": "daily",
+  "trigger": "schedule",
+  "started_at": "2026-12-28T05:44:25+09:00",
+  "finished_at": "2026-12-28T05:50:45+09:00",
+  "status": "success",
+  "created": [
+    "INT-SYNC-001"
+  ],
+  "news": [
+    "2026-12-27-bok-2027-monetary-policy",
+    "2026-12-27-sk-hynix-hbm4e-mass-production"
+  ],
+  "answers": [],
+  "declined": [],
+  "merged_prs": [],
+  "rejected_prs": [
+    {
+      "branch": "gpt/domain-20261211",
+      "reason": "ECON-ACC-001 최초판(v1). 같은 노트가 이미 main에 들어가 이후 보강됐으므로 옛 판을 합치지 않음(이전 실행들과 같은 판단). 브랜치 정리 대상."
+    }
+  ],
+  "updated": [],
+  "drafts": [],
+  "skipped": [],
+  "errors": [],
+  "created_count": 1,
+  "updated_count": 0,
+  "skipped_count": 0,
+  "notes": "월요일(KST) 작성+카드뉴스. pick: data-sync-reconciliation → INT-SYNC-001(gaps 없음, 교차 검수 요청 없음). 예제 값은 node로 확인, runjs @expect 3개 일치, 키·값 대조 SQL은 로컬 PostgreSQL 16에서 실행해 확인(NULL로 바뀐 칸 포함). PostgreSQL 문서 3개(MERGE, 비교 연산자, 날짜·시각 함수)를 열어 확인. 교재·논문은 서지만 적었고 장 번호는 확인 필요. 새로 합칠 GPT 브랜치 없음(12-27 이후 새 domain 브랜치가 올라오지 않음). 카드뉴스 2묶음: securityweek.com·newspim.com이 네트워크 제한으로 열리지 않아 나머지도 검색 결과 대조로만 확인. 한국은행 보도자료는 개별 주소를 찾지 못해 누리집 첫 화면을 공식 출처로 씀(원문 대조 필요). 제외: Quantum CatDV 제로데이(CISA KEV 12-23, 영상 자산 관리 전문 제품이라 독자 관련성이 낮고 한 취약점의 점수가 출처마다 다름), InclusionAI Ling-3.3-Flash(12-25, 한 곳에서만 보임), 2027년 달라지는 제도(새 정식 발표가 아니라 정리 글 위주). 질문 피드 미설정. 테스트: 단위 64건 통과. E2E는 tests/e2e.mjs를 고치지 않고 임시 사본 세 부분(45·21·12건)으로 나눠 동시에 실행, 78건 통과."
+}
