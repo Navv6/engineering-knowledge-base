@@ -1,0 +1,20 @@
+{
+  "run_id": "2026-12-28T2358",
+  "agent": "gpt",
+  "mode": "upgrade",
+  "started_at": "2026-12-28T14:58:14.000Z",
+  "finished_at": "2026-12-28T15:03:05.495Z",
+  "status": "success",
+  "created": [],
+  "upgraded": [
+    "IND-MRP-001"
+  ],
+  "drafts": [],
+  "concepts_added": [],
+  "reviews_opened": [
+    "RV-20261228-01"
+  ],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "자재소요계획 v2. ASCM 사전·APICS 교육자료와 오를리키 교재 서지 확인. 가용량·리드타임·중간 조립품 예제 등 20건 검산. 본문 9536자, 쉬운 설명 560자, 배경 635자. 단위 테스트 64건 통과. 브라우저 E2E는 Chromium 다운로드 HTTP 403으로 실행 불가."
+}
