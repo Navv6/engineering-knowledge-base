@@ -1,0 +1,18 @@
+{
+  "run_id": "2026-12-30T0000",
+  "agent": "gpt",
+  "mode": "learning",
+  "started_at": "2026-12-29T15:00:00.000Z",
+  "finished_at": "2026-12-29T15:05:51.893Z",
+  "status": "success",
+  "created": [
+    "ACC-CM-001"
+  ],
+  "upgraded": [],
+  "drafts": [],
+  "concepts_added": [],
+  "reviews_opened": [],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "원가의 개념과 분류 입문. 교재 2권 및 IFRS Foundation의 IAS 2 공식 개요와 연혁 확인. 분개와 재고·원가 배부 등 27건 검산. 본문 10478자, 쉬운 설명 540자, 배경 822자. 단위 테스트 64건 통과. 브라우저 E2E는 Chromium 다운로드 HTTP 403으로 실행 불가."
+}
