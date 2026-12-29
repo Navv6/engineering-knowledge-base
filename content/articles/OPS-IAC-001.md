@@ -398,7 +398,7 @@ result(touched);
 
 - 선행: 클라우드 컴퓨팅 기초(OPS-CLOUD-001), CI/CD(OPS-CICD-001)
 - 함께 보기: 집합과 명제논리(MATH-DM-001)의 차집합, 데이터 동기화와 대조(INT-SYNC-001)의 불일치 찾기, 컨테이너와 Docker(OPS-CTR-001), 배포와 환경 분리(OPS-DEPLOY-001)
-- 후속: 쿠버네티스 기초(OPS-K8S-001)의 원하는 상태와 자동 맞춤, 온프레미스·폐쇄망 배포(OPS-ONPREM-001), 비밀 관리(SEC-SECRET-001)
+- 후속: 쿠버네티스 기초(OPS-KUBE-001)의 원하는 상태와 자동 맞춤, 온프레미스·폐쇄망 배포(OPS-ONPREM-001), 비밀 관리(SEC-SECRET-001)
 
 ## 14. 참고 자료
 

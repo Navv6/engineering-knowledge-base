@@ -1,0 +1,84 @@
+{
+  "id": "2026-12-29-papercut-ng-mf-zero-day",
+  "date": "2026-12-29",
+  "published_at": "2026-12-30",
+  "field": "security",
+  "title": "인쇄 관리 PaperCut, 공격받은 취약점 수정",
+  "lede": "회사와 학교에서 쓰는 인쇄 관리 프로그램 PaperCut NG·MF가 취약점 7개를 고친 새 버전을 냈다. 일부는 수정판이 나오기 전에 이미 공격에 쓰였다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "공격이 먼저, 수정판이 나중",
+      "points": [
+        "공격자가 취약점 여러 개를 이어 붙여 인터넷에 열린 서버를 노림",
+        "제작사는 수정판이 나오기 전 서버의 인터넷 접속부터 막으라고 안내",
+        "수정판은 26.0.8과 25.0.15",
+        "24 이하 버전에는 수정판이 없어 새 버전으로 올려야 함"
+      ]
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        {
+          "value": "7개",
+          "label": "이번에 고친 취약점"
+        },
+        {
+          "value": "최대 4개",
+          "label": "실제 공격에서 이어 쓴 취약점"
+        },
+        {
+          "value": "9.2점",
+          "label": "가장 위험한 두 취약점의 심각도(CVSS, 10점 만점)"
+        }
+      ],
+      "foot": "두 취약점: CVE-2026-160619(원격 코드 실행), CVE-2026-160620(권한 상승)"
+    },
+    {
+      "label": "주의할 점",
+      "title": "업데이트만으로 끝나지 않는다",
+      "caution": true,
+      "points": [
+        "이미 침입당한 서버는 업데이트해도 흔적이 남을 수 있다. 침해 여부도 확인한다",
+        "7개 중 어느 것이 공격에 쓰였는지 제작사가 밝히지 않았다",
+        "배포일은 시간대에 따라 12월 28일 또는 29일로 적힌다",
+        "인쇄 서버처럼 눈에 덜 띄는 프로그램도 인터넷에 열려 있는지 점검한다"
+      ]
+    }
+  ],
+  "related_articles": [
+    "SE-SEC-001",
+    "SE-AUTH-001",
+    "CS-NET-001"
+  ],
+  "sources": [
+    {
+      "publisher": "PaperCut",
+      "title": "Advance notice: PaperCut NG/MF security update scheduled for Tuesday 29 December 2026",
+      "url": "https://www.papercut.com/kb/Main/advance-notice-papercut-ng-mf-security-update-scheduled-for-tuesday-29-december-2026/",
+      "official": true
+    },
+    {
+      "publisher": "BleepingComputer",
+      "title": "PaperCut patches seven flaws exploited in zero-day attacks",
+      "url": "https://www.bleepingcomputer.com/news/security/papercut-patches-seven-flaws-exploited-in-zero-day-attacks/"
+    },
+    {
+      "publisher": "SecurityWeek",
+      "title": "PaperCut Rolls Out Patches for Exploited Zero-Days",
+      "url": "https://www.securityweek.com/papercut-rolls-out-patches-for-exploited-zero-days/"
+    },
+    {
+      "publisher": "Tenable",
+      "title": "PaperCut NG/MF Zero-Day FAQ: Seven CVEs and Fixed Versions",
+      "url": "https://www.tenable.com/blog/frequently-asked-questions-about-papercut-ngmf-zero-day-vulnerabilities"
+    },
+    {
+      "publisher": "SecurityOnline",
+      "title": "PaperCut 26.0.8 Fixes 7 Flaws, CVE-2026-160619 RCE CVSS 9.2",
+      "url": "https://securityonline.info/papercut-26-0-8-cve-2026-160619/"
+    }
+  ],
+  "checked_at": "2026-12-30",
+  "check_note": "제작사 공지와 기사 본문은 열지 않고 웹 검색 결과를 대조했다. 취약점 수, 수정 버전, 심각도는 여러 매체를 묶은 검색 요약에서 일치했다. 공식 출처는 배포 전에 나온 예고 공지이며, 배포 뒤의 공식 공지는 주소를 확실히 확인하지 못해 넣지 않았다. 침해 여부 확인과 인터넷 노출 점검 문구에는 일반 권고가 섞여 있다."
+}
