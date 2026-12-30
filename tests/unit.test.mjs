@@ -93,8 +93,10 @@ test('도메인 노트: 개념·폴더·트랙 짝 검사, 필수 절, 의료·�
   assert.ok(run((c) => { const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001'); a.body = a.body.replace('## 4. 확실한 것과 논쟁 중인 것', '## 4. 정리'); }).some((e) => e.includes('확실한 것과 논쟁 중인 것')));
   // 의료·보건 분야는 전문가 상담 안내가 필요
   assert.ok(run((c) => { const a = c.articles.find((x) => x.meta.id === 'IND-ERP-001'); a.meta.concept = 'sleep-science'; a.body = a.body.replace(/전문가/g, '담당자'); }).some((e) => e.includes('전문가 상담')));
-  // related_articles는 공개 문서만
-  assert.ok(run((c) => { c.articles.find((a) => a.meta.id === 'IND-ERP-001').meta.related_articles = ['INT-FILE-001']; }).some((e) => e.includes('공개된 문서가 아님')));
+  // related_articles는 공개 문서만(아직 글이 없는 계획 ID를 그때그때 고른다 — 특정 ID를 적으면 그 글이 공개되는 날 깨진다)
+  const written = new Set(content.articles.map((a) => a.meta.id));
+  const planned = content.graph.concepts.map((k) => k.planned_article).find((id) => id && !written.has(id)) || 'INT-NONE-001';
+  assert.ok(run((c) => { c.articles.find((a) => a.meta.id === 'IND-ERP-001').meta.related_articles = [planned]; }).some((e) => e.includes('공개된 문서가 아님')));
 });
 
 test('도메인 노트 품질 하한: 새 노트는 오류, 기존 노트(quality_pending)는 경고, 플래그 남용 거부', () => {
