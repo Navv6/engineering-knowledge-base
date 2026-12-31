@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import katex from 'katex';
 import { marked } from 'marked';
+import { docTitles, makeIdHider } from './hide-ids.mjs';
 import vm from 'node:vm';
 import { parsePlay, buildPlaySource, renderPlayOut, playResultMatches } from '../src/play.js';
 import { validateVizBlock } from '../src/visualization/schema.js';
@@ -28,7 +29,7 @@ export const REVIEW_STATUSES = ['open', 'accepted', 'rejected', 'needs-human'];
 // quality_pending: true 인 기존 노트(이 날짜 이전 작성)는 경고만 내고, 보강 후 플래그를 지운다.
 export const DOMAIN_QUALITY = { bodyChars: 7000, easyChars: 350, backgroundChars: 400, sources: 3, scholarly: 1, questions: 3, readingMin: 12, pendingBefore: '2026-12-12' };
 export const SCHOLARLY_SOURCE_TYPES = ['textbook', 'paper'];
-// 분야 그래프(2026-12-12 사용자 결정): 산업 도메인(IND)이 중심축이고, 학습 분야 노트는 자기 분야에 있으면서 간선으로 이어진다.
+// 분야 그래프(2026-12-12 사용자 결정): 크로스도메인(IND, 옛 이름 '산업 도메인')이 중심축이고, 학습 분야 노트는 자기 분야에 있으면서 간선으로 이어진다.
 //  stage: 학습 분야의 0→100 사다리. 1 입문(누구나) · 2 자격 수준(재경관리사·전산세무 2급 등) · 3 전문가 수준(공인회계사·세무사 등)
 export const INDUSTRY_DISC = 'IND';
 export const STAGE_KO = { 1: '입문', 2: '자격 수준', 3: '전문가 수준' };
@@ -474,6 +475,7 @@ export function prerequisiteDepth(nodes, edges) {
 
 /** 전체 검증. 반환: { errors: [], warnings: [], rendered: Map(id → render) } */
 export function validateAll({ graph, articles, profile = { projects: [] }, reviews = [], news = [], answers = [] }) {
+  const hideIds = makeIdHider(docTitles({ graph, articles }));
   const errors = [];
   const warnings = [];
   const conceptIds = new Set();
@@ -606,7 +608,7 @@ export function validateAll({ graph, articles, profile = { projects: [] }, revie
       if (PRACTICE_DISCS.includes(cdom?.discipline)) {
         const lack = [];
         if (!/^## \d+\. 실무에서는/m.test(body)) lack.push('"## n. 실무에서는" 절 없음');
-        if (!graph.relations.some((x) => x.type === 'application' && x.from === meta.concept && conceptById.get(x.to)?.discipline === INDUSTRY_DISC)) lack.push('산업 도메인으로 가는 application 간선 없음(domain-concepts.json)');
+        if (!graph.relations.some((x) => x.type === 'application' && x.from === meta.concept && conceptById.get(x.to)?.discipline === INDUSTRY_DISC)) lack.push('크로스도메인으로 가는 application 간선 없음(domain-concepts.json)');
         if (lack.length) (meta.quality_pending === true ? warnings : errors).push(`${tag}: 학습 노트 요건 미달${meta.quality_pending === true ? '(보강 예정)' : ''} — ${lack.join('; ')}`);
       }
       if (meta.quality_pending !== undefined) {
@@ -620,7 +622,7 @@ export function validateAll({ graph, articles, profile = { projects: [] }, revie
     }
     // 렌더링(수식 오류 포함)
     try {
-      const r = renderArticleBody(body, meta.id);
+      const r = renderArticleBody(hideIds(body), meta.id); // 화면에는 ID 대신 제목(참조 검사는 위에서 원고로)
       rendered.set(meta.id, r);
       const minQ = meta.track === 'domain' && meta.quality_pending === true ? 2 : 3;
       if (r.questions.filter((q) => q.type !== 'easy').length < minQ) errors.push(`${tag}: 이해 확인 문항이 ${minQ}개 미만`);

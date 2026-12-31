@@ -36,12 +36,12 @@ function ConnectedKnowledge({ a }) {
   const Item = ({ x }) => {
     const c = KB.CON[x]; const art = KB.FIRST_ART[x];
     const meta = <><DiscChip d={c.discipline} />{c.stage ? <span className="chip">{STAGE_KO[c.stage]}</span> : null}</>;
-    return art ? <li><a href={artHref(art.id)}>{c.title_ko}</a> <span className="mono muted small">{art.id}</span> {meta}</li>
+    return art ? <li><a href={artHref(art.id)}>{c.title_ko}</a> {meta}</li>
       : <li className="planned">{c.title_ko} <small>준비 중</small> {meta}</li>;
   };
   return <section className="knowledge-links" aria-label="연결된 지식"><h2>연결된 지식</h2><div className="rel-grid">
     {groups.map(([label, xs]) => <div key={label}><h3>{label}</h3><ul>{xs.map((x) => <Item key={x} x={x} />)}</ul></div>)}
-    {extra.length ? <div><h3>{a.track === 'domain' ? '이어서 읽을 공학 설명집' : '이 주제와 이어지는 도메인 노트'}</h3><ul>{extra.map((id) => <li key={id}><a href={artHref(id)}>{KB.ART[id].title}</a> <span className="mono muted small">{id}</span></li>)}</ul></div> : null}
+    {extra.length ? <div><h3>{a.track === 'domain' ? '이어서 읽을 공학 설명집' : '이 주제와 이어지는 도메인 노트'}</h3><ul>{extra.map((id) => <li key={id}><a href={artHref(id)}>{KB.ART[id].title}</a></li>)}</ul></div> : null}
   </div></section>;
 }
 
@@ -325,11 +325,11 @@ export function Article({ id }) {
         <section className="learn-card" id="learn-info" aria-label="학습 정보" hidden={!info}>
           <div><h2>학습 목표</h2><ul>{a.objectives.map((o, k) => <li key={k}>{o}</li>)}</ul></div>
           <div><h2>선행 지식</h2><ul>{(a.prerequisites || []).map((o, k) => <li key={k}>{o}</li>)}</ul></div>
-          <p className="learn-ver mono small">{a.id} · 깊이 {a.depth.join('·')} · v{a.version} · 검증 {a.verified_at}</p>
+          <p className="learn-ver mono small">깊이 {a.depth.join('·')} · v{a.version} · 검증 {a.verified_at}</p>
         </section>
       </header>
 
-      {a.track === 'trends' ? <section className="brief-links" aria-label="이어지는 설명집"><h2>이 동향을 이해하는 데 필요한 설명집</h2><ul>{(a.related_articles || []).filter((x) => KB.ART[x]).map((x) => <li key={x}><a href={artHref(x)}>{KB.ART[x].title}</a> <span className="mono muted">{x}</span></li>)}</ul>{briefStale(a) ? <p className="small"><span className="pill warn">재확인 필요</span> 유효기간이 지난 브리프입니다. 최신 공식 문서에서 다시 확인하세요.</p> : null}</section> : null}
+      {a.track === 'trends' ? <section className="brief-links" aria-label="이어지는 설명집"><h2>이 동향을 이해하는 데 필요한 설명집</h2><ul>{(a.related_articles || []).filter((x) => KB.ART[x]).map((x) => <li key={x}><a href={artHref(x)}>{KB.ART[x].title}</a></li>)}</ul>{briefStale(a) ? <p className="small"><span className="pill warn">재확인 필요</span> 유효기간이 지난 브리프입니다. 최신 공식 문서에서 다시 확인하세요.</p> : null}</section> : null}
       {html == null
         ? (err ? <p className="empty" role="alert">본문을 불러오지 못했습니다: {err}. 네트워크를 확인하고 새로고침해 주세요.</p> : <div className="prose-skeleton" aria-busy="true" aria-label="본문을 불러오는 중"><span /><span /><span /><span /></div>)
         : <div className="prose" id="prose" ref={proseRef} data-show-level={level} dangerouslySetInnerHTML={{ __html: html }} />}

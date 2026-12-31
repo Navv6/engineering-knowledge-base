@@ -151,7 +151,7 @@ Git은 파일 내용(blob), 폴더 구조(tree), 커밋을 모두 객체로 저�
 node scripts/validate.mjs; V=$?          # 1. 검증
 npm run test:unit; U=$?                   # 2. 단위 시험 (V가 0일 때만)
 git add -A                                # 3. 변경 담기
-git commit -m "manual: SE-GIT-001 Git과 버전 관리"   # 4. 커밋
+git commit -m "manual: Git과 버전 관리"   # 4. 커밋
 git push origin HEAD:main                 # 5. 원격 main으로 올리기
 ```
 

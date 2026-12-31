@@ -32,7 +32,7 @@ function ArticleRow({ a, n, snippet, query, extra, meta, cls = '' }) {
 function PlannedRow({ c, n }) {
   return <li className="row-card row-planned" data-concept={c.id}>
     <span className="row-n mono" aria-hidden="true">{String(n).padStart(2, '0')}</span>
-    <div className="row-body"><h3>{c.title_ko}</h3><p className="row-sum">아직 쓰지 않은 개념입니다{c.planned_article ? ` · 예정 ${c.planned_article}` : ''}.</p></div>
+    <div className="row-body"><h3>{c.title_ko}</h3><p className="row-sum">아직 쓰지 않은 개념입니다.</p></div>
     <p className="row-meta">준비 중</p>
   </li>;
 }
@@ -235,7 +235,7 @@ export function Library({ tab, query }) {
     foundations: '모든 분야의 바탕이 되는 기초 학문입니다. 먼저 알아야 할 개념이 적은 것부터 단계별로 놓았고, 같은 단계 안에서는 어느 것부터 읽어도 됩니다.',
     engineering: '실제 시스템을 만들고 운영할 때 쓰는 기술입니다. 기초 학문과 같이 먼저 알아야 할 개념이 적은 것부터 단계별로 놓았습니다.',
     trends: '지금 쓰이는 기술의 변화를 기준일과 함께 정리하고 원리를 설명하는 책으로 잇습니다. 유효기간이 지나면 "재확인 필요"로 표시합니다.',
-    domain: '산업 도메인은 현장(업종)별 서가로, 회계·경제·경영·의료 같은 학습 분야는 입문 → 자격 수준 → 전문가 수준 사다리로 정리합니다.',
+    domain: '크로스도메인은 현장(업종)별 서가로, 회계·경제·경영·의료 같은 학습 분야는 입문 → 자격 수준 → 전문가 수준 사다리로 정리합니다.',
   };
   const tabs = <Tabs label="서재 구역" current={t} items={TABS.map(([k, text, to]) => [k, text, to, counts[k]])} />;
   return <div className="library">

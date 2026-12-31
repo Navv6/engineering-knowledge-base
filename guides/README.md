@@ -27,7 +27,7 @@
 
 | discipline | 분야 | 가이드 |
 |---|---|---|
-| `IND` | 산업 도메인(현장·업종 허브: 공통·제조·금융·유통·물류·IT·SaaS·공공·의료) | `fields/industry.md` |
+| `IND` | 크로스도메인(현장·업종 허브: 공통·제조·금융·유통·물류·IT·SaaS·공공·의료) | `fields/industry.md` |
 | `ACC` | 회계·재무(재무회계·원가·관리회계·세무·감사·재무관리) | `fields/accounting-finance.md` |
 | `ECON` | 경제(미시·거시, 국제경제·무역) | `fields/economics.md` |
 | `MGT` | 경영(조직·인사, 마케팅, 전략·기업과 사회) | `fields/management.md` |
