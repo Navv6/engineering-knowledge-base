@@ -2,12 +2,13 @@
 // 규칙(우선순위 순):
 //  1) 이미 공개된 설명집의 선행 개념(직·간접) 중 아직 공개 설명집이 없는 것 — 커리큘럼 구멍 메우기.
 //     선행 깊이가 낮은 것 → 그 개념에 기대는 공개 설명집이 많은 것 순.
-//  2) 구멍이 없으면 선행이 갖춰진 후보 중 가장 오래 새 글이 없던 분야에서 고른다(2026-12-31, lib.mjs#pickByRotation).
+//  2) 먼저 쓸 주제(content/priority.json)가 남아 있으면 그 순서대로(2026-12-31, lib.mjs#pickByPriority).
+//  3) 둘 다 없으면 선행이 갖춰진 후보 중 가장 오래 새 글이 없던 분야에서 고른다(2026-12-31, lib.mjs#pickByRotation).
 //     같은 분야 안의 순서:
 //     foundations: 선행이 갖춰진 것 → 기초 설명집이 적은 학문 → 선행 깊이
 //     engineering: 학습 순서(선행 깊이 → 그 개념에 기대는 개념 수, core.conceptOrder)
 // 초안(draft)은 '공개 설명집 있음'으로 세지 않는다. 초안이 있는 개념은 그 초안 ID를 이어서 쓰도록 제안한다.
-// 출력: JSON { pick, reason, gaps[], foundations[], engineering[], remaining, refill, open_reviews[] }
+// 출력: JSON { pick, reason, priority_left[], gaps[], foundations[], engineering[], remaining, refill, open_reviews[] }
 //   refill.needed가 true면 주제가 모자란 것: refill.action대로 보충한다(AUTOMATION.md §3-8).
 //
 // --domain: 도메인 노트(GPT 예약 작업) 후보. 도메인 개념(content/domain-concepts.json)만 본다.
@@ -21,10 +22,10 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { loadContent, planDomainNext, planRefill, lastByField, pickByRotation, CONTENT } from './lib.mjs';
+import { loadContent, planDomainNext, planRefill, lastByField, pickByRotation, pickByPriority, CONTENT } from './lib.mjs';
 import * as core from '../src/core.js';
 
-const { graph, articles, reviews } = loadContent();
+const { graph, articles, reviews, priority } = loadContent();
 const DOMAIN = new Set(graph.domainDisciplines || []);
 const domainMode = process.argv.includes('--domain');
 const pub = articles.filter((a) => a.meta.status === 'published');
@@ -114,10 +115,13 @@ const engineering = core.conceptOrder({ concepts: graph.concepts, relations: gra
   .map((r) => describe(byId[r.concept_id], { dependents: r.dependents }))
   .sort((a, b) => (b.prerequisites_covered - a.prerequisites_covered)); // 선행이 갖춰진 후보 먼저(안정 정렬이라 학습 순서는 유지)
 
+const priorityLeft = priority.filter((id) => !covered.has(id));
 let pick = null, reason = '';
 if (gaps.length) {
   pick = gaps[0];
   reason = `공개된 설명집 ${pick.needed_by.join(', ')}의 선행 개념인데 아직 설명집이 없음`;
+} else if ((pick = pickByPriority([...foundations, ...engineering], priority))) {
+  reason = `선행 구멍 없음 → 먼저 쓸 주제 목록(content/priority.json, 남은 ${priorityLeft.length}개)`;
 } else {
   // 분야 돌려 쓰기(2026-12-31): 가장 오래 새 글이 없던 분야부터
   const last = lastByField({ graph, articles });
@@ -125,4 +129,4 @@ if (gaps.length) {
   reason = pick ? `선행 구멍 없음 → 가장 오래 새 글이 없던 분야(${pick.discipline}, 마지막 ${last[pick.discipline] || '없음'})` : '남은 후보 없음: AUTOMATION.md §3-8에 따라 주제를 보충해야 함';
 }
 
-console.log(JSON.stringify({ pick, reason, gaps: gaps.slice(0, 5), foundations: foundations.slice(0, 3), engineering: engineering.slice(0, 3), remaining: { foundations: foundations.length, engineering: engineering.length }, refill: planRefill({ graph, articles }), open_reviews: openReviews }, null, 2));
+console.log(JSON.stringify({ pick, reason, priority_left: priorityLeft, gaps: gaps.slice(0, 5), foundations: foundations.slice(0, 3), engineering: engineering.slice(0, 3), remaining: { foundations: foundations.length, engineering: engineering.length }, refill: planRefill({ graph, articles }), open_reviews: openReviews }, null, 2));

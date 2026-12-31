@@ -294,7 +294,9 @@ export function loadContent() {
   const answers = fs.existsSync(adir) ? fs.readdirSync(adir).filter((f) => f.endsWith('.json')).sort().map((f) => {
     try { return { file: f, ...JSON.parse(fs.readFileSync(path.join(adir, f), 'utf8')) }; } catch (e) { return { file: f, parseError: e.message }; }
   }) : [];
-  return { graph, articles, profile, reviews, news, answers };
+  const qfile = path.join(CONTENT, 'priority.json');
+  const priority = fs.existsSync(qfile) ? JSON.parse(fs.readFileSync(qfile, 'utf8')).concepts : [];
+  return { graph, articles, profile, reviews, news, answers, priority };
 }
 
 /**
@@ -468,12 +470,13 @@ export function prerequisiteDepth(nodes, edges) {
 }
 
 /** 전체 검증. 반환: { errors: [], warnings: [], rendered: Map(id → render) } */
-export function validateAll({ graph, articles, profile = { projects: [] }, reviews = [], news = [], answers = [] }) {
+export function validateAll({ graph, articles, profile = { projects: [] }, reviews = [], news = [], answers = [], priority = [] }) {
   const hideIds = makeIdHider(docTitles({ graph, articles }));
   const errors = [];
   const warnings = [];
   const conceptIds = new Set();
   const titleOwner = new Map(), planOwner = new Map();
+  errors.push(...validatePriority(priority, graph));
   for (const c of graph.concepts) {
     if (conceptIds.has(c.id)) errors.push(`개념 canonical_key 중복: ${c.id}`);
     conceptIds.add(c.id);
@@ -683,6 +686,28 @@ export function lastByField({ graph, articles }) {
 export function pickByRotation(candidates, last) {
   const ready = candidates.filter((c) => c.prerequisites_covered);
   return (ready.length ? ready : candidates).reduce((best, c) => (!best || last[c.discipline] < last[best.discipline] ? c : best), null);
+}
+
+/** 먼저 쓸 주제(content/priority.json, 2026-12-31 사용자 결정): 목록 순서대로, 아직 공개되지 않았고 선행이 갖춰진 첫 개념. 없으면 null */
+export function pickByPriority(candidates, priority) {
+  const byConcept = new Map(candidates.map((c) => [c.concept, c]));
+  return priority.map((id) => byConcept.get(id)).find((c) => c?.prerequisites_covered) || null;
+}
+
+/** 먼저 쓸 주제 목록 검증: 있는 공학 개념만, 중복 없이, 선행 개념이 목록 뒤쪽에 오지 않게 */
+export function validatePriority(priority, graph) {
+  if (!Array.isArray(priority)) return ['priority.json: concepts가 목록이 아님'];
+  const errors = [];
+  const dom = new Set(graph.domainDisciplines || []);
+  const byId = new Map(graph.concepts.map((c) => [c.id, c]));
+  priority.forEach((id, i) => {
+    const c = byId.get(id);
+    if (!c) { errors.push(`priority.json: 없는 개념 ${id}`); return; }
+    if (dom.has(c.discipline)) errors.push(`priority.json: 도메인 개념은 넣을 수 없음(${id})`);
+    if (priority.indexOf(id) !== i) errors.push(`priority.json: 중복 ${id}`);
+    for (const r of graph.relations) if (r.type === 'prerequisite' && r.to === id && priority.indexOf(r.from) > i) errors.push(`priority.json: ${id}의 선행 ${r.from}이 뒤에 있음`);
+  });
+  return errors;
 }
 
 /**

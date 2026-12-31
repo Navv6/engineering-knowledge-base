@@ -1,0 +1,22 @@
+{
+  "_note": "예약 작업이 먼저 쓸 주제(개념 id). 위에서부터 한 편씩 고르고, 공개된 개념은 건너뛴다. 모두 공개되면 분야 돌려 쓰기로 돌아간다. 순서는 사용자가 정한다. 예약 작업은 이 파일을 고치지 않는다.",
+  "decided_at": "2026-12-31",
+  "reason": "AI 에이전트에게 일을 맡기는 데 필요한 주제를 먼저: 안전 → 재현과 검토 → 병렬 작업과 비용 → 외주 → 운영과 복구",
+  "concepts": [
+    "secrets-management",
+    "access-control-rbac",
+    "llm-security-guardrails",
+    "reproducible-dev-environment",
+    "code-review",
+    "parallel-agent-integration",
+    "llm-cost-latency",
+    "data-contracts-schema-evolution",
+    "freelance-scope-acceptance",
+    "handover-maintenance",
+    "llm-observability",
+    "audit-logging",
+    "backup-recovery",
+    "sre-slo",
+    "incident-response"
+  ]
+}

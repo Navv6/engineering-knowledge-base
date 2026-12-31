@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as core from '../src/core.js';
-import { planRefill, pickByRotation, REFILL, LENGTH_CAP, isolatedArticles } from '../scripts/lib.mjs';
+import { planRefill, pickByRotation, pickByPriority, validatePriority, REFILL, LENGTH_CAP, isolatedArticles } from '../scripts/lib.mjs';
 import { detectCycles, protectMath, renderArticleBody, validateAll, loadContent, planDomainNext, validateNews, validateAnswers } from '../scripts/lib.mjs';
 import { sanitizeState, mergeStates } from '../src/store.js';
 import { DOC_ID, docTitles, makeIdHider } from '../scripts/hide-ids.mjs';
@@ -408,6 +408,19 @@ test('공학 순서: 가장 오래 새 글이 없던 분야부터, 선행이 갖
   const c = [{ concept: 'a', discipline: 'SE', prerequisites_covered: true }, { concept: 'b', discipline: 'ME', prerequisites_covered: false }, { concept: 'c', discipline: 'KE', prerequisites_covered: true }, { concept: 'd', discipline: 'KE', prerequisites_covered: true }];
   assert.equal(pickByRotation(c, { SE: '2026-12-19', ME: '2026-01-01', KE: '2026-11-26' }).concept, 'c');
   assert.equal(pickByRotation([], {}), null);
+});
+
+test('먼저 쓸 주제: 목록 순서대로, 공개됐거나 선행이 없는 것은 건너뛰고, 비면 null', () => {
+  const c = [{ concept: 'a', prerequisites_covered: true }, { concept: 'b', prerequisites_covered: false }, { concept: 'c', prerequisites_covered: true }];
+  assert.equal(pickByPriority(c, ['done', 'b', 'c', 'a']).concept, 'c');
+  assert.equal(pickByPriority(c, ['done', 'b']), null);
+  assert.equal(pickByPriority(c, []), null);
+  const graph = { domainDisciplines: ['ECON'], concepts: [{ id: 'a', discipline: 'SE' }, { id: 'b', discipline: 'SE' }, { id: 'e', discipline: 'ECON' }], relations: [{ type: 'prerequisite', from: 'a', to: 'b' }] };
+  assert.deepEqual(validatePriority(['a', 'b'], graph), []);
+  assert.equal(validatePriority(['b', 'a'], graph).length, 1); // 선행이 뒤에
+  assert.equal(validatePriority(['a', 'a', 'x', 'e'], graph).length, 3); // 중복, 없는 개념, 도메인
+  const real = loadContent();
+  assert.deepEqual(validatePriority(real.priority, real.graph), []);
 });
 
 test('주제 자동 보충: 기준보다 적게 남으면 분야별 개수를 알려 줌', () => {
