@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as core from '../src/core.js';
 import { detectCycles, protectMath, renderArticleBody, validateAll, loadContent, planDomainNext, validateNews, validateAnswers } from '../scripts/lib.mjs';
+import { sanitizeState } from '../src/store.js';
 import { DOC_ID, docTitles, makeIdHider } from '../scripts/hide-ids.mjs';
 
 test('IR 지표: 설명집 6장 예제 값과 일치', () => {
@@ -362,4 +363,23 @@ test('문서 ID 숨기기: 실제 글 전체의 화면용 HTML·검색 문장·�
     assert.ok(!DOC_ID.test(r.plain), `${meta.id} 검색 문장`);
     for (const p of meta.prerequisites || []) assert.ok(!DOC_ID.test(hide(p)), `${meta.id} 선행 지식: ${p}`);
   }
+});
+
+test('학습 기록: 공개·계획된 모든 문서 ID가 저장소를 다시 읽어도 유지됨', () => {
+  const { articles, graph } = loadContent();
+  const ids = [...new Set([...articles.map((a) => a.meta.id), ...graph.concepts.map((c) => c.planned_article).filter(Boolean)])];
+  assert.ok(ids.includes('AI-LLMEVAL-001')); // 가운데 7글자: 기록이 버려지던 문서(2026-12-31 수정)
+  const raw = { v: 1, progress: {}, cards: {} };
+  for (const id of ids) { raw.progress[id] = { status: 'understood', notes: '메모' }; raw.cards[`${id}#1`] = { box: 1, last: 'good', due: '2027-01-01' }; raw.cards[`${id}#e1`] = { box: 1, last: 'good', due: '2027-01-01' }; }
+  const s = sanitizeState(raw);
+  assert.deepEqual(ids.filter((id) => s.progress[id]?.status !== 'understood' || s.progress[id]?.notes !== '메모'), []);
+  assert.deepEqual(Object.keys(raw.cards).filter((q) => !s.cards[q]), []);
+  assert.deepEqual(Object.keys(sanitizeState({ progress: { '__proto__x': {}, 'ai-llm-001': {}, 'AI-LLM-1': {} } }).progress), []);
+});
+
+test('검증: 학습 기록을 저장할 수 없는 문서 ID는 오류', () => {
+  const c = loadContent();
+  const a = c.articles.find((x) => x.meta.track === 'engineering');
+  const bad = { ...a, file: 'OPS-K8S-001.md', meta: { ...a.meta, id: 'OPS-K8S-001' } };
+  assert.ok(validateAll({ ...c, articles: [bad] }).errors.some((e) => e.includes('문서 id 형식 오류')));
 });

@@ -2,6 +2,8 @@
 // 그 외(GitHub Pages)는 localStorage. 어느 경우든 localStorage에도 캐시한다. (아티팩트 저장소는 ADR-009에서 제거)
 // 둘 다 실패하면 메모리에만 둔다(이번 방문 동안만 유지).
 
+import { isDocId, isQuestionId } from './core.js';
+
 const LS_KEY = 'ekb.state.v1';
 export const DEFAULT_SETTINGS = {
   timezone: 'Asia/Seoul',
@@ -25,7 +27,7 @@ export function sanitizeState(raw) {
   if (!raw || typeof raw !== 'object') return s;
   const okStatus = ['unread', 'reading', 'understood', 'review'];
   for (const [id, p] of Object.entries(raw.progress || {})) {
-    if (!/^[A-Z]{2,6}-[A-Z]{2,6}-\d{3}$/.test(id) || !p || typeof p !== 'object') continue;
+    if (!isDocId(id) || !p || typeof p !== 'object') continue;
     s.progress[id] = {
       status: okStatus.includes(p.status) ? p.status : 'unread',
       bookmarked: !!p.bookmarked,
@@ -52,7 +54,7 @@ export function sanitizeState(raw) {
   s.settings = { ...DEFAULT_SETTINGS };
   for (const k of Object.keys(DEFAULT_SETTINGS)) if (st[k] !== undefined && typeof st[k] === typeof DEFAULT_SETTINGS[k]) s.settings[k] = st[k];
   for (const [qid, c] of Object.entries(raw.cards || {})) {
-    if (!/^[A-Z]{2,6}-[A-Z]{2,6}-\d{3}#e?\d{1,2}$/.test(qid) || !c || typeof c !== 'object') continue;
+    if (!isQuestionId(qid) || !c || typeof c !== 'object') continue;
     if (!['good', 'hard', 'again'].includes(c.last) || typeof c.due !== 'string') continue;
     s.cards[qid] = { box: Math.max(0, Math.min(4, Number(c.box) || 0)), reps: Number(c.reps) || 0, lapses: Number(c.lapses) || 0, last: c.last, due: c.due, graded_at: String(c.graded_at || '') };
   }

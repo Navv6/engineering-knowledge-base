@@ -1,5 +1,13 @@
 // 순수 로직(브라우저·Node 공용). UI·저장소에 의존하지 않으므로 단위 테스트 대상.
 
+// 문서 ID 규칙(한 곳에서만 정의): 학습 기록 저장, 새 글 스크립트, 원고 검증이 함께 쓴다.
+// 여기에 맞지 않는 ID는 학습 기록이 저장되지 않으므로 npm run validate가 오류로 막는다.
+export const DOC_ID_PATTERN = '[A-Z]{2,6}-[A-Z]{2,10}-\\d{3}';
+const DOC_ID_FULL = new RegExp(`^${DOC_ID_PATTERN}$`);
+export const isDocId = (id) => DOC_ID_FULL.test(id || '');
+const QUESTION_ID = new RegExp(`^${DOC_ID_PATTERN}#e?\\d{1,2}$`);
+export const isQuestionId = (id) => QUESTION_ID.test(id || '');
+
 export const STATUS = {
   unread: { ko: '미학습' },
   reading: { ko: '읽는 중' },

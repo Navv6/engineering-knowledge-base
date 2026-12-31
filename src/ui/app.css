@@ -310,7 +310,8 @@ input[type="checkbox"], input[type="radio"] { min-height: 0; accent-color: var(-
 .toc-n { font-family: var(--font-mono); font-size: .76rem; color: var(--accent-primary); flex: none; min-width: 1.4em; }
 .toc-t { flex: 1; min-width: 0; }
 .toc-lv { flex: none; font-size: .68rem; padding: 0 5px; border: 1px solid var(--border-subtle); border-radius: 3px; color: var(--text-secondary); font-weight: 500; }
-.toc li.off a { opacity: .55; }
+.toc li.off a:not([aria-current]):not(:hover) { color: var(--text-tertiary); } /* 흐리게 하되 명암 4.5:1 유지 */
+.toc li.off .toc-n, .toc li.off .toc-lv { color: inherit; }
 
 /* 본문 타이포그래피 */
 .reader .prose { font-family: var(--font-body); font-size: 1.125rem; line-height: var(--body-leading); max-width: none; }

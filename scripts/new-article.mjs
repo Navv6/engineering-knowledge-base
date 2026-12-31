@@ -2,10 +2,11 @@
 // 같은 개념·트랙 문서가 있거나 ID가 이미 있으면 거부(중복 생성 방지). 초안은 status "draft"로 만들어져 공개되지 않는다.
 import fs from 'node:fs';
 import path from 'node:path';
+import { isDocId } from '../src/core.js';
 import { CONTENT, loadContent, TRACKS, DOMAIN_DIR, STAGE_DIFFICULTY, PRACTICE_DISCS } from './lib.mjs';
 
 const [id, concept, track = 'foundations'] = process.argv.slice(2);
-if (!/^[A-Z]{2,6}-[A-Z]{2,6}-\d{3}$/.test(id || '') || !concept || !TRACKS.includes(track)) {
+if (!isDocId(id) || !concept || !TRACKS.includes(track)) {
   console.error('사용법: npm run new -- <ID 예: CS-ALG-001> <concept-id> <foundations|engineering|trends|domain>'); process.exit(1);
 }
 const { graph, articles } = loadContent();

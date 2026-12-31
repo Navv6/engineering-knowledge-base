@@ -458,7 +458,7 @@ await check('기술 동향: 기준일·유효기간 표시, 설명집 연결, �
 
 await check('문서 ID는 화면에 보이지 않음(주소·데이터에만), 산업 도메인 → 크로스도메인', async () => {
   const seen = () => page.evaluate(() => {
-    const re = /\b[A-Z]{2,6}-[A-Z]{2,6}-\d{3}\b/; const out = [];
+    const re = /\b[A-Z]{2,6}-[A-Z]{2,10}-\d{3}\b/; const out = [];
     const t = document.body.textContent.match(re); if (t) out.push(t[0]);
     for (const el of document.querySelectorAll('[title],[aria-label],[alt],[placeholder]')) for (const k of ['title', 'aria-label', 'alt', 'placeholder']) { const m = (el.getAttribute(k) || '').match(re); if (m) out.push(`${k}=${m[0]}`); }
     return out;
@@ -729,6 +729,18 @@ await check('접근성(axe-core): 주요 화면 밝게·어둡게 critical/serio
       all.push(...v.map((x) => `${theme}${h}:${x}`));
     }
   }
+  // 처음 쓰는 사람의 기본값(입문 단계)에서는 목차에 흐린 항목이 생긴다: 그 상태도 검사
+  await page.goto(`${BASE}#/a/CS-ALG-001`);
+  await page.waitForSelector('.prose');
+  await page.click('#lvl-seg label:has-text("입문")');
+  await page.waitForSelector('.toc li.off');
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+    await page.addScriptTag({ content: axeSrc });
+    const v = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.filter((x) => ['critical', 'serious'].includes(x.impact)).map((x) => `${x.id}(${x.nodes.length}) ${x.nodes[0].any.map((n) => n.message).join('/')}`));
+    all.push(...v.map((x) => `${theme} 입문 단계:${x}`));
+  }
+  await page.click('#lvl-seg label:has-text("심화")');
   await page.evaluate(() => { delete document.documentElement.dataset.theme; });
   assert(all.length === 0, all.join(', '));
 });

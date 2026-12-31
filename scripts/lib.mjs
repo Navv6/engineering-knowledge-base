@@ -10,6 +10,7 @@ import { parsePlay, buildPlaySource, renderPlayOut, playResultMatches } from '..
 import { validateVizBlock } from '../src/visualization/schema.js';
 import { MODELS, formatValue } from '../src/visualization/models.js';
 import { TYPE_BY_ID } from '../src/visualization/catalog.js';
+import { DOC_ID_PATTERN, isDocId } from '../src/core.js';
 import { tocUnclassified } from '../src/reader.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -537,6 +538,7 @@ export function validateAll({ graph, articles, profile = { projects: [] }, revie
     if (isDraft) { warnings.push(`${tag}: 초안(${meta.status}) — 공개되지 않으며 내용 검사는 공개 시 수행`); ids.add(meta.id); continue; }
     if (file !== `${meta.id}.md`) errors.push(`${tag}: 파일명과 id 불일치 (${file})`);
     if (body.includes('\uFFFD')) errors.push(`${tag}: 본문에 대체 문자(U+FFFD)가 있음 — 깨진 글자 예시는 다른 기호로 표기(아티팩트 게시가 거부됨)`);
+    if (!isDocId(meta.id)) errors.push(`${tag}: 문서 id 형식 오류(영문 대문자 2~6자-영문 대문자 2~10자-숫자 3자리) — 맞지 않으면 학습 기록이 저장되지 않음`);
     if (ids.has(meta.id)) errors.push(`${tag}: 문서 id 중복`);
     ids.add(meta.id);
     if (!conceptIds.has(meta.concept)) errors.push(`${tag}: 없는 개념 ${meta.concept}`);
@@ -617,7 +619,7 @@ export function validateAll({ graph, articles, profile = { projects: [] }, revie
       }
     }
     // 본문이 참조하는 문서 ID가 실제로 존재(또는 계획)하는지
-    for (const ref of body.matchAll(/\b([A-Z]{2,6}-[A-Z]{2,6}-\d{3})\b/g)) {
+    for (const ref of body.matchAll(new RegExp(`\\b(${DOC_ID_PATTERN})\\b`, 'g'))) {
       if (!knownIds.has(ref[1])) errors.push(`${tag}: 존재하지 않는 문서 ID 참조 ${ref[1]}`);
     }
     // 렌더링(수식 오류 포함)
