@@ -179,23 +179,25 @@ await check('서재에서 책 꺼내기: 목차 제목을 누르면 글이 열�
 
 await check('홈 배너 그림: 글마다 그림이 뜨고, 못 불러오면 목차로 바뀌며, 휴대폰에서도 넘치지 않음', async () => {
   const b = await newPage(browser);
-  const loaded = () => [...document.querySelectorAll('.hero-art')].length === document.querySelectorAll('.hero-book').length && [...document.querySelectorAll('.hero-art')].every((i) => i.complete && i.naturalWidth > 0);
+  const loaded = () => [...document.querySelectorAll('.hero-art')].every((i) => i.complete && i.naturalWidth > 0);
   await b.page.goto(BASE);
   await b.page.waitForSelector('.hero-book');
   await b.page.waitForFunction(loaded, null, { timeout: 5000 });
-  const pairs = await b.page.$$eval('.hero-book', (e) => e.map((x) => [x.dataset.id, x.querySelector('.hero-art').getAttribute('src'), x.querySelector('.hero-art').alt, !!x.querySelector('.hero-toc')]));
-  assert(pairs.every(([id, src, alt, toc]) => src === `art/${id}.webp` && alt === '' && !toc), `배너와 그림이 어긋남: ${JSON.stringify(pairs)}`);
+  // 새 글은 그림이 아직 없을 수 있다: 그림이 있는 글은 그 글의 그림을, 없는 글은 목차를 보여 준다
+  const withArt = await b.page.evaluate(async () => (await (await fetch('data/index.json')).json()).articles.filter((a) => a.art).map((a) => a.id));
+  const pairs = await b.page.$$eval('.hero-book', (e) => e.map((x) => { const i = x.querySelector('.hero-art'); return [x.dataset.id, i?.getAttribute('src') ?? null, i?.alt ?? '', !!x.querySelector('.hero-toc')]; }));
+  assert(pairs.length && pairs.every(([id, src, alt, toc]) => (withArt.includes(id) ? src === `art/${id}.webp` && alt === '' && !toc : src === null && toc)), `배너와 그림이 어긋남: ${JSON.stringify(pairs)}`);
   // 제목은 의미대로 나눈 한두 줄이고, 어느 줄도 글자 칸을 넘지 않는다. 그림은 글자 쪽이 옅어지게 가려진다
   const layout = () => [...document.querySelectorAll('.hero-book')].map((h) => {
     const w = h.querySelector('.hero-copy').getBoundingClientRect().width;
     const lines = [...h.querySelectorAll('.hero-line')].map((x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect(); });
-    return { n: lines.length, over: lines.some((r) => r.width > w + 1), mask: getComputedStyle(h.querySelector('.hero-art')).maskImage };
+    return { n: lines.length, over: lines.some((r) => r.width > w + 1), mask: h.querySelector('.hero-art') ? getComputedStyle(h.querySelector('.hero-art')).maskImage : 'gradient(그림 없음)' };
   });
   const okLayout = (v) => v.every((x) => x.n >= 1 && x.n <= 2 && !x.over && x.mask.includes('gradient'));
   const wide = await b.page.evaluate(layout);
   assert(okLayout(wide), `넓은 화면 배너 배치: ${JSON.stringify(wide)}`);
   await b.page.setViewportSize({ width: 390, height: 844 });
-  await b.page.waitForFunction(() => document.querySelector('.hero-art').getBoundingClientRect().height < 200);
+  await b.page.waitForFunction(() => !document.querySelector('.hero-art') || document.querySelector('.hero-art').getBoundingClientRect().height < 200);
   const narrow = await b.page.evaluate(layout);
   assert(okLayout(narrow), `휴대폰 배너 배치: ${JSON.stringify(narrow)}`);
   assert(await b.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '휴대폰에서 가로로 넘침');

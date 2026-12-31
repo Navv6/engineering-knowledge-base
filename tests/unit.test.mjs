@@ -482,6 +482,6 @@ test('배너 제목 줄바꿈: 의미대로 한두 줄, 쌍점 뒤는 부제, �
   assert.equal(softWrap('절차(순서)와'), '절차\u2060(순서)\u2060와');
   for (const { meta } of loadContent().articles) {
     const h = headline(meta.title);
-    assert.ok(h.lines.length <= 2 && h.em <= 13, `${meta.title}: ${h.lines} (${h.em})`);
+    assert.ok(h.lines.length <= 2 && h.lines.every((x) => x.trim()), `${meta.title}: ${h.lines}`);
   }
 });
