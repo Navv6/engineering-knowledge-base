@@ -17,9 +17,9 @@
   "prerequisites": ["벡터, 내적, 코사인 유사도(MATH-LA-001)"],
   "tags": ["선형대수", "행렬", "선형변환", "행렬 곱", "다리 놓기"],
   "status": "published",
-  "version": 2,
+  "version": 3,
   "created_at": "2026-11-25",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-31",
   "verified_at": "2026-11-25",
   "sources": [
     { "title": "MIT OpenCourseWare 18.06 Linear Algebra (Spring 2010), Gilbert Strang", "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/", "source_type": "lecture" },
@@ -377,7 +377,7 @@ $$
 ## 13. 선행·후속 학습
 
 - 선행: 벡터, 내적, 코사인 유사도(MATH-LA-001)
-- 함께 보기: 합 기호(MATH-BASE-003), 임베딩(AI-EMB-001), 근사 최근접 이웃 탐색(AI-ANN-001), 회귀분석 기초(STAT-REG-001)
+- 함께 보기: 합 기호(MATH-BASE-003), 임베딩(AI-EMB-001), 근사 최근접 이웃 탐색(AI-ANN-001), 회귀분석 기초(STAT-REG-001), 추천 시스템 기초(AI-REC-001)의 행렬 분해
 - 후속: LLM과 트랜스포머 작동 원리(AI-LLM-001)
 - 더 나아가기: 고유값과 고유벡터, 특이값 분해(SVD), 주성분 분석(PCA)
 

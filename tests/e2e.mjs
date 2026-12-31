@@ -5,10 +5,32 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
 import { loadContent } from '../scripts/lib.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+// 묶음 나누기: 그냥 실행하면 아래 묶음을 동시에 돌리고 결과를 합친다. 한 묶음만 볼 때는 E2E_PART=engine 처럼 실행한다.
+//  새 검사는 part('이름') 아래에 놓이기만 하면 자동으로 그 묶음에 들어간다. 어느 묶음도 돌리지 않은 검사가 있으면 실패로 끝난다.
+const PARTS = ['core', 'a11y', 'engine', 'server'];
+const PART = process.env.E2E_PART || '';
+if (PART && !PARTS.includes(PART)) { console.error(`E2E_PART는 ${PARTS.join('·')} 중 하나`); process.exit(1); }
+if (!PART) {
+  const t0 = Date.now();
+  const runs = await Promise.all(PARTS.map((name) => new Promise((done) => {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, E2E_PART: name }, stdio: ['ignore', 'pipe', 'inherit'] });
+    let out = '';
+    child.stdout.on('data', (d) => { out += d; });
+    child.on('close', (code) => { const m = out.match(/^@@(\{.*\})$/m); console.log(`[${name}]\n${out.replace(/^@@.*\n?/m, '').trimEnd()}`); done({ name, code, ...(m ? JSON.parse(m[1]) : { ran: 0, total: -1, failed: 1 }) }); });
+  })));
+  const ran = runs.reduce((n, x) => n + x.ran, 0), bad = runs.reduce((n, x) => n + x.failed, 0);
+  const missed = runs.filter((x) => x.total !== ran); // 묶음마다 본 전체 검사 수 = 네 묶음이 실제로 돌린 수의 합이어야 한다
+  if (missed.length) console.log(`E2E 실패: 실행한 검사 ${ran}건이 전체와 다름(${missed.map((x) => `${x.name} ${x.total}`).join(', ')})`);
+  const ok = !bad && !missed.length && runs.every((x) => x.code === 0);
+  console.log(ok ? `E2E 전체 통과 (${ran}건, ${((Date.now() - t0) / 1000).toFixed(0)}초)` : `E2E 실패 ${bad}건 / ${ran}건`);
+  process.exit(ok ? 0 : 1);
+}
 const SHOTS = process.env.SHOTS_DIR || '';
 const server = http.createServer((req, res) => {
   const f = path.join(ROOT, 'dist', req.url.split('?')[0] === '/' ? 'index.html' : req.url.split('?')[0]);
@@ -21,8 +43,11 @@ await new Promise((r) => server.listen(0, r));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 
 const results = [];
-let failed = 0;
+let failed = 0, total = 0, current = 'core';
+const part = (name) => { current = name; return name === PART; };
 async function check(name, fn) {
+  total++;
+  if (current !== PART) return;
   if (process.env.TRACE) console.error(`[run] ${name} rss=${(process.memoryUsage().rss/1e6).toFixed(0)}MB`);
   const t0 = Date.now();
   try { await fn(); results.push(`  ✓ ${name}`); }
@@ -48,6 +73,12 @@ async function newPage(browser, opts = {}) {
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => { external.push(r.request().url()); r.abort(); });
   ctx.external = external;
   const page = await ctx.newPage();
+  // 열기·새로고침은 앱이 데이터를 다 읽어 window.__ekb가 생길 때(또는 오류 화면)까지 기다린다.
+  // 기다리지 않으면 컴퓨터가 바쁠 때 준비 전의 값을 읽어 가끔 실패했다(2026-12-31).
+  for (const k of ['goto', 'reload']) {
+    const open = page[k].bind(page);
+    page[k] = async (...a) => { const r = await open(...a); await page.waitForFunction(() => Boolean(window.__ekb || document.querySelector('.boot-error')), null, { timeout: 10000 }); return r; };
+  }
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   // /api/* 4xx(정적 호스팅에는 서버 없음·로그인 안 됨)는 서버 감지의 정상 결과라 콘솔 오류로 세지 않는다.
@@ -67,6 +98,7 @@ if (process.env.TRACE) {
 }
 const { ctx, page, errors } = await newPage(browser);
 
+part('core');
 await check('첫 화면(오늘): 오늘의 읽기 두 권, 질문하기·최근 답변, 서재 한눈에(분류→분야)·학습 순서 목차는 서재 탭, 브랜드·아이콘', async () => {
   await page.goto(BASE);
   assert((await page.title()).includes('Curio'), `제목 ${await page.title()}`);
@@ -602,8 +634,14 @@ async function ivzReady(pg, id) {
 }
 const setRange = (pg, id, key, v) => pg.$eval(`${ivz(id)} input[data-key="${key}"]`, (el, x) => { el.value = String(x); el.dispatchEvent(new Event('input', { bubbles: true })); }, v);
 const outVal = (pg, id, key) => pg.$eval(`${ivz(id)} [data-out="${key}"]`, (td) => Number(td.dataset.value));
+/** 새 브라우저에서 시작하는 묶음: 상세 검사 기준인 심화 단계로 맞춘다 */
+const openAtFullLevel = async () => {
+  await page.goto(BASE);
+  await page.evaluate(() => window.__ekb.store.update((st) => { st.settings.reading_level = 3; }));
+};
 const nearly = (a, e, tol = 1e-9) => Math.abs(a - e) <= tol * Math.max(1, Math.abs(e));
 
+if (part('engine')) await openAtFullLevel();
 await check('엔진: 정적 대체 결과가 빌드 HTML에 있고(기본값 계산), 마운트 후 인터랙티브로 전환', async () => {
   const html = await page.evaluate(async () => (await (await fetch('data/a/ME-SOLID-001.json')).json()).html);
   assert(/class="mini ivz-static"/.test(html) && />0\.125</.test(html), '정적 기본값 표 없음');
@@ -715,6 +753,7 @@ await check('엔진: 다크 테마 전환 시 SVG 색이 테마 토큰을 따름
   assert(before !== after, `색 변화 없음 ${before}`);
 });
 
+if (part('a11y')) await openAtFullLevel();
 await check('접근성(axe-core): 주요 화면 밝게·어둡게 critical/serious 위반 0', async () => {
   const axeSrc = fs.readFileSync(path.join(ROOT, 'node_modules/axe-core/axe.min.js'), 'utf8');
   const all = [];
@@ -745,10 +784,14 @@ await check('접근성(axe-core): 주요 화면 밝게·어둡게 critical/serio
   assert(all.length === 0, all.join(', '));
 });
 
+part('core');
+// 같은 page를 쓰는 다른 묶음(engine·a11y)에서도 콘솔 오류·외부 요청이 있으면 실패로 센다
+if (PART !== 'core' && (errors.length || ctx.external.length)) { failed++; console.log(`  ✗ 콘솔 오류·외부 요청(${PART}): ${[...errors, ...ctx.external].join(' | ')}`); }
 await check('콘솔 오류 없음·외부 요청 없음', async () => { assert(errors.length === 0, errors.join(' | ')); assert(ctx.external.length === 0, ctx.external.join(', ')); });
 await ctx.close();
 
 // 모바일·다크모드·저장소 차단
+part('engine');
 const mobile = await newPage(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: 'dark', isMobile: true, hasTouch: true });
 for (const hash of ['/', '/library', '/a/AI-RAG-001', '/a/STAT-INF-001', '/map', '/map/concepts', '/field/ACC', '/me', '/me/gap', '/me/settings', '/me/account', '/review/questions', '/library/trends', '/library/domain', '/a/TREND-DB-001', '/a/ME-PART-001', '/a/ME-SOLID-001', '/a/ME-FLUID-001']) {
   await check(`모바일 390px 가로 넘침 없음 #${hash}`, async () => {
@@ -780,6 +823,7 @@ await check('다크 모드 토큰 적용', async () => {
 await check('모바일 콘솔 오류 없음', async () => { assert(mobile.errors.length === 0, mobile.errors.join(' | ')); });
 await mobile.ctx.close();
 
+part('server');
 await check('브라우저 저장소 차단 시에도 동작(기록은 이번 방문 동안 메모리에 유지)', async () => {
   const b = await newPage(browser);
   await b.page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
@@ -1084,5 +1128,6 @@ await check('질문 남기기(ADR-011): 서버 없음·로그인 필요 안내, 
 
 await browser.close();
 server.close();
-console.log(failed ? `E2E 실패 ${failed}건` : `E2E 전체 통과 (${results.length}건)`);
+console.log(`@@${JSON.stringify({ ran: results.length, total, failed })}`);
+console.log(failed ? `${PART} 실패 ${failed}건` : `${PART} 통과 (${results.length}건)`);
 process.exit(failed ? 1 : 0);

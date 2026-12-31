@@ -22,6 +22,8 @@ export const DEPTHS = ['L1', 'L2', 'L3', 'L4'];
 export const STATUSES = ['draft', 'review', 'published'];
 export const RELATION_TYPES = ['prerequisite', 'related', 'application'];
 export const VIZ_NAMES = ['bigo', 'vector3d', 'ci', 'btree3d', 'embed3d'];
+/** 새 글의 분량 상한(공백을 뺀 본문 글자 수) */
+export const LENGTH_CAP = { since: '2027-01-01', max: 9000 };
 export const READING_RANGE = { foundations: [15, 30], engineering: [5, 15], trends: [5, 15], domain: [8, 20] };
 // 도메인 노트(track: domain, content/domain/): 역사·심리·경제·산업 등 공학 밖 지식. GPT 예약 작업 담당(guides/DOMAIN_AUTOMATION.md)
 export const DOMAIN_DIR = 'domain';
@@ -432,12 +434,6 @@ export function validateReviews(reviews, articleIds) {
   return errors;
 }
 
-/** 프로젝트 프로필 요약: 사용자가 확인(verified_by_user)한 프로젝트의 사실 수 */
-export function profileSummary(profile) {
-  const projects = (profile?.projects || []).map((p) => ({ id: p.id, name: p.name, verified: p.verified_by_user === true, facts: (p.facts || []).filter((f) => typeof f === 'string' && f.trim()).length }));
-  return { projects, verified_facts: projects.filter((p) => p.verified).reduce((a, p) => a + p.facts, 0) };
-}
-
 /** 선행(prerequisite) 관계의 순환을 찾는다. 반환: 순환 경로 배열 */
 export function detectCycles(nodes, edges, type = 'prerequisite') {
   const adj = new Map(nodes.map((n) => [n, []]));
@@ -565,6 +561,9 @@ export function validateAll({ graph, articles, profile = { projects: [] }, revie
     const scope = `${meta.concept}|${meta.track}|${meta.scope || 'core'}`;
     if (scopeKeys.has(scope)) errors.push(`${tag}: 같은 개념·트랙·범위의 문서가 이미 있음 (중복 생성 금지, scope 필드로 구분)`);
     scopeKeys.add(scope);
+    // 분량 상한(2026-12-31 로드맵 2단계): 공백을 뺀 본문 글자 수. 이미 있는 글에는 적용하지 않는다. 도메인 노트는 우선 경고만
+    const chars = body.replace(/\s/g, '').length;
+    if (meta.created_at >= LENGTH_CAP.since && chars > LENGTH_CAP.max) (meta.track === 'domain' ? warnings : errors).push(`${tag}: 본문 ${chars.toLocaleString('en-US')}자가 상한 ${LENGTH_CAP.max.toLocaleString('en-US')}자(공백 제외)를 넘음 — 범위를 줄이거나 두 편으로 나눔(AUTOMATION.md §3)`);
     if (meta.status === 'published' && !meta.verified_at) errors.push(`${tag}: 공개 문서에 verified_at 없음`);
 
     // 출처 검증
@@ -673,11 +672,20 @@ export function validateAll({ graph, articles, profile = { projects: [] }, revie
       errors.push(`${tag}: 렌더링 실패 — ${e.message}`);
     }
   }
+  // 고립된 글: 다른 어떤 글에서도 언급되지 않으면 읽다가 만날 길이 없다
+  const alone = isolatedArticles(articles);
+  if (alone.length) warnings.push(`다른 글에서 언급되지 않는 글 ${alone.length}편: ${alone.join(', ')} — 이어지는 글의 '선행·후속 학습'에 넣기(AUTOMATION.md §3)`);
   errors.push(...validateReviews(reviews, ids));
   const publishedIds = new Set(articles.filter((a) => a.meta.status === 'published').map((a) => a.meta.id));
   errors.push(...validateNews(news, publishedIds));
   errors.push(...validateAnswers(answers, publishedIds));
   return { errors, warnings, rendered };
+}
+
+/** 공개된 글 가운데 다른 공개 글의 본문이나 related_articles에 한 번도 나오지 않는 글의 ID */
+export function isolatedArticles(articles) {
+  const pub = articles.filter((a) => a.meta.status === 'published');
+  return pub.filter((a) => !pub.some((b) => b !== a && (b.body.includes(a.meta.id) || (b.meta.related_articles || []).includes(a.meta.id)))).map((a) => a.meta.id);
 }
 
 /** 분야별 마지막 공개일(동향 브리프 제외). 글이 없는 분야는 ''. */

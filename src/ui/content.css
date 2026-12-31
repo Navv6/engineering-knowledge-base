@@ -24,7 +24,6 @@
 .btn.small { padding: 4px 10px; font-size: .82rem; }
 .btn.ghost, .btn:not(.on)#bm-btn { background: transparent; color: var(--accent); }
 .btn.on { background: var(--accent); color: var(--accent-ink); }
-.btn.danger { border-color: var(--bad); background: var(--bad); color: #fff; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: .6rem 0; }
 input, select, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 6px 9px; max-width: 100%; }
 textarea { width: 100%; line-height: 1.5; }
@@ -46,17 +45,11 @@ label.inline { display: inline-flex; gap: 6px; align-items: center; }
 mark { background: var(--accent-soft); color: var(--ink); padding: 0 2px; border-radius: 2px; }
 
 /* 오늘 */
-.lane { display: grid; gap: 12px; align-content: start; }
 
 .review-item { border-bottom: 1px solid var(--line); padding: .5rem 0; }
 .review-item summary { cursor: pointer; }
 
 /* 커리큘럼 */
-.steps { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line); }
-.steps li { display: flex; gap: 12px; padding: 8px 0 8px 14px; position: relative; }
-.steps li::before { content: ""; position: absolute; left: -6px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-.steps .depth { color: var(--muted); min-width: 2.2em; }
-.steps p { margin: .15rem 0 0; }
 .planned { color: var(--muted); } .planned small { font-size: .72rem; border: 1px dashed var(--line); padding: 0 4px; border-radius: 3px; }
 
 /* 표 */
@@ -139,7 +132,6 @@ details.qa.picked { border-color: var(--pencil); box-shadow: 0 0 0 2px var(--pen
 .lbl.key { font-family: var(--font-mono); font-size: 13px; font-weight: 600; } .lbl.key.on { color: var(--accent); }
 .lbl.tiny { font-size: 10px; color: var(--muted); } .lbl.topic { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .03em; }
 .lbl.tag-q { color: var(--c4); font-weight: 600; }
-.lbl.node { font-size: 12px; } .lbl.node.planned { color: var(--muted); font-size: 11px; } .lbl.node.dim { opacity: .2; } .lbl.node.sel { font-weight: 700; color: var(--accent); }
 .lbl.depth { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
 .readout { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0 0; }
 .readout div { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; min-width: 0; }
@@ -186,7 +178,6 @@ table.rank tr.in-k td { background: var(--accent-soft); }
 
 /* 필터·양식 */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-.filters .grow { flex: 1 1 260px; } .filters .grow input { width: 100%; padding: 8px 10px; }
 
 .prefs { max-width: 760px; }
 .prefs fieldset { border: 1px solid var(--line); border-radius: var(--r); padding: 10px 16px 14px; margin: 0 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px 16px; background: var(--surface); }

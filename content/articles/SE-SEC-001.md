@@ -17,9 +17,9 @@
   "prerequisites": ["REST API 설계(SE-API-001)", "네트워크와 HTTP 기초(CS-NET-001)"],
   "tags": ["보안", "OWASP", "인젝션", "XSS", "접근 제어"],
   "status": "published",
-  "version": 2,
+  "version": 3,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-12-31",
   "verified_at": "2026-11-29",
   "sources": [
     { "title": "OWASP Foundation. OWASP Top 10:2021", "source_type": "standard" },
@@ -257,7 +257,7 @@ DeepVi는 뉴스 답변에 기사 제목·날짜·링크를 출처로 붙였다(
 ## 13. 선행·후속 학습
 
 - 선행: REST API 설계(SE-API-001), 네트워크와 HTTP 기초(CS-NET-001)
-- 함께 보기: 프롬프트 설계와 구조화 출력(AI-PROMPT-001), 배포와 환경 분리(OPS-DEPLOY-001), Git과 버전 관리(SE-GIT-001)의 비밀 정보 사고, 로깅·모니터링·관측성(OPS-OBS-001)
+- 함께 보기: 프롬프트 설계와 구조화 출력(AI-PROMPT-001), 배포와 환경 분리(OPS-DEPLOY-001), Git과 버전 관리(SE-GIT-001)의 비밀 정보 사고, 로깅·모니터링·관측성(OPS-OBS-001), 암호화 기초(SEC-CRYPTO-001), Node.js 26 JSON.parse 취약점: 무엇이 바뀌었나(TREND-SEC-001)
 - 더 나아가기: OAuth 2.0과 OpenID Connect, 위협 모델링, 암호화(저장 시·전송 시), 공급망 보안
 
 ## 14. 참고 자료

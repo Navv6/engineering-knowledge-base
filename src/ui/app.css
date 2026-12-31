@@ -421,7 +421,6 @@ details.qa > :not(summary) { font-family: var(--font-body); }
   .row-card { grid-template-columns: 32px minmax(0, 1fr); }
   .row-meta { grid-column: 2; }
 }
-.curriculum { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 32px; }
 .domain-field h2 small a { font-weight: 500; }
 
 /* ---------- 지도 ---------- */

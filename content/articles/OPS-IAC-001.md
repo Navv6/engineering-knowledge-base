@@ -17,10 +17,10 @@
   "prerequisites": ["클라우드 컴퓨팅 기초(OPS-CLOUD-001)", "CI/CD(OPS-CICD-001)"],
   "tags": ["클라우드", "자동화", "IaC", "Terraform", "선언형", "드리프트", "멱등성"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-12-29",
-  "updated_at": "2026-12-29",
-  "verified_at": "2026-12-29",
+  "updated_at": "2026-12-31",
+  "verified_at": "2026-12-31",
   "sources": [
     { "title": "Morris, K. Infrastructure as Code: Designing and Delivering Dynamic Systems for the Cloud Age, 3rd ed. O'Reilly, 2025", "source_type": "textbook" },
     { "title": "Burgess, M. Cfengine: a site configuration engine. USENIX Computing Systems, 8(3), 1995", "source_type": "paper" },
@@ -402,4 +402,4 @@ result(touched);
 
 ## 14. 참고 자료
 
-출처는 아래 패널에 정리되어 있다. 작성 환경에서 HashiCorp와 OpenTofu 문서를 직접 열지 못해 `prevent_destroy`의 범위, 상태의 민감 정보, 종료 코드는 공식 사이트의 검색 결과로만 대조했다. 원문 대조는 다음 검수 때 확인 필요로 남긴다. `count`·`for_each`·`moved`의 세부 동작도 같은 이유로 버전별 확인 필요다. 라만 등의 수치는 학회 초록에 적힌 값이다.
+출처는 아래 패널에 정리되어 있다. `prevent_destroy`의 범위(Terraform 1.14 문서), 상태에 민감 정보가 그대로 남는다는 점, 종료 코드의 의미(OpenTofu 문서)는 2026-12-31에 공식 문서의 원고로 대조했다. `count`·`for_each`·`moved`의 세부 동작은 대조하지 못해 버전별 확인 필요다. 라만 등의 수치는 학회 초록에 적힌 값이다.

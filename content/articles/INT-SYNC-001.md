@@ -30,9 +30,9 @@
     "연동"
   ],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-12-28",
-  "updated_at": "2026-12-28",
+  "updated_at": "2026-12-31",
   "verified_at": "2026-12-28",
   "sources": [
     {
@@ -434,8 +434,8 @@ PostgreSQL의 `MERGE`는 짝이 맞은 행, 원천에만 있는 행, 사본에�
 ## 13. 선행·후속 학습
 
 - 선행: 데이터 파이프라인과 ETL(DE-PIPE-001), 트랜잭션과 ACID(DE-DB-002)
-- 함께 보기: 데이터 품질(DE-DQ-001), SQL(DE-SQL-001), API 연동 패턴(INT-API-001, 재시도와 멱등성), 해시(CS-HASH-001), 분산 시스템과 일관성(CS-DIST-001), Git(SE-GIT-001)
-- 후속: 변경 데이터 캡처(INT-CDC-001, 계획), 레거시·파일 기반 연동(INT-FILE-001, 계획), 엔터티 매칭(INT-ER-001, 계획)
+- 함께 보기: 데이터 품질(DE-DQ-001), SQL(DE-SQL-001), API 연동 패턴(INT-API-001, 재시도와 멱등성), 해시(CS-HASH-001), 분산 시스템과 일관성(CS-DIST-001), Git(SE-GIT-001), 한국 카드 지급결제: 승인에서 가맹점 입금까지(IND-PAY-001)의 승인·매입·입금 대조
+- 후속: 변경 데이터 캡처(INT-CDC-001, 계획), 레거시·파일 기반 연동(INT-FILE-001), 엔터티 매칭(INT-ER-001, 계획)
 - 더 나아가기: 아웃박스 패턴(outbox pattern), 머클 트리, 충돌 없는 복제 데이터 타입(CRDT)
 
 ## 14. 참고 자료

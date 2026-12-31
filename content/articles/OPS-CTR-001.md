@@ -17,10 +17,10 @@
   "prerequisites": ["리눅스와 셸 기초(OPS-SHELL-001)", "프로세스·스레드·동시성(CS-OS-001)"],
   "tags": ["배포", "컨테이너", "Docker", "인프라", "재현성"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-12-18",
-  "updated_at": "2026-12-18",
-  "verified_at": "2026-12-18",
+  "updated_at": "2026-12-31",
+  "verified_at": "2026-12-31",
   "sources": [
     { "title": "Kane, S. P., Matthias, K. Docker: Up & Running, 3rd ed. O'Reilly, 2023", "source_type": "textbook" },
     { "title": "Merkel, D. Docker: Lightweight Linux Containers for Consistent Development and Deployment. Linux Journal 2014(239), 2014", "source_type": "paper" },
@@ -359,4 +359,4 @@ result(good * deploys);
 
 ## 14. 참고 자료
 
-출처는 아래 패널에 있다. 네임스페이스 종류와 cgroup의 역할은 Linux man-pages(namespaces(7), cgroups(7)), 빌드 캐시 무효화 규칙은 Docker 빌드 캐시 문서의 서술을 따랐으나, 이 실행 환경에서는 두 사이트에 접속하지 못해 이번에 원문을 다시 열어 보지는 못했다(다음 검수 때 확인 필요). `--cpus=1.5` = 주기 100,000 µs당 150,000 µs라는 대응은 Docker 자원 제한 문서의 설명이며 역시 원문 재확인이 필요하다. 예제의 레이어 크기는 설명용 가정이고, 계산값(50/300 MB, 500/3,000 MB, 360/760 MB, 26.7초, Q4의 3,600/400 MB)은 직접 검산했다. Time 네임스페이스의 도입 버전(리눅스 5.6)과 cgroup 도입 버전(2.6.24)은 매뉴얼 기준이다.
+출처는 아래 패널에 있다. 네임스페이스 종류와 cgroup의 역할은 Linux man-pages(namespaces(7), cgroups(7)), 빌드 캐시 무효화 규칙은 Docker 빌드 캐시 문서의 서술을 따랐고 2026-12-31에 원문과 대조했다. `--cpus=1.5` = 주기 100,000 µs당 150,000 µs라는 대응도 Docker 자원 제한 문서에서 확인했다. 예제의 레이어 크기는 설명용 가정이고, 계산값(50/300 MB, 500/3,000 MB, 360/760 MB, 26.7초, Q4의 3,600/400 MB)은 직접 검산했다. Time 네임스페이스의 도입 버전(리눅스 5.6)과 cgroup 도입 버전(2.6.24)은 매뉴얼 기준이다.

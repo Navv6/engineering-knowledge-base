@@ -17,9 +17,9 @@
   "prerequisites": ["모집단, 표본, 추정, 신뢰구간(STAT-INF-001)", "확률, 조건부확률, 확률분포(STAT-PROB-001)"],
   "tags": ["통계", "가설검정", "p-value", "t검정", "A/B 테스트", "모델 비교"],
   "status": "published",
-  "version": 2,
+  "version": 3,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-12-31",
   "verified_at": "2026-11-29",
   "sources": [
     { "title": "NIST/SEMATECH e-Handbook of Statistical Methods, 7.1.3 What are statistical tests?", "url": "https://www.itl.nist.gov/div898/handbook/prc/section1/prc13.htm", "source_type": "official-doc" },
@@ -280,7 +280,7 @@ ASA 성명(2016)의 원칙을 중심으로 정리한다.
 ## 13. 선행·후속 학습
 
 - 선행: 모집단, 표본, 추정, 신뢰구간(STAT-INF-001), 확률, 조건부확률, 확률분포(STAT-PROB-001)
-- 후속: 통계적 공정관리(STAT-SPC-001), RAG 검색 및 평가(AI-RAG-001)의 평가 불확실성, Context Engineering과 Harness Engineering(AI-NATIVE-001)의 평가 세트 크기
+- 후속: 통계적 공정관리(STAT-SPC-001), RAG 검색 및 평가(AI-RAG-001)의 평가 불확실성, Context Engineering과 Harness Engineering(AI-NATIVE-001)의 평가 세트 크기, 생존 분석과 소요 시간(STAT-SURV-001)의 두 집단 비교
 - 더 나아가기: 검정력 분석과 표본 크기 계산, 베이즈 추론, 다중 검정과 FDR
 
 ## 14. 참고 자료

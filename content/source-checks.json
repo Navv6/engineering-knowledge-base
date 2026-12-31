@@ -695,6 +695,261 @@
       "ok": true,
       "date": "2026-12-27",
       "note": "hostssl/host 구분, 마운트 중 공격은 막지 못함, 서버 복호화 때 키와 데이터가 잠깐 함께 있음 확인"
+    },
+    "https://modelcontextprotocol.io/specification/2026-07-28/server/tools": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). isError, 도구 설명을 믿지 말 것(annotations untrusted), 사람 확인 권고 확인"
+    },
+    "https://modelcontextprotocol.io/specification/2026-07-28/changelog": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). 2026-07-28판 변경 목록(stateless, initialize 변경) 확인"
+    },
+    "https://scikit-learn.org/stable/modules/cross_validation.html": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). StratifiedKFold·TimeSeriesSplit·데이터 누수 설명 확인"
+    },
+    "https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). SecureContext 전용, Promise로 ArrayBuffer 반환 확인"
+    },
+    "https://pandas.pydata.org/docs/user_guide/index.html": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). 사용자 안내서 목차(merge·groupby 포함) 확인"
+    },
+    "https://pandas.pydata.org/docs/whatsnew/v3.0.0.html": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). 3.0.0(2026-01-21), Copy-on-Write 기본, 기본 문자열 dtype, SettingWithCopyWarning 제거 확인"
+    },
+    "https://www.rfc-editor.org/rfc/rfc4180": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "2005년 10월, Informational 분류 확인(info 페이지로 이동됨)"
+    },
+    "https://datatracker.ietf.org/doc/draft-ietf-secsh-filexfer/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "13판, 만료된 인터넷 초안 상태 확인"
+    },
+    "https://manpages.debian.org/unstable/manpages-dev/rename.2.en.html": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "원자적 교체와 EXDEV(다른 파일 시스템) 설명 확인"
+    },
+    "https://www.postgresql.org/docs/current/functions-datetime.html": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "now()는 트랜잭션 시작 시각, clock_timestamp()는 실행 중 변함 확인(19판 문서)"
+    },
+    "https://openstax.org/details/books/calculus-volume-1": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "페이지 접속 확인. 목차(1장 Functions and Graphs)는 OpenStax 공식 저장소로 대조"
+    },
+    "https://openstax.org/details/books/college-algebra-2e": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "페이지 접속 확인. 목차(3장 Functions, 4장 Linear Functions)는 OpenStax 공식 저장소로 대조"
+    },
+    "https://web.stanford.edu/class/cs161/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "강의명 CS 161과 알고리즘 강의임을 확인(현재 2026년 여름 학기 안내가 걸려 있음)"
+    },
+    "https://ocw.mit.edu/courses/2-25-advanced-fluid-mechanics-fall-2013/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "강의명·학기·Bernoulli 등 주제 확인"
+    },
+    "https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "강의명·학기·설계와 제작 과목 소개 확인"
+    },
+    "https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "강의명·학기, 고체역학과 변형·힘 소개 확인"
+    },
+    "https://docs.github.com/en/actions": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). GitHub Actions 문서 첫 화면과 워크플로 안내 확인. 보안 강화 안내는 이 페이지에 직접 나오지 않음"
+    },
+    "https://man7.org/linux/man-pages/man7/namespaces.7.html": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "전역 자원을 감싼 추상화라는 정의와 종류 8가지, Time(리눅스 5.6) 확인"
+    },
+    "https://man7.org/linux/man-pages/man7/cgroups.7.html": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "계층 묶음으로 자원 한도·감시, 2.6.24 최초 도입 확인"
+    },
+    "https://docs.docker.com/build/cache/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). 한 레이어가 바뀌면 그 뒤 레이어도 다시 만든다는 규칙 확인"
+    },
+    "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). prevent_destroy는 설정에 남아 있을 때만 작동, 설정을 지우면 막지 못함 확인"
+    },
+    "https://opentofu.org/docs/cli/commands/plan/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). -detailed-exitcode 0·1·2 의미, 계획 파일의 민감 정보 경고 확인"
+    },
+    "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). maxSurge·maxUnavailable 기본 25%, 올림·내림 방향 확인"
+    },
+    "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). 요청량 합 기준 배치, CPU 조절과 메모리 초과 시 종료 확인"
+    },
+    "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). 올림 공식, 허용 오차 기본 0.1 확인"
+    },
+    "https://kubernetes.io/docs/concepts/workloads/pods/probes/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "공식 저장소의 원고로 대조(웹 주소는 이 환경에서 차단). 활성 검사 실패는 재시작, 준비 검사 실패는 EndpointSlice에서 제외, 시작 검사 중 다른 검사 멈춤 확인"
+    },
+    "https://www.ifrs.org/issued-standards/list-of-standards/ias-2-inventories/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "1993년 12월 발행·2001년 4월 채택·2003년 12월 개정, 재고원가 구성과 수익 인식 기간의 비용 인식 확인"
+    },
+    "https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "1992년 12월·2001년 4월 연혁, 세 활동 구분, 간접법 설명 확인"
+    },
+    "https://www.ifrs.org/content/dam/ifrs/meetings/2018/october/wss/wss5b-conceptual-framework.pdf": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "PDF에서 문단 1.17~1.21(발생주의 성과와 현금흐름) 확인"
+    },
+    "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1601.pdf": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "PDF에서 저자·2015년·프레스·차체·도장·조립 공정 서술 확인"
+    },
+    "https://askus.thehenryford.org/K12/faq/433848": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "1913년 하이랜드파크, 마그네토 이동식 조립라인 서술 확인"
+    },
+    "https://global.toyota/en/company/plant-tours/assembly/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "부품 장착·도어 분리 조립 서술 확인"
+    },
+    "https://global.toyota/en/company/plant-tours/inspection-shipping/": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "출하 전 검사 서술 확인"
+    },
+    "https://pages.nist.gov/circular-economy-manufacturing-models/pce/pce/dgmA34COLON_Prepare_product_design_for_production1195.html": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "생산 공정 정의·생산 시스템 설계·생산 순서 개발의 세 갈래 확인"
+    },
+    "https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir6172.pdf": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "PDF에서 저자·1998년·작업장 수준 공정 계획 명세 확인"
+    },
+    "https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/faumf/how-you-process-item-structure-changes-to-work-definitions.html": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "26D 문서에서 유효 시점에 따른 작업 정의 버전 반영 확인"
+    },
+    "https://www.isa.org/standards/isa-95-series-of-standards": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "Part 3(95.00.03-2013) 활동 모델 문서명 확인"
+    },
+    "https://nvlpubs.nist.gov/nistpubs/ams/NIST.AMS.300-11.pdf": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "PDF에서 AMS 300-11, 2020년, 서로 다른 데이터의 맥락 결합 서술 확인"
+    },
+    "https://learn.ascm.org/sfc/servlet.shepherd/document/download/069R3000006PlDHIA0?operationContext=S1#page=116": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "PDF에서 제18판, MRP 항목(부품표·재고·주생산계획으로 소요 계산) 확인"
+    },
+    "https://learningsystem.ascm.org/wp-content/uploads/2019/11/CPIM_LS_2020_Excerpt-2.pdf#page=4": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "PDF에서 6.2판 2020, 주생산계획·MRP·능력소요계획 연결 확인"
+    },
+    "https://www.nist.gov/publications/recommendations-collecting-curating-and-re-using-manufacturing-data": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "발행 정보와 AMS 300-11 확인"
+    },
+    "https://www.bok.or.kr/portal/main/contents.do?menuNo=200345": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "지급·청산·결제 3단계 설명 확인"
+    },
+    "https://www.bok.or.kr/portal/main/contents.do?menuNo=200347": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "전자 지급수단 이용의 보편화 서술 확인"
+    },
+    "https://www.bis.org/publications/payment-systems-korea.pdf": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "PDF에서 신용카드 도입 1969년 서술 확인"
+    },
+    "https://bccard.com/app/card/ContentsLinkActn.do?pgm_id=ind0771": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "제11조(신용판매대금의 지급)·제12조(지급주기) 조문 확인"
+    },
+    "https://www.bok.or.kr/portal/bbs/P0000600/view.do?depth=200072&menuNo=200072&nttId=10090993&programType=newsData&relate=Y": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "2024년도 보고서 페이지 확인. 본문이 인용한 참고 IV-6은 첨부 PDF 서버가 막혀 대조하지 못함"
+    },
+    "https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir7236.pdf#page=2": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "PDF에서 웨이퍼 가공·프로브·조립·최종 시험 네 단계와 재진입 공정 확인"
+    },
+    "https://www.nist.gov/news-events/news/2022/09/nist-report-outlines-strategic-opportunities-us-semiconductor-manufacturing": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "계측 필요성과 패키징·성능 검증 서술 확인"
+    },
+    "https://nvlpubs.nist.gov/nistpubs/CHIPS/NIST.CHIPS.1400-2.pdf#page=14": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "PDF에서 칩렛 기반 구조 서술 확인"
+    },
+    "https://ref.gs1.org/standards/global-traceability/2.0.0/#page=16": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "PDF에서 2.0판(2017년 8월), CTE·KDE 정의 확인"
+    },
+    "https://csrc.nist.gov/pubs/ir/8536/final": {
+      "ok": true,
+      "date": "2026-12-31",
+      "note": "2026년 9월, 이력 연결·조회와 선택적 공개 원칙 확인"
     }
   }
 }

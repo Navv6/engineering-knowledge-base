@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as core from '../src/core.js';
-import { planRefill, pickByRotation, REFILL } from '../scripts/lib.mjs';
+import { planRefill, pickByRotation, REFILL, LENGTH_CAP, isolatedArticles } from '../scripts/lib.mjs';
 import { detectCycles, protectMath, renderArticleBody, validateAll, loadContent, planDomainNext, validateNews, validateAnswers } from '../scripts/lib.mjs';
 import { sanitizeState } from '../src/store.js';
 import { DOC_ID, docTitles, makeIdHider } from '../scripts/hide-ids.mjs';
@@ -436,4 +436,25 @@ test('개념 목록: 제목·계획 ID가 겹치거나 ID 형식이 틀리면 �
   assert.ok(run({ title_ko: x.title_ko }).some((e) => e.includes('제목이')));
   assert.ok(run({ planned_article: x.planned_article }).some((e) => e.includes('중복')));
   assert.ok(run({ planned_article: 'SE-K8S-001' }).some((e) => e.includes('형식 오류')));
+});
+
+test('새 글 분량 상한: 2027-01-01부터 만든 공학 글은 오류, 도메인 노트는 경고, 기존 글은 그대로', () => {
+  const content = loadContent();
+  const long = '가'.repeat(LENGTH_CAP.max);
+  const run = (id, created) => { const c = structuredClone(content); const a = c.articles.find((x) => x.meta.id === id); a.meta.created_at = created; a.body = a.body.replace(/^## 1\. /m, `${long}\n\n## 1. `); return validateAll(c); };
+  const hit = (list, id) => list.some((e) => e.startsWith(id) && e.includes('상한 9,000자'));
+  assert.ok(hit(run('CS-ALG-001', '2027-01-01').errors, 'CS-ALG-001'));
+  assert.ok(!hit(run('CS-ALG-001', '2026-12-31').errors, 'CS-ALG-001'));
+  const dom = run('IND-ERP-001', '2027-01-01');
+  assert.ok(hit(dom.warnings, 'IND-ERP-001') && !hit(dom.errors, 'IND-ERP-001'));
+});
+
+test('고립된 글: 다른 글에서 언급되지 않으면 경고로 알려 준다', () => {
+  const content = loadContent();
+  const only = content.articles.find((a) => a.meta.id === 'CS-ALG-001');
+  assert.deepEqual(isolatedArticles([only]), ['CS-ALG-001']);
+  const linker = { meta: { id: 'X-1', status: 'published', related_articles: ['CS-ALG-001'] }, body: '' };
+  assert.deepEqual(isolatedArticles([only, linker]), ['X-1']);
+  // 초안에서만 언급되면 여전히 고립
+  assert.deepEqual(isolatedArticles([only, { ...linker, meta: { ...linker.meta, status: 'draft' } }]), ['CS-ALG-001']);
 });

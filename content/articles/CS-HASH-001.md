@@ -17,9 +17,9 @@
   "prerequisites": ["파일 형식과 문자 인코딩(CS-DATA-001)", "트랜잭션과 ACID(DE-DB-002)"],
   "tags": ["해시", "SHA-256", "체크섬", "무결성", "파일 지문", "충돌", "HMAC"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-27",
-  "updated_at": "2026-11-27",
+  "updated_at": "2026-12-31",
   "verified_at": "2026-11-27",
   "sources": [
     { "title": "NIST. FIPS PUB 180-4: Secure Hash Standard (SHS). National Institute of Standards and Technology, 2015", "source_type": "official-doc" },
@@ -369,7 +369,7 @@ $2^{-193}$은 소수점 아래 0이 58개쯤 이어지는 수다. 우연한 충�
 
 - 선행: 파일 형식과 문자 인코딩(CS-DATA-001), 트랜잭션과 ACID(DE-DB-002)
 - 함께 보기: 지수와 로그(MATH-BASE-002)의 $2^n$, 확률, 조건부확률, 확률분포(STAT-PROB-001)의 곱의 법칙, 정보 이론과 엔트로피(MATH-INFO-001)의 비트, 알고리즘과 자료구조(CS-ALG-001)의 해시 테이블, Big-O와 시간·공간복잡도(CS-ALG-002)의 평균 $O(1)$
-- 응용: Git과 버전 관리(SE-GIT-001)의 커밋 해시, 웹 보안 기초(SE-SEC-001)의 비밀번호 저장, 인증과 OAuth(SE-AUTH-001)의 토큰 서명, 캐시와 캐싱 전략(CS-CACHE-001)의 캐시 키, 메시지 큐와 비동기 작업(SE-QUEUE-001)의 멱등한 소비자, 데이터 파이프라인과 ETL(DE-PIPE-001)의 변경 감지
+- 응용: Git과 버전 관리(SE-GIT-001)의 커밋 해시, 웹 보안 기초(SE-SEC-001)의 비밀번호 저장, 인증과 OAuth(SE-AUTH-001)의 토큰 서명, 캐시와 캐싱 전략(CS-CACHE-001)의 캐시 키, 메시지 큐와 비동기 작업(SE-QUEUE-001)의 멱등한 소비자, 데이터 파이프라인과 ETL(DE-PIPE-001)의 변경 감지, 암호화 기초(SEC-CRYPTO-001)의 키 유도와 변조 확인
 - 더 나아가기: 머클 트리(Merkle tree), 전자서명과 공개키 암호, 지역 민감 해시(LSH, 비슷한 것끼리 같은 칸에 모으는 해시), 일관된 해싱(consistent hashing)
 
 ## 14. 참고 자료

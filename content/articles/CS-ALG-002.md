@@ -28,9 +28,9 @@
     "면접 기본"
   ],
   "status": "published",
-  "version": 3,
+  "version": 4,
   "created_at": "2026-11-23",
-  "updated_at": "2026-11-24",
+  "updated_at": "2026-12-31",
   "verified_at": "2026-11-23",
   "sources": [
     {
@@ -355,7 +355,7 @@ $$
 ## 13. 선행·후속 학습
 
 - 선행: 알고리즘과 자료구조란 무엇인가(CS-ALG-001)
-- 후속: B-Tree와 데이터베이스 인덱스(DE-DB-001), RAG 검색 및 평가(AI-RAG-001)의 ANN 부분
+- 후속: 재귀와 분할 정복(CS-ALG-004), B-Tree와 데이터베이스 인덱스(DE-DB-001), RAG 검색 및 평가(AI-RAG-001)의 ANN 부분
 - 더 나아가기: 마스터 정리 증명, 비교 기반 정렬의 $\Omega(n\log n)$ 하한(결정 트리 논증), P와 NP
 
 ## 14. 참고 자료

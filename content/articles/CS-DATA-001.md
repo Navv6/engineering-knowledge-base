@@ -17,9 +17,9 @@
   "prerequisites": [],
   "tags": ["인코딩", "UTF-8", "CSV", "XLSX", "데이터 정규화", "다리 놓기"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-11-26",
-  "updated_at": "2026-11-26",
+  "updated_at": "2026-12-31",
   "verified_at": "2026-11-26",
   "sources": [
     { "title": "The Unicode Consortium. The Unicode Standard (현행 버전)", "source_type": "standard" },
@@ -250,7 +250,7 @@ Preflight의 정규화 모듈이 이 중 어디를 맡았는지는 기재가 없
 ## 13. 선행·후속 학습
 
 - 선행: 없음
-- 함께 보기: 데이터 파이프라인과 ETL(DE-PIPE-001), 데이터 품질 관리(DE-DQ-001), 정규 표현식(CS-REGEX-001), 음성 인식과 평가 지표(AI-ASR-001)의 정규화
+- 함께 보기: 데이터 파이프라인과 ETL(DE-PIPE-001), 데이터 품질 관리(DE-DQ-001), 정규 표현식(CS-REGEX-001), 음성 인식과 평가 지표(AI-ASR-001)의 정규화, Python 3.15: 무엇이 바뀌었나(TREND-PY-001)의 기본 인코딩
 - 더 나아가기: 유니코드 정규화와 한글 자모, 부동소수점 표현(IEEE 754), 열 지향 저장 형식
 
 ## 14. 참고 자료

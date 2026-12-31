@@ -17,9 +17,9 @@
   "prerequisites": ["LLM과 트랜스포머 작동 원리(AI-LLM-001)"],
   "tags": ["LLM", "프롬프트", "JSON 스키마", "구조화 출력", "평가"],
   "status": "published",
-  "version": 2,
+  "version": 3,
   "created_at": "2026-11-25",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-12-31",
   "verified_at": "2026-11-29",
   "sources": [
     { "title": "Brown, T. et al. Language Models are Few-Shot Learners. NeurIPS 2020", "url": "https://arxiv.org/abs/2005.14165", "source_type": "paper" },
@@ -278,7 +278,7 @@ $$
 ## 13. 선행·후속 학습
 
 - 선행: LLM과 트랜스포머 작동 원리(AI-LLM-001)
-- 함께 보기: Context Engineering과 Harness Engineering(AI-NATIVE-001), AI Agent 설계와 상태 관리(AI-AGENT-001), 분류 평가 지표(AI-EVAL-001), 편집 거리와 동적계획법(CS-ALG-003)
+- 함께 보기: Context Engineering과 Harness Engineering(AI-NATIVE-001), AI Agent 설계와 상태 관리(AI-AGENT-001), 분류 평가 지표(AI-EVAL-001), 편집 거리와 동적계획법(CS-ALG-003), 도구 호출과 MCP(AI-TOOL-001)
 - 더 나아가기: 제한 디코딩(문법 기반 생성), 프롬프트 자동 최적화, LLM 평가자 보정
 
 ## 14. 참고 자료

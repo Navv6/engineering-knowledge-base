@@ -17,9 +17,9 @@
   "prerequisites": ["확률, 조건부확률, 확률분포(STAT-PROB-001)"],
   "tags": ["경영과학", "대기행렬", "리틀의 법칙", "이용률", "용량 계획"],
   "status": "published",
-  "version": 2,
+  "version": 3,
   "created_at": "2026-11-28",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-12-31",
   "verified_at": "2026-11-29",
   "sources": [
     { "title": "Little, J. D. C. A Proof for the Queuing Formula: L = λW. Operations Research 9(3), 1961", "source_type": "paper" },
@@ -288,7 +288,7 @@ if (lam >= mu) {
 ## 13. 선행·후속 학습
 
 - 선행: 확률, 조건부확률, 확률분포(STAT-PROB-001)
-- 함께 보기: 메시지 큐와 비동기 작업(SE-QUEUE-001), 로깅·모니터링·관측성(OPS-OBS-001), 프로세스·스레드·동시성(CS-OS-001), 목적함수와 제약조건(OR-OPT-001)
+- 함께 보기: 메시지 큐와 비동기 작업(SE-QUEUE-001), 로깅·모니터링·관측성(OPS-OBS-001), 프로세스·스레드·동시성(CS-OS-001), 목적함수와 제약조건(OR-OPT-001), 생존 분석과 소요 시간(STAT-SURV-001)
 - 더 나아가기: 얼랑 C와 인력 계획, 대기열 네트워크, 시뮬레이션(이산 사건), 마르코프 연쇄(MATH-MARKOV-001)로 본 M/M/1
 
 ## 14. 참고 자료
