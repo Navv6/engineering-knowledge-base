@@ -470,3 +470,18 @@ test('기록 합치기: 글·문항마다 최근 것, 빈 메모는 남은 쪽, 
   assert.deepEqual(m.readLog.map((r) => r.at), [T(12), T(20)]);
   assert.equal(cur.progress['CS-ALG-001'].notes, '', '원본은 바꾸지 않음');
 });
+
+test('배너 제목 줄바꿈: 의미대로 한두 줄, 쌍점 뒤는 부제, 가운뎃점·괄호·조사는 떨어지지 않음', async () => {
+  const { headline, softWrap } = await import('../src/ui/headline.js');
+  const of = (t) => { const h = headline(t); return [h.lines.join('/'), h.sub]; };
+  assert.deepEqual(of('기술 의사결정 기록'), ['기술 의사결정 기록', '']);
+  assert.deepEqual(of('이벤트 기반 설계와 이벤트 소싱'), ['이벤트 기반 설계와/이벤트 소싱', '']);
+  assert.deepEqual(of('자재소요계획(MRP): 부품 수량과 발주일 계산'), ['자재소요계획(MRP)', '부품 수량과 발주일 계산']);
+  assert.deepEqual(of('좌표와 거리(피타고라스)'), ['좌표와 거리(피타고라스)', '']);
+  assert.equal(softWrap('검색·생성'), '검색\u2060·\u200b생성');
+  assert.equal(softWrap('절차(순서)와'), '절차\u2060(순서)\u2060와');
+  for (const { meta } of loadContent().articles) {
+    const h = headline(meta.title);
+    assert.ok(h.lines.length <= 2 && h.em <= 13, `${meta.title}: ${h.lines} (${h.em})`);
+  }
+});

@@ -7,6 +7,7 @@ import { useToday } from '../Bookshelf.jsx';
 import { artHref } from '../components.jsx';
 import { NewsStrip } from '../News.jsx';
 import { AskForm, AskRow, answered } from './Ask.jsx';
+import { headline, softWrap } from '../headline.js';
 import { useAutoplay, PlayToggle } from '../autoplay.jsx';
 
 // 오늘(홈): 오늘 무엇을 읽을지(오늘의 읽기) · 무슨 일이 있었는지(이번 주 소식) · 무엇을 할 수 있는지(질문하기)
@@ -17,13 +18,14 @@ function HeroBook({ x, lane, dateText, active }) {
   const reading = prog(a.id).status === 'reading';
   const [broken, setBroken] = useState(false);
   const art = a.art && !broken;
+  const h = headline(a.title);
   const toc = art ? [] : (a.toc || []).slice(0, 9);
   return <article className="today-book hero-book" data-id={a.id} aria-roledescription="슬라이드" aria-hidden={!active} inert={!active}>
     <div className="hero-copy">
       <p className="hero-eyebrow"><span>{dateText}</span><span aria-hidden="true">|</span><span>{lane} · {KB.disciplines[d].ko} · {a.difficulty}</span></p>
-      <h2 className={`hero-title${a.title.length > 16 ? ' long' : ''}`}><a href={artHref(a.id)}>{a.title}</a></h2>
+      <h2 className="hero-title" style={{ '--em': h.em.toFixed(2) }}><a href={artHref(a.id)}>{h.lines.map((t, i) => <span key={t} className="hero-line">{i ? ' ' : ''}{t}</span>)}{h.sub ? <><span className="sr-only">{h.sep}</span><span className="hero-sub">{softWrap(h.sub)}</span></> : null}</a></h2>
       <p className="hero-en">{a.title_en}</p>
-      <p className="hero-obj">{a.objectives?.[0] || x.reason}</p>
+      <p className="hero-obj">{softWrap(a.objectives?.[0] || x.reason)}</p>
       <div className="hero-actions">
         <a className="hero-cta" href={artHref(a.id)}>{reading ? '이어 읽기' : '읽기 시작'}<span aria-hidden="true">→</span></a>
         <span className="hero-meta">{a.reading_minutes}분 · {x.reason}</span>

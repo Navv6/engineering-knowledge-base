@@ -185,11 +185,19 @@ await check('홈 배너 그림: 글마다 그림이 뜨고, 못 불러오면 목
   await b.page.waitForFunction(loaded, null, { timeout: 5000 });
   const pairs = await b.page.$$eval('.hero-book', (e) => e.map((x) => [x.dataset.id, x.querySelector('.hero-art').getAttribute('src'), x.querySelector('.hero-art').alt, !!x.querySelector('.hero-toc')]));
   assert(pairs.every(([id, src, alt, toc]) => src === `art/${id}.webp` && alt === '' && !toc), `배너와 그림이 어긋남: ${JSON.stringify(pairs)}`);
-  const hit = () => { const h = document.querySelector('.hero-book'); const a = h.querySelector('.hero-art').getBoundingClientRect(); return [...h.querySelectorAll('.hero-title, .hero-obj, .hero-cta')].some((x) => { const r = x.getBoundingClientRect(); return r.right > a.left && r.left < a.right && r.bottom > a.top && r.top < a.bottom; }); };
-  assert(!(await b.page.evaluate(hit)), '넓은 화면에서 그림이 글자를 덮음');
+  // 제목은 의미대로 나눈 한두 줄이고, 어느 줄도 글자 칸을 넘지 않는다. 그림은 글자 쪽이 옅어지게 가려진다
+  const layout = () => [...document.querySelectorAll('.hero-book')].map((h) => {
+    const w = h.querySelector('.hero-copy').getBoundingClientRect().width;
+    const lines = [...h.querySelectorAll('.hero-line')].map((x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect(); });
+    return { n: lines.length, over: lines.some((r) => r.width > w + 1), mask: getComputedStyle(h.querySelector('.hero-art')).maskImage };
+  });
+  const okLayout = (v) => v.every((x) => x.n >= 1 && x.n <= 2 && !x.over && x.mask.includes('gradient'));
+  const wide = await b.page.evaluate(layout);
+  assert(okLayout(wide), `넓은 화면 배너 배치: ${JSON.stringify(wide)}`);
   await b.page.setViewportSize({ width: 390, height: 844 });
   await b.page.waitForFunction(() => document.querySelector('.hero-art').getBoundingClientRect().height < 200);
-  assert(!(await b.page.evaluate(hit)), '휴대폰에서 그림이 글자를 덮음');
+  const narrow = await b.page.evaluate(layout);
+  assert(okLayout(narrow), `휴대폰 배너 배치: ${JSON.stringify(narrow)}`);
   assert(await b.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '휴대폰에서 가로로 넘침');
   assert(b.errors.length === 0, b.errors.join(' | '));
   await b.ctx.close();
