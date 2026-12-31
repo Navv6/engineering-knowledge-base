@@ -17,7 +17,7 @@
   "prerequisites": ["리눅스와 셸 기초(OPS-SHELL-001)", "프로세스·스레드·동시성(CS-OS-001)"],
   "tags": ["배포", "컨테이너", "Docker", "인프라", "재현성"],
   "status": "published",
-  "version": 2,
+  "version": 3,
   "created_at": "2026-12-18",
   "updated_at": "2026-12-31",
   "verified_at": "2026-12-31",
@@ -354,7 +354,7 @@ result(good * deploys);
 
 - 선행: 리눅스와 셸 기초(OPS-SHELL-001), 프로세스·스레드·동시성(CS-OS-001)
 - 함께 보기: 배포와 환경 분리(OPS-DEPLOY-001), 클라우드 컴퓨팅 기초(OPS-CLOUD-001), 운영체제와 메모리 관리(CS-OS-002, OOM), 해시 함수와 무결성(CS-HASH-001, 다이제스트), 네트워크와 HTTP 기초(CS-NET-001, 포트)
-- 후속: 쿠버네티스 기초(OPS-KUBE-001), CI/CD(OPS-CICD-001, 계획), 비밀 관리(SEC-SECRET-001, 계획)
+- 후속: 쿠버네티스 기초(OPS-KUBE-001), CI/CD(OPS-CICD-001, 계획), 비밀 관리(SEC-SECRET-001, 계획), 에이전트 격리와 최소 권한(SEC-AGENT-001)
 - 더 나아가기: 이미지 서명과 공급망 보안(SBOM), rootless 컨테이너, gVisor·Kata Containers 같은 강한 격리 런타임
 
 ## 14. 참고 자료

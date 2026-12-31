@@ -2883,6 +2883,138 @@
       ],
       "planned_article": "AI-QUANT-001",
       "question": "큰 AI 모델을 내 컴퓨터에서 돌릴 수 있을까?"
+    },
+    {
+      "id": "task-spec-done-criteria",
+      "title_ko": "작업 명세와 완료 조건",
+      "title_en": "Task Specification and Done Criteria",
+      "aliases": [
+        "작업 명세",
+        "완료 조건",
+        "인수 기준"
+      ],
+      "discipline": "PE",
+      "tags": [
+        "에이전트",
+        "외주"
+      ],
+      "planned_article": "PE-SPEC-001",
+      "question": "'잘 해 주세요'라고 부탁하면 왜 결과가 매번 다를까?"
+    },
+    {
+      "id": "mcp-server-design",
+      "title_ko": "MCP 서버 설계",
+      "title_en": "Designing MCP Servers",
+      "aliases": [
+        "공통 MCP 서버",
+        "계약 테스트"
+      ],
+      "discipline": "AI",
+      "tags": [
+        "에이전트",
+        "연동"
+      ],
+      "planned_article": "AI-MCP-001",
+      "question": "두 AI가 같은 자료를 보고 일하게 하려면 무엇을 약속해야 할까?"
+    },
+    {
+      "id": "unattended-agent-runs",
+      "title_ko": "AI 에이전트 무인 실행",
+      "title_en": "Unattended Agent Runs",
+      "aliases": [
+        "무인 실행",
+        "AFK",
+        "장시간 에이전트"
+      ],
+      "discipline": "AI",
+      "tags": [
+        "에이전트",
+        "자동화"
+      ],
+      "planned_article": "AI-LOOP-001",
+      "question": "내가 자는 동안 AI가 일하게 하려면 무엇이 필요할까?"
+    },
+    {
+      "id": "agent-isolation-least-privilege",
+      "title_ko": "에이전트 격리와 최소 권한",
+      "title_en": "Agent Isolation and Least Privilege",
+      "aliases": [
+        "에이전트 권한",
+        "에이전트 샌드박스",
+        "피해 반경"
+      ],
+      "discipline": "SEC",
+      "tags": [
+        "에이전트",
+        "보안"
+      ],
+      "planned_article": "SEC-AGENT-001",
+      "question": "AI에게 집 열쇠를 어디까지 맡겨도 될까?"
+    },
+    {
+      "id": "parallel-agent-integration",
+      "title_ko": "여러 에이전트의 병렬 작업과 통합",
+      "title_en": "Parallel Agent Work and Integration",
+      "aliases": [
+        "병렬 에이전트",
+        "워크트리"
+      ],
+      "discipline": "AI",
+      "tags": [
+        "에이전트",
+        "협업"
+      ],
+      "planned_article": "AI-MULTI-001",
+      "question": "AI 셋이 동시에 일하면 세 배 빨라질까?"
+    },
+    {
+      "id": "reproducible-dev-environment",
+      "title_ko": "재현 가능한 개발 환경",
+      "title_en": "Reproducible Development Environments",
+      "aliases": [
+        "잠금 파일",
+        "개발 컨테이너"
+      ],
+      "discipline": "OPS",
+      "tags": [
+        "환경",
+        "재현성"
+      ],
+      "planned_article": "OPS-REPRO-001",
+      "question": "내 컴퓨터에서는 되는데 왜 다른 컴퓨터에서는 안 될까?"
+    },
+    {
+      "id": "freelance-scope-acceptance",
+      "title_ko": "외주의 범위·견적·검수",
+      "title_en": "Scoping, Estimating and Accepting Contract Work",
+      "aliases": [
+        "과업 범위",
+        "외주 견적",
+        "검수 기준"
+      ],
+      "discipline": "PE",
+      "tags": [
+        "외주"
+      ],
+      "planned_article": "PE-SOW-001",
+      "question": "'이것도 해 주시는 줄 알았어요'는 왜 생길까?"
+    },
+    {
+      "id": "handover-maintenance",
+      "title_ko": "납품과 인수인계",
+      "title_en": "Delivery and Handover",
+      "aliases": [
+        "인수인계",
+        "운영 문서",
+        "하자 보수"
+      ],
+      "discipline": "PE",
+      "tags": [
+        "외주",
+        "운영"
+      ],
+      "planned_article": "PE-HAND-001",
+      "question": "만든 사람이 떠나도 프로그램이 계속 돌아가려면?"
     }
   ],
   "relations": [
@@ -4420,6 +4552,106 @@
       "from": "quantization-local-llm",
       "to": "llm-cost-latency",
       "type": "related"
+    },
+    {
+      "from": "requirements-discovery",
+      "to": "task-spec-done-criteria",
+      "type": "prerequisite"
+    },
+    {
+      "from": "software-testing",
+      "to": "task-spec-done-criteria",
+      "type": "prerequisite"
+    },
+    {
+      "from": "tool-use-mcp",
+      "to": "mcp-server-design",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ai-agent-state",
+      "to": "unattended-agent-runs",
+      "type": "prerequisite"
+    },
+    {
+      "from": "task-spec-done-criteria",
+      "to": "unattended-agent-runs",
+      "type": "prerequisite"
+    },
+    {
+      "from": "context-harness-engineering",
+      "to": "unattended-agent-runs",
+      "type": "related"
+    },
+    {
+      "from": "web-security",
+      "to": "agent-isolation-least-privilege",
+      "type": "prerequisite"
+    },
+    {
+      "from": "access-control-rbac",
+      "to": "agent-isolation-least-privilege",
+      "type": "related"
+    },
+    {
+      "from": "secrets-management",
+      "to": "agent-isolation-least-privilege",
+      "type": "related"
+    },
+    {
+      "from": "llm-security-guardrails",
+      "to": "agent-isolation-least-privilege",
+      "type": "related"
+    },
+    {
+      "from": "agent-isolation-least-privilege",
+      "to": "unattended-agent-runs",
+      "type": "related"
+    },
+    {
+      "from": "mcp-server-design",
+      "to": "unattended-agent-runs",
+      "type": "related"
+    },
+    {
+      "from": "unattended-agent-runs",
+      "to": "parallel-agent-integration",
+      "type": "prerequisite"
+    },
+    {
+      "from": "agent-isolation-least-privilege",
+      "to": "parallel-agent-integration",
+      "type": "prerequisite"
+    },
+    {
+      "from": "code-review",
+      "to": "parallel-agent-integration",
+      "type": "related"
+    },
+    {
+      "from": "task-spec-done-criteria",
+      "to": "freelance-scope-acceptance",
+      "type": "prerequisite"
+    },
+    {
+      "from": "poc-scoping",
+      "to": "freelance-scope-acceptance",
+      "type": "prerequisite"
+    },
+    {
+      "from": "freelance-scope-acceptance",
+      "to": "handover-maintenance",
+      "type": "prerequisite"
+    },
+    {
+      "from": "containers-docker",
+      "to": "agent-isolation-least-privilege",
+      "type": "prerequisite"
+    },
+    {
+      "from": "api-integration-patterns",
+      "to": "mcp-server-design",
+      "type": "prerequisite"
     }
   ]
 }

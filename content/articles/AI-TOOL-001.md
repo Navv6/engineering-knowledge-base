@@ -17,9 +17,9 @@
   "prerequisites": ["AI Agent 설계와 상태 관리(AI-AGENT-001)", "REST API 설계(SE-API-001)"],
   "tags": ["LLM", "도구 호출", "MCP", "에이전트", "연동"],
   "status": "published",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-12-24",
-  "updated_at": "2026-12-24",
+  "updated_at": "2026-12-31",
   "verified_at": "2026-12-24",
   "sources": [
     { "title": "Model Context Protocol Specification, 2026-07-28 — Tools", "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools", "source_type": "standard" },
@@ -387,7 +387,7 @@ MCP는 REST API(SE-API-001)를 대체하지 않는다. MCP 서버는 대개 기�
 
 - 선행: AI Agent 설계와 상태 관리(AI-AGENT-001), REST API 설계(SE-API-001)
 - 함께 보기: 프롬프트 설계와 구조화 출력(AI-PROMPT-001), API 연동 패턴(INT-API-001), 인증과 OAuth(SE-AUTH-001), 웹 보안 기초(SE-SEC-001)
-- 후속: Context Engineering과 Harness Engineering(AI-NATIVE-001), LLM 응용 평가와 LLM-as-a-judge(AI-LLMEVAL-001)
+- 후속: MCP 서버 설계: 여러 AI가 함께 쓰는 도구(AI-MCP-001), Context Engineering과 Harness Engineering(AI-NATIVE-001), LLM 응용 평가와 LLM-as-a-judge(AI-LLMEVAL-001)
 
 ## 14. 참고 자료
 

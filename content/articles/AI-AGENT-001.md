@@ -17,7 +17,7 @@
   "prerequisites": ["상태 머신(CS-GEN-001)", "RAG(AI-RAG-001)"],
   "tags": ["LLM", "에이전트", "도구 호출", "워크플로", "상태 관리"],
   "status": "published",
-  "version": 2,
+  "version": 3,
   "created_at": "2026-11-25",
   "updated_at": "2026-12-31",
   "verified_at": "2026-11-25",
@@ -272,7 +272,7 @@ $n = 20$이면 $40000 + 1000 \times 210 = 250000$. 반복을 2배로 늘렸는�
 ## 13. 선행·후속 학습
 
 - 선행: 상태 머신(CS-GEN-001), RAG(AI-RAG-001)
-- 후속: Context Engineering과 Harness Engineering(AI-NATIVE-001), 소프트웨어 테스트와 유지보수(SE-TEST-001), 도구 호출과 MCP(AI-TOOL-001)
+- 후속: Context Engineering과 Harness Engineering(AI-NATIVE-001), 소프트웨어 테스트와 유지보수(SE-TEST-001), 도구 호출과 MCP(AI-TOOL-001), AI 에이전트 무인 실행(AI-LOOP-001)
 - 더 나아가기: 다중 에이전트, 장기 기억, 에이전트 평가 벤치마크
 
 ## 14. 참고 자료

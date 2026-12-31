@@ -17,9 +17,9 @@
   "prerequisites": ["FDE와 솔루션 설계(PE-FDE-001)", "확률, 조건부확률, 확률분포(STAT-PROB-001)"],
   "tags": ["요구사항", "인터뷰", "현장 관찰", "인수 기준", "FDE"],
   "status": "published",
-  "version": 2,
+  "version": 3,
   "created_at": "2026-12-14",
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-31",
   "verified_at": "2026-12-14",
   "sources": [
     { "title": "Wiegers, K., Beatty, J. Software Requirements, 3rd ed. Microsoft Press, 2013", "source_type": "textbook" },
@@ -373,7 +373,7 @@ result(+(100 * (1 - q ** n)).toFixed(1));
 
 - 선행: FDE와 솔루션 설계(PE-FDE-001), 확률, 조건부확률, 확률분포(STAT-PROB-001), 지수와 로그(MATH-BASE-002)
 - 함께 보기: 목적함수와 제약조건(OR-OPT-001), 소프트웨어 테스트와 유지보수(SE-TEST-001), LLM 응용 평가와 LLM-as-a-judge(AI-LLMEVAL-001)
-- 후속: PoC 범위와 성공 기준(PE-POC-001), 기술 의사결정 기록(PE-ADR-001), 현장 도입과 변화 관리(PE-ROLL-001)
+- 후속: 작업 명세와 완료 조건(PE-SPEC-001), PoC 범위와 성공 기준(PE-POC-001), 기술 의사결정 기록(PE-ADR-001), 현장 도입과 변화 관리(PE-ROLL-001)
 
 ## 14. 참고 자료
 
