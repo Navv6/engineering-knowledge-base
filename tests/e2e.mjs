@@ -571,6 +571,31 @@ await check('도메인 노트: 분야별 목록·준비 중 주제, 공학 설�
   assert(!errors.length, errors.join(' | '));
 });
 
+await check('글 끝: 이해했어요 → 기록·다음 글, 취소, 신뢰 표시. 복습할 것이 없는 날의 다섯 문항', async () => {
+  const before = await page.evaluate(() => JSON.stringify(window.__ekb.store.state));
+  await page.evaluate(() => window.__ekb.store.update((s) => { s.progress = {}; s.cards = {}; s.readLog = []; }));
+  await page.goto(`${BASE}#/`); await page.waitForSelector('.home-progress.first');
+  await page.goto(`${BASE}#/a/DE-SQL-001`); await page.waitForSelector('#prose');
+  assert(/출처 \d+곳/.test(await page.textContent('.art-trust')), '신뢰 표시 없음');
+  await page.click('#finish-done');
+  assert(await page.evaluate(() => window.__ekb.store.state.progress['DE-SQL-001'].status) === 'understood', '이해 기록');
+  const nx = await page.evaluate(() => { const xs = window.__ekb.KB.ARTICLES.filter((x) => x.track === 'engineering'); return xs[xs.findIndex((x) => x.id === 'DE-SQL-001') + 1].id; });
+  assert((await page.getAttribute('.finish-next', 'href')) === `#/a/${nx}`, '다음 글 연결');
+  await page.click('.finish .linkish');
+  assert(await page.evaluate(() => window.__ekb.store.state.progress['DE-SQL-001'].status) === 'reading', '기록 취소');
+  await page.goto(`${BASE}#/`); await page.waitForSelector('.hp-week');
+  assert((await page.$$('.hp-week li.on')).length === 1 && (await page.$$('.hp-week li')).length === 7, '최근 7일');
+  await page.goto(`${BASE}#/review`); await page.waitForSelector('#iv-five details');
+  assert((await page.$$('#iv-five details')).length === 5, '다섯 문항');
+  assert(new Set(await page.$$eval('#iv-five .qa-from', (e) => e.map((x) => x.textContent))).size === 5, '문항이 한 글에 몰림');
+  await page.locator('#iv-five summary').first().click();
+  await page.locator('#iv-five .grade button[data-g="good"]').first().click();
+  await page.waitForFunction(() => document.querySelector('.five .row-group-h')?.textContent.includes('1 / 5'));
+  assert((await page.$$('#iv-five details')).length === 5, '채점한 문항이 사라짐');
+  await page.evaluate((b) => window.__ekb.store.update((s) => { Object.assign(s, JSON.parse(b)); }), before);
+  assert(!errors.length, errors.join(' | '));
+});
+
 await check('Interview: 전체 문항 표시, 유형 필터, 답 접힘', async () => {
   await page.goto(`${BASE}#/review/questions`);
   await page.waitForSelector('#iv-list details');
@@ -578,8 +603,13 @@ await check('Interview: 전체 문항 표시, 유형 필터, 답 접힘', async 
   // 접힌 문항 한 줄은 낮아야 한다(펼침 표시·유형·질문이 한 줄 흐름. 예전에 질문이 18px 열로 밀려 958px가 된 적 있음)
   const sumH = await page.$eval('#iv-list details summary', (e) => e.getBoundingClientRect().height);
   assert(sumH < 120, `접힌 문항 높이 ${sumH}px`);
-  assert((await page.$$('#iv-list details')).length === nQ, '문항 수');
+  // 20문항씩 보여 주되 끝까지 이으면 전체가 빠짐없이 나온다
+  assert((await page.$$('#iv-list details')).length === 20, '처음 묶음은 20문항');
+  while (await page.locator('#iv-more').count()) await page.$eval('#iv-more', (b) => b.click());
+  const qids = await page.$$eval('#iv-list details', (els) => els.map((e) => e.dataset.qid));
+  assert(qids.length === nQ && new Set(qids).size === nQ, `문항 수 ${qids.length}/${nQ}`);
   await page.selectOption('#iv-type', 'applied');
+  while (await page.locator('#iv-more').count()) await page.$eval('#iv-more', (b) => b.click());
   const n = (await page.$$('#iv-list details')).length;
   assert(n > 0 && n < nQ, `필터 ${n}`);
   await page.click('#iv-rand');
@@ -847,7 +877,7 @@ await check('서버 없는 주소(GitHub Pages 등): AI 피드백 불가 안내,
   assert((await b.page.textContent('#explain-setup')).includes('쓸 수 없습니다'), await b.page.textContent('#explain-setup'));
   assert(await b.page.isHidden('#account-link'), '로그인 링크가 보임');
   await b.page.goto(`${BASE}#/me/account`);
-  await b.page.waitForFunction(() => document.getElementById('account-info')?.textContent.includes('로그인 서버가 없습니다'));
+  await b.page.waitForFunction(() => document.getElementById('account-info')?.textContent.includes('로그인 없이 쓰는 상태'));
   const { sw, iw } = await b.page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
   assert(sw <= iw + 1, `scrollWidth ${sw} > ${iw}`);
   assert(b.errors.length === 0, b.errors.join(' | '));

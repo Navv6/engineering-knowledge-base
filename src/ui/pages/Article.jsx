@@ -85,7 +85,7 @@ function Explain({ a }) {
     </div>
     {srv && !usable ? <p className="muted small" id="explain-setup">{srv.login
       ? <>AI 피드백은 로그인한 회원만 쓸 수 있습니다. <a href={loginUrl()} className="login-link">로그인 / 가입</a>(이메일로 받은 일회용 코드로 로그인)</>
-      : '이 주소에서는 AI 피드백을 쓸 수 없습니다. 학습 노트 서버 주소에서 로그인하면 쓸 수 있습니다.'}</p> : null}
+      : '지금은 AI 피드백을 쓸 수 없습니다. 쓴 내용은 이 브라우저에 저장됩니다.'}</p> : null}
     {shown ? <div id="explain-out" className="feedback" aria-live="polite">{shown}</div> : null}
   </section>;
 }
@@ -214,11 +214,36 @@ function ArticleTools({ a }) {
   </div>, slot);
 }
 
+/** 글을 다 읽은 자리: 이해했는지 기록하고 다음 글로. 상태는 기존 학습 기록(status)만 바꾼다 */
+function Finish({ a, next }) {
+  const s = useLearning();
+  const st = prog(a.id).status;
+  const qs = quizStats(a.qids || [], s.cards || {});
+  const done = st === 'understood';
+  const set = (v) => setProgress(a.id, { status: v });
+  return <section className={`finish${done ? ' done' : ''}`} aria-labelledby="finish-h">
+    <div className="finish-ask" aria-live="polite">
+      <h2 id="finish-h">{done ? '이해한 글로 기록했습니다' : '이 글을 이해했나요?'}</h2>
+      <p className="muted small">{qs.graded ? `확인 문항 ${qs.total}개 중 ${qs.mastered}개를 맞혔습니다.` : '자기 말로 설명할 수 있으면 이해한 것입니다.'}{st === 'review' ? ' 다시 볼 글로 표시해 두었습니다.' : ''}</p>
+      {done ? <button type="button" className="linkish small" onClick={() => set('reading')}>기록 취소</button>
+        : <div className="finish-act"><button type="button" className="btn" id="finish-done" onClick={() => set('understood')}>이해했어요</button>
+          <button type="button" className="btn ghost" id="finish-again" aria-pressed={st === 'review'} onClick={() => set('review')}>다시 볼게요</button></div>}
+    </div>
+    {next ? <a className="finish-next" href={artHref(next.id)}><small>다음 글</small><b>{next.title}</b><span className="muted small">{next.difficulty} · {next.reading_minutes}분</span><span className="finish-arrow" aria-hidden="true">→</span></a> : null}
+  </section>;
+}
+
+const SOURCE_KO = { official: '공식 자료', 'official-doc': '공식 문서', official_doc: '공식 문서', textbook: '교재', paper: '논문', standard: '표준', lecture: '강의', 'book-web': '온라인 책', article: '글' };
+function Trust({ a }) {
+  const ok = a.sources.filter((x) => x.url && KB.sourceChecks?.[x.url]?.ok).length;
+  return <p className="art-trust small"><a href="#src-h" onClick={(e) => { e.preventDefault(); const h = document.getElementById('src-h'); h?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' }); h?.focus({ preventScroll: true }); }}>출처 {a.sources.length}곳</a>{ok ? <span>링크 확인 {ok}곳</span> : null}<span>내용 확인 {String(a.verified_at || '').replaceAll('-', '.')}</span></p>;
+}
+
 function Sources({ a }) {
   const srcV = KB.sourceChecks || {};
-  return <section className="sources" aria-labelledby="src-h"><h2 id="src-h">참고 자료 및 검증</h2><ol>{a.sources.map((s, i) => {
+  return <section className="sources" aria-labelledby="src-h"><h2 id="src-h" tabIndex={-1}>참고 자료 및 검증</h2><ol>{a.sources.map((s, i) => {
     const chk = s.url ? srcV[s.url] : null;
-    return <li key={i}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a> : s.title} <span className="chip">{s.source_type}</span>{' '}
+    return <li key={i}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a> : s.title} <span className="chip">{SOURCE_KO[s.source_type] || s.source_type}</span>{' '}
       {!s.url ? <span className="pill ghost">서지 정보</span> : chk?.ok ? <span className="pill ok" title={chk.note || ''}>링크 확인 {chk.date}</span> : <span className="pill warn">링크 미확인</span>}</li>;
   })}</ol><p className="muted small">서지 정보는 교재·논문의 출판 정보이며 URL을 만들어 넣지 않았습니다. 링크 확인 표시는 해당 날짜에 페이지가 열리고 제목이 일치함을 확인했다는 뜻입니다.</p></section>;
 }
@@ -322,6 +347,7 @@ export function Article({ id }) {
             <button type="button" className="linkish info-btn" aria-expanded={info} aria-controls="learn-info" onClick={() => setInfo((x) => !x)}>학습 정보<span className="caret" aria-hidden="true" /></button></p>
         </div>
         <div className="art-badges"><ArticleDisc a={a} /><span className="chip">{a.difficulty}</span><PendingPill a={a} /><StatusPill st={prog(id).status} /></div>
+        <Trust a={a} />
         <section className="learn-card" id="learn-info" aria-label="학습 정보" hidden={!info}>
           <div><h2>학습 목표</h2><ul>{a.objectives.map((o, k) => <li key={k}>{o}</li>)}</ul></div>
           <div><h2>선행 지식</h2><ul>{(a.prerequisites || []).map((o, k) => <li key={k}>{o}</li>)}</ul></div>
@@ -334,9 +360,9 @@ export function Article({ id }) {
         : <div className="prose" id="prose" ref={proseRef} data-show-level={level} dangerouslySetInnerHTML={{ __html: html }} />}
       <p className="lvl-more" id="lvl-note">{nextLevel ? <>{LEVEL_KO[level]} 단계는 여기까지입니다. 접어 둔 {hidden}개 절은 <button type="button" className="linkish" onClick={() => setLevel(nextLevel)}>{LEVEL_KO[nextLevel]} 단계로 이어 읽기 →</button></> : '이 글의 모든 절을 읽고 있습니다.'}</p>
 
-      <nav className="pager" aria-label="이전·다음 책">{prev ? <a href={artHref(prev.id)} className="prev"><small>이전 단원</small>{prev.title}</a> : <span />}{next ? <a href={artHref(next.id)} className="next"><small>다음 단원</small>{next.title}</a> : <span />}</nav>
-      <Explain a={a} />
-      <Notes id={id} />
+      <Finish a={a} next={next} />
+      {prev ? <nav className="pager" aria-label="이전 글"><a href={artHref(prev.id)} className="prev"><small>이전 글</small>{prev.title}</a></nav> : null}
+      <div className="my-notes"><Explain a={a} /><Notes id={id} /></div>
       {a.track === 'domain' ? null : <section className="relations" aria-label="관련 개념"><h2>개념 연결</h2><div className="rel-grid"><RelBlock label="선행 개념" list={nb.prerequisites} /><RelBlock label="후속 개념" list={nb.next} /><RelBlock label="응용되는 곳" list={nb.applications} /><RelBlock label="이 개념에 기반" list={nb.appliedFrom} /><RelBlock label="관련 개념" list={nb.related} /></div></section>}
       <ConnectedKnowledge a={a} />
       <Sources a={a} />

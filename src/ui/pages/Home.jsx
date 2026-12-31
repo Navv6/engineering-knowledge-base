@@ -51,6 +51,20 @@ function HeroCarousel({ picks, dateText }) {
   </div>;
 }
 
+/** 내 학습: 최근 7일 읽은 날, 이해한 글, 복습, 이어 읽기. 기록이 없으면 0을 늘어놓지 않고 첫 걸음만 안내한다 */
+function MyWeek({ ymd, done, dueN, reading, active, log }) {
+  const read = new Set(log.map((x) => dateInTZ(new Date(x.at), TZ).ymd));
+  const days = [6, 5, 4, 3, 2, 1, 0].map((k) => { const d = dateInTZ(new Date(Date.parse(`${ymd}T12:00:00+09:00`) - k * 86400000), TZ); return { ...d, on: read.has(d.ymd) }; });
+  const n = days.filter((d) => d.on).length;
+  if (!active && !n) return <p className="home-progress first small"><b>첫 글을 읽어 보세요.</b> 글 끝에서 ‘이해했어요’를 누르면 여기에 학습 기록이 쌓입니다.</p>;
+  return <section className="home-progress" aria-label="내 학습">
+    <div className="hp-week"><span className="hp-k">최근 7일</span><ol aria-label={`최근 7일 중 ${n}일 읽음`}>{days.map((d) => <li key={d.ymd} className={d.on ? 'on' : ''}><i aria-hidden="true" /><span>{DAYS[d.weekday]}</span></li>)}</ol></div>
+    <div><span className="hp-k">이해한 글</span><b>{done}</b><small> / {KB.ARTICLES.length}편</small></div>
+    <div><span className="hp-k">복습</span>{dueN ? <a className="due" href={href('/review')}>오늘 복습 <b>{dueN}</b>문항</a> : <span className="muted">오늘은 없음</span>}</div>
+    {reading ? <a className="resume" href={artHref(reading.id)}><span className="hp-k">이어 읽기</span>{reading.title} →</a> : null}
+  </section>;
+}
+
 export function Home() {
   const s = useLearning();
   const { ymd, weekday } = dateInTZ(new Date(), TZ);
@@ -70,6 +84,7 @@ export function Home() {
       </div>
       <NewsStrip />
     </section>
+    <MyWeek ymd={ymd} done={done} dueN={dueN} reading={reading} active={active} log={s.readLog || []} />
     <section className="ask-home" aria-labelledby="ask-h">
       <div className="ask-lead">
         <h2 id="ask-h">일상에서 궁금했던 것, 물어보세요</h2>
@@ -81,6 +96,5 @@ export function Home() {
         <ol className="rows">{answered().slice(0, 3).map((x) => <AskRow key={x.id} x={x} />)}</ol>
       </div> : null}
     </section>
-    {active ? <p className="home-progress small"><span>이해 완료 <b>{done}</b>편</span>{dueN ? <a className="due" href={href('/review')}>오늘 복습 <b>{dueN}</b>문항</a> : <span>오늘 복습 <b>0</b>문항</span>}{reading ? <a className="resume" href={artHref(reading.id)}>이어 읽기 · {reading.title} →</a> : null}</p> : null}
   </div>;
 }
