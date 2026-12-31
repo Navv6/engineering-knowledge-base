@@ -23,10 +23,12 @@ fs.mkdirSync(path.join(out, 'a'), { recursive: true });
 const hide = makeIdHider(docTitles(content));
 const write = (rel, obj) => fs.writeFileSync(path.join(out, rel), JSON.stringify(obj));
 
+// 홈 배너 그림(tools/article-art로 만든 public/art/<ID>.webp). 없는 글은 배너가 목차를 보여 준다
+const hasArt = (id) => fs.existsSync(path.join(ROOT, 'public', 'art', `${id}.webp`));
 const articles = pub.map(({ meta }) => {
   const r = rendered.get(meta.id);
   write(`a/${meta.id}.json`, { id: meta.id, html: r.html });
-  return { ...meta, toc: r.toc, summaryHtml: r.summaryHtml, summaryText: r.summaryText, qids: r.questions.map((q) => q.qid) };
+  return { ...meta, art: hasArt(meta.id), toc: r.toc, summaryHtml: r.summaryHtml, summaryText: r.summaryText, qids: r.questions.map((q) => q.qid) };
 });
 const questions = pub.flatMap(({ meta }) => rendered.get(meta.id).questions);
 write('index.json', hideIdsDeep({

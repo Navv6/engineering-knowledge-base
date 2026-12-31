@@ -177,6 +177,30 @@ await check('서재에서 책 꺼내기: 목차 제목을 누르면 글이 열�
   await page.evaluate(() => window.__ekb.store.update((s) => { delete s.progress['MATH-CALC-001']; }));
 });
 
+await check('홈 배너 그림: 글마다 그림이 뜨고, 못 불러오면 목차로 바뀌며, 휴대폰에서도 넘치지 않음', async () => {
+  const b = await newPage(browser);
+  const loaded = () => [...document.querySelectorAll('.hero-art')].length === document.querySelectorAll('.hero-book').length && [...document.querySelectorAll('.hero-art')].every((i) => i.complete && i.naturalWidth > 0);
+  await b.page.goto(BASE);
+  await b.page.waitForSelector('.hero-book');
+  await b.page.waitForFunction(loaded, null, { timeout: 5000 });
+  const pairs = await b.page.$$eval('.hero-book', (e) => e.map((x) => [x.dataset.id, x.querySelector('.hero-art').getAttribute('src'), x.querySelector('.hero-art').alt, !!x.querySelector('.hero-toc')]));
+  assert(pairs.every(([id, src, alt, toc]) => src === `art/${id}.webp` && alt === '' && !toc), `배너와 그림이 어긋남: ${JSON.stringify(pairs)}`);
+  const hit = () => { const h = document.querySelector('.hero-book'); const a = h.querySelector('.hero-art').getBoundingClientRect(); return [...h.querySelectorAll('.hero-title, .hero-obj, .hero-cta')].some((x) => { const r = x.getBoundingClientRect(); return r.right > a.left && r.left < a.right && r.bottom > a.top && r.top < a.bottom; }); };
+  assert(!(await b.page.evaluate(hit)), '넓은 화면에서 그림이 글자를 덮음');
+  await b.page.setViewportSize({ width: 390, height: 844 });
+  await b.page.waitForFunction(() => document.querySelector('.hero-art').getBoundingClientRect().height < 200);
+  assert(!(await b.page.evaluate(hit)), '휴대폰에서 그림이 글자를 덮음');
+  assert(await b.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '휴대폰에서 가로로 넘침');
+  assert(b.errors.length === 0, b.errors.join(' | '));
+  await b.ctx.close();
+  const c = await newPage(browser);
+  await c.page.route('**/art/*.webp', (r) => r.fulfill({ status: 404, body: '' }));
+  await c.page.goto(BASE);
+  await c.page.waitForSelector('.hero-toc', { state: 'attached', timeout: 5000 });
+  await c.page.waitForFunction(() => !document.querySelector('.hero-art'));
+  await c.ctx.close();
+});
+
 await check('검색 팔레트(/ 키): 글 검색 → Enter로 열기, Esc로 닫기', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.hero-book');

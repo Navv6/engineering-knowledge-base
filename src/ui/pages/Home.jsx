@@ -10,16 +10,18 @@ import { AskForm, AskRow, answered } from './Ask.jsx';
 import { useAutoplay, PlayToggle } from '../autoplay.jsx';
 
 // 오늘(홈): 오늘 무엇을 읽을지(오늘의 읽기) · 무슨 일이 있었는지(이번 주 소식) · 무엇을 할 수 있는지(질문하기)
-/** 오늘의 책 배너 한 장: 제목·학습 목표·읽기 버튼, 오른쪽에 이 책의 목차 노선 */
+/** 오늘의 책 배너 한 장: 제목·학습 목표·읽기 버튼, 오른쪽에 이 글의 그림(없거나 못 불러오면 목차 노선) */
 function HeroBook({ x, lane, dateText, active }) {
   const a = x.article;
   const d = KB.CON[a.concept].discipline;
   const reading = prog(a.id).status === 'reading';
-  const toc = (a.toc || []).slice(0, 9);
+  const [broken, setBroken] = useState(false);
+  const art = a.art && !broken;
+  const toc = art ? [] : (a.toc || []).slice(0, 9);
   return <article className="today-book hero-book" data-id={a.id} aria-roledescription="슬라이드" aria-hidden={!active} inert={!active}>
     <div className="hero-copy">
       <p className="hero-eyebrow"><span>{dateText}</span><span aria-hidden="true">|</span><span>{lane} · {KB.disciplines[d].ko} · {a.difficulty}</span></p>
-      <h2 className="hero-title"><a href={artHref(a.id)}>{a.title}</a></h2>
+      <h2 className={`hero-title${a.title.length > 16 ? ' long' : ''}`}><a href={artHref(a.id)}>{a.title}</a></h2>
       <p className="hero-en">{a.title_en}</p>
       <p className="hero-obj">{a.objectives?.[0] || x.reason}</p>
       <div className="hero-actions">
@@ -27,6 +29,7 @@ function HeroBook({ x, lane, dateText, active }) {
         <span className="hero-meta">{a.reading_minutes}분 · {x.reason}</span>
       </div>
     </div>
+    {art ? <img className="hero-art" src={`art/${a.id}.webp`} alt="" decoding="async" onError={() => setBroken(true)} /> : null}
     {toc.length ? <ol className="hero-toc" aria-hidden="true">{toc.map((s) => <li key={s.id}><b>{String(s.num).padStart(2, '0')}</b>{s.text.replace(/\s*\(.*?\)\s*$/, '')}</li>)}</ol> : null}
   </article>;
 }
@@ -80,7 +83,7 @@ export function Home() {
       <div className="hero-col">
         <h1 id="today-h" className="sr-only">오늘의 읽기</h1>
         {picks.length ? <HeroCarousel picks={picks} dateText={`${ymd.slice(5).replace('-', '.')} (${DAYS[weekday]}) 오늘의 읽기`} />
-          : <div className="hero-book hero-empty"><div className="hero-copy"><p className="hero-eyebrow"><span>오늘의 읽기</span></p><h2 className="hero-title">서재의 책을 모두 이해했습니다</h2><p className="hero-obj">새 책이 꽂히면 여기에 나타납니다.</p></div></div>}
+          : <div className="hero-book hero-empty"><div className="hero-copy"><p className="hero-eyebrow"><span>오늘의 읽기</span></p><h2 className={`hero-title${a.title.length > 16 ? ' long' : ''}`}>서재의 책을 모두 이해했습니다</h2><p className="hero-obj">새 책이 꽂히면 여기에 나타납니다.</p></div></div>}
       </div>
       <NewsStrip />
     </section>
