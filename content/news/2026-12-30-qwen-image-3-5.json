@@ -1,0 +1,79 @@
+{
+  "id": "2026-12-30-qwen-image-3-5",
+  "date": "2026-12-30",
+  "published_at": "2027-01-01",
+  "field": "ai",
+  "title": "알리바바, 이미지 모델 Qwen-Image-3.5 공개",
+  "lede": "글로 그림을 만들고 고치는 모델이다. 알리바바는 같은 그림을 100번 넘게 고쳐도 손대지 않은 부분이 유지된다고 주장한다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "여러 번 고쳐도 덜 망가지게",
+      "points": [
+        "글로 만들기, 그림 고치기, 대화하며 이어 고치기를 한 모델에서 지원",
+        "참고 그림을 한 번에 10장까지 받아 하나로 합침",
+        "배경이 투명한 그림을 바로 만들어 배경 지우기 단계가 필요 없음",
+        "알리바바 클라우드를 통해 이용"
+      ]
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        {
+          "value": "100회 이상",
+          "label": "이어서 고쳐도 일관성이 유지된다고 밝힌 횟수"
+        },
+        {
+          "value": "10장",
+          "label": "한 번에 넣을 수 있는 참고 그림"
+        }
+      ],
+      "foot": "편집 횟수는 알리바바 주장, 독립 검증 전"
+    },
+    {
+      "label": "주의할 점",
+      "title": "내려받아 쓸 수는 없다",
+      "caution": true,
+      "points": [
+        "공개 시점에 모델 가중치는 나오지 않았다. 서비스에 그림을 보내서 써야 한다",
+        "회사가 고른 시연은 잘된 예일 수 있다. 쓰려는 그림으로 직접 여러 번 고쳐 본다",
+        "고객 사진이나 사내 자료는 외부로 보내도 되는지 먼저 확인한다"
+      ]
+    }
+  ],
+  "related_articles": [
+    "AI-NN-001",
+    "AI-EVAL-001"
+  ],
+  "sources": [
+    {
+      "publisher": "Qwen(X)",
+      "title": "Today we are releasing Qwen-Image-3.5, a new image generation and editing model!",
+      "url": "https://x.com/Alibaba_Qwen/status/2138184689110405281",
+      "official": true
+    },
+    {
+      "publisher": "MarkTechPost",
+      "title": "Alibaba Qwen Releases Qwen-Image-3.5 for 100+ Round Image Editing",
+      "url": "https://www.marktechpost.com/2026/12/30/alibaba-qwen-image-3-5-image-editing-model/",
+      "date": "2026-12-30"
+    },
+    {
+      "publisher": "The Decoder",
+      "title": "Alibaba says Qwen-Image-3.5 can preserve image details through hundreds of edits",
+      "url": "https://the-decoder.com/alibaba-says-qwen-image-3-5-can-preserve-image-details-through-hundreds-of-edits/"
+    },
+    {
+      "publisher": "OODAloop",
+      "title": "Alibaba Releases Qwen-Image-3.5 With Native Transparency and 100-Round Editing",
+      "url": "https://oodaloop.com/briefs/technology/alibaba-releases-qwen-image-3-5-with-native-transparency-and-100-round-editing/"
+    },
+    {
+      "publisher": "電腦王阿達(영문판)",
+      "title": "Alibaba releases Qwen-Image-3.5: stays consistent across 100 rounds of editing and accepts 10 reference images at once, but no weights released this time",
+      "url": "https://en.kocpc.com.tw/archives/30143"
+    }
+  ],
+  "checked_at": "2027-01-01",
+  "check_note": "기사와 공식 게시물 본문은 네트워크 제한으로 열지 못해 웹 검색 결과를 대조했다. 공개일, 100회 이상 편집 주장, 참고 그림 10장, 투명 배경, 가중치 미공개는 여러 매체의 제목이나 검색 요약에서 일치했다. 한 곳에서만 보인 순위와, 어느 매체의 수치인지 확인하지 못한 가격은 뺐다. 주의할 점의 둘째·셋째 줄은 일반 권고다."
+}

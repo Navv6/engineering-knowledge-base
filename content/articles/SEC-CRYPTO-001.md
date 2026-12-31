@@ -17,9 +17,9 @@
   "prerequisites": ["해시 함수와 무결성(CS-HASH-001)"],
   "tags": ["암호화", "대칭키", "공개키", "AES-GCM", "RSA", "저장 시 암호화", "키 관리"],
   "status": "published",
-  "version": 2,
+  "version": 3,
   "created_at": "2026-12-25",
-  "updated_at": "2026-12-27",
+  "updated_at": "2027-01-01",
   "verified_at": "2026-12-25",
   "sources": [
     { "title": "NIST. FIPS 197: Advanced Encryption Standard (AES). National Institute of Standards and Technology, 2001(2023년 갱신)", "source_type": "official-doc" },
@@ -394,7 +394,7 @@ result(c);
 
 - 선행: 해시 함수와 무결성(CS-HASH-001)
 - 함께 보기: 지수와 로그(MATH-BASE-002)의 $2^n$, 웹 보안 기초(SE-SEC-001)의 비밀번호 저장, 인증과 OAuth(SE-AUTH-001)의 토큰 서명, 네트워크와 HTTP(CS-NET-001)
-- 후속: TLS와 인증서(OPS-TLS-001), 비밀 관리(SEC-SECRET-001), 권한 모델(SEC-AC-001), 개인정보보호와 데이터 거버넌스(SEC-PRIV-001). 모두 준비 중인 주제다.
+- 후속: TLS와 인증서(OPS-TLS-001), 비밀 관리(SEC-SECRET-001), 권한 모델(SEC-AC-001), 개인정보보호와 데이터 거버넌스(SEC-PRIV-001). 비밀 관리를 뺀 나머지는 준비 중인 주제다.
 
 ## 14. 참고 자료
 

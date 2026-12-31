@@ -17,9 +17,9 @@
   "prerequisites": ["웹 보안 기초(SE-SEC-001)", "REST API 설계(SE-API-001)"],
   "tags": ["보안", "인증", "OAuth", "JWT", "SSO"],
   "status": "published",
-  "version": 2,
+  "version": 3,
   "created_at": "2026-11-26",
-  "updated_at": "2026-11-29",
+  "updated_at": "2027-01-01",
   "verified_at": "2026-11-29",
   "sources": [
     { "title": "IETF RFC 6749. The OAuth 2.0 Authorization Framework. 2012", "source_type": "standard" },
@@ -253,7 +253,7 @@ OAuth 흐름은 사용자·앱·인가 서버·자원 서버 네 개의 세로�
 ## 13. 선행·후속 학습
 
 - 선행: 웹 보안 기초(SE-SEC-001), REST API 설계(SE-API-001)
-- 함께 보기: 네트워크와 HTTP 기초(CS-NET-001), AI Agent 설계와 상태 관리(AI-AGENT-001), 배포와 환경 분리(OPS-DEPLOY-001)의 비밀 관리
+- 함께 보기: 네트워크와 HTTP 기초(CS-NET-001), AI Agent 설계와 상태 관리(AI-AGENT-001), 배포와 환경 분리(OPS-DEPLOY-001), 비밀 관리(SEC-SECRET-001)
 - 더 나아가기: SAML, 역할 기반·속성 기반 접근 제어(RBAC, ABAC), 제로 트러스트, 패스키
 
 ## 14. 참고 자료
