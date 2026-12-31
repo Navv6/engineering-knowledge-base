@@ -63,6 +63,25 @@ export function sanitizeState(raw) {
   return s;
 }
 
+const later = (a, b) => String(a || '') > String(b || '');
+/** 두 기록을 합친다(파일에서 불러오기). 글·문항마다 더 최근 것을 고르고, 글로 쓴 것은 한쪽이 비었으면 남은 쪽을 살린다. 설정은 지금 것을 지킨다 */
+export function mergeStates(cur, incoming) {
+  const a = sanitizeState(cur), b = sanitizeState(incoming);
+  const at = (p) => [p.updated_at, p.last_read_at].filter(Boolean).sort().pop() || '';
+  for (const [id, p] of Object.entries(b.progress)) {
+    const mine = a.progress[id];
+    if (!mine) { a.progress[id] = p; continue; }
+    const [win, lose] = later(at(p), at(mine)) ? [p, mine] : [mine, p];
+    a.progress[id] = { ...win, notes: win.notes || lose.notes, explanation: win.explanation || lose.explanation, feedback: win.feedback || lose.feedback, bookmarked: win.bookmarked || lose.bookmarked };
+  }
+  for (const [q, c] of Object.entries(b.cards)) if (!a.cards[q] || later(c.graded_at, a.cards[q].graded_at)) a.cards[q] = c;
+  const seen = new Set();
+  a.readLog = [...a.readLog, ...b.readLog].filter((r) => { const k = `${r.id}|${r.at}`; if (seen.has(k)) return false; seen.add(k); return true; }).sort((x, y) => String(x.at).localeCompare(String(y.at))).slice(-300);
+  if (!a.evidence.length) a.evidence = b.evidence;
+  a.manualPriority = { ...b.manualPriority, ...a.manualPriority };
+  return a;
+}
+
 function lsGet() { try { const t = localStorage.getItem(LS_KEY); return t ? JSON.parse(t) : null; } catch { return null; } }
 function lsSet(v) { try { localStorage.setItem(LS_KEY, JSON.stringify(v)); return true; } catch { return false; } }
 

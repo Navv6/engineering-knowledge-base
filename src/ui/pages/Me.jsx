@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { loginUrl, logoutUrl } from '../../server.js';
 import { LEVEL_KO } from '../data.js';
+import { mergeStates } from '../../store.js';
 import { store, useLearning, useServer } from '../store-hook.js';
 import { usePrefs, setPrefs, resetPrefs, FONT_ROLES, SIZES, LEADINGS, THEMES } from '../prefs.js';
 import { PageHead, Seg } from '../components.jsx';
@@ -63,10 +64,45 @@ function Account() {
   </section>;
 }
 
+/** 학습 기록 보관: 파일로 저장하고, 다른 브라우저나 기록을 지운 뒤에 불러와 합친다. 파일은 이 기기 안에서만 다룬다 */
+function Records() {
+  const s = useLearning();
+  const [msg, setMsg] = useState('');
+  const n = Object.values(s.progress).filter((p) => p.last_read_at || p.status !== 'unread').length;
+  const written = Object.values(s.progress).filter((p) => p.notes || p.explanation).length;
+  const save = () => {
+    const day = new Date().toLocaleDateString('sv-SE');
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'curio', v: 1, exported_at: new Date().toISOString(), state: store.state }, null, 1)], { type: 'application/json' }));
+    const el = Object.assign(document.createElement('a'), { href: url, download: `curio-record-${day}.json` });
+    el.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setMsg('파일로 저장했습니다. 메모가 들어 있으니 안전한 곳에 두세요.');
+  };
+  const load = async (e) => {
+    const f = e.target.files?.[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      if (f.size > 5_000_000) throw new Error('size');
+      const d = JSON.parse(await f.text());
+      if (d?.app !== 'curio' || !d.state || typeof d.state.progress !== 'object') throw new Error('format');
+      const before = Object.keys(store.state.progress).length;
+      store.replace(mergeStates(store.state, d.state));
+      const added = Object.keys(store.state.progress).length - before;
+      setMsg(`불러와 합쳤습니다. 새로 더한 글 기록 ${added}편, 겹치는 글은 더 최근 기록을 남겼습니다.`);
+    } catch { setMsg('Curio 학습 기록 파일이 아니어서 불러오지 않았습니다. 지금 기록은 그대로입니다.'); }
+  };
+  return <section className="prefs panel" id="prefs-rec" aria-labelledby="rec-h"><h2 id="rec-h">학습 기록 보관</h2>
+    <p className="small">읽은 글 {n}편, 문항 {Object.keys(s.cards || {}).length}개, 노트를 쓴 글 {written}편. 파일로 저장해 두면 브라우저 데이터를 지워도 되살릴 수 있습니다.</p>
+    <div className="rec-act"><button type="button" className="btn" id="rec-save" onClick={save}>파일로 저장</button>
+      <label className="btn ghost">파일에서 불러오기<input type="file" id="rec-load" className="sr-only" accept="application/json,.json" onChange={load} /></label></div>
+    <p className="muted small" id="rec-msg" role="status">{msg}</p>
+  </section>;
+}
+
 export function Me() {
   return <div className="me-page">
     <PageHead title="설정" />
     <Account />
+    <Records />
     <Daily />
     <Display />
   </div>;

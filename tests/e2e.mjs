@@ -139,11 +139,11 @@ await check('첫 화면(오늘): 오늘의 읽기 두 권, 질문하기·최근 
   await shot(page, '01b-library-wall');
 });
 
-for (const [hash, h1, nav] of [['/library', '서재', 'library'], ['/library/foundations', '서재', 'library'], ['/map', '지도', 'map'], ['/map/concepts', '지도', 'map'], ['/field/ACC', '회계·재무 노선', 'map'], ['/review', '복습', 'review'], ['/ask', '질문 게시판', 'ask'], ['/me', '설정', 'me'], ['/me/settings', '설정', 'me']]) {
+for (const [hash, h1, nav] of [['/library', '서재', 'library'], ['/library/foundations', '서재', 'library'], ['/map', '서재', 'library'], ['/map/concepts', '서재', 'library'], ['/field/ACC', '회계·재무 노선', 'library'], ['/review', '복습', 'review'], ['/ask', '질문 게시판', 'ask'], ['/me', '설정', 'me'], ['/me/settings', '설정', 'me']]) {
   await check(`화면 이동 #${hash}`, async () => {
     await page.goto(`${BASE}#${hash}`);
     await page.waitForSelector(`main h1:has-text("${h1}")`);
-    const navHref = { library: '#/library', map: '#/map', review: '#/review', ask: '#/ask', me: '#/me' }[nav];
+    const navHref = { library: '#/library', review: '#/review', ask: '#/ask', me: '#/me' }[nav];
     assert((await page.getAttribute(`.nav a[href="${navHref}"]`, 'aria-current')) === 'page', '현재 메뉴 표시 누락');
   });
 }
@@ -467,7 +467,7 @@ await check('기술 동향 삭제: 탭·글·검색 결과 없음, 옛 주소는
   assert(!left.arts && !left.idx, `남은 데이터 ${JSON.stringify(left)}`);
   // 탭의 편수 합 = 전체
   const n = await page.$$eval('[aria-label="서재 구역"] a', (els) => els.map((e) => Number(e.textContent.match(/(\d+)\s*$/)?.[1])));
-  assert(n.length === 4 && n[0] === n[1] + n[2] + n[3], `탭 편수 ${n.join(',')}`);
+  assert(n.length === 5 && n[0] === n[1] + n[2] + n[3], `탭 편수 ${n.join(',')}`);
   // 예전 탭 주소는 서재로, 삭제한 글 주소는 안내로(지난 학습 기록이 있어도 화면이 깨지지 않음)
   await page.goto(`${BASE}#trends`); await page.waitForFunction(() => location.hash === '#/library');
   await page.goto(`${BASE}#/library/trends`); await page.waitForSelector('#lib-results .card');
@@ -592,6 +592,38 @@ await check('글 끝: 이해했어요 → 기록·다음 글, 취소, 신뢰 표
   await page.locator('#iv-five .grade button[data-g="good"]').first().click();
   await page.waitForFunction(() => document.querySelector('.five .row-group-h')?.textContent.includes('1 / 5'));
   assert((await page.$$('#iv-five details')).length === 5, '채점한 문항이 사라짐');
+  await page.evaluate((b) => window.__ekb.store.update((s) => { Object.assign(s, JSON.parse(b)); }), before);
+  assert(!errors.length, errors.join(' | '));
+});
+
+await check('휴대폰: 지금 보는 서재 탭이 화면 안에 보이고, 서재에서 모든 분야 노선으로 갈 수 있음', async () => {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}#/map/concepts`); await page.waitForSelector('.ex-list');
+  const r = await page.evaluate(() => { const b = document.querySelector('.tabs [aria-current="page"]').getBoundingClientRect(); return [b.left, b.right, innerWidth]; });
+  assert(r[0] >= 0 && r[1] <= r[2], `탭이 화면 밖: ${r}`);
+  await page.setViewportSize(size);
+  await page.goto(`${BASE}#/library`); await page.waitForSelector('.library');
+  const ds = await page.evaluate(() => { const K = window.__ekb.KB; return K.DISC_ORDER.filter((d) => K.concepts.some((c) => c.discipline === d)); });
+  assert(ds.length >= 15, `분야 ${ds.length}개`);
+  for (const d of ds) { await openDisc(page, d); await page.waitForSelector(`.shelf-index[data-shelf="${d}"] a[href="#/field/${d}"]`, { timeout: 3000 }); }
+});
+
+await check('학습 기록 보관: 파일로 저장 → 기록을 지운 뒤 불러와 되살림, 다른 파일은 거절', async () => {
+  const before = await page.evaluate(() => JSON.stringify(window.__ekb.store.state));
+  await page.evaluate(() => window.__ekb.store.update((s) => { s.progress['CS-ALG-002'] = { status: 'understood', bookmarked: true, notes: '되살릴 메모', explanation: '되살릴 설명', last_read_at: '2026-12-01T00:00:00.000Z', updated_at: '2026-12-01T00:00:00.000Z' }; }));
+  await page.goto(`${BASE}#/me`); await page.waitForSelector('#rec-save');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#rec-save')]);
+  const file = await dl.path();
+  assert(/^curio-record-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+  await page.evaluate(() => window.__ekb.store.update((s) => { s.progress = {}; s.cards = {}; }));
+  await page.setInputFiles('#rec-load', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
+  await page.waitForFunction(() => document.getElementById('rec-msg').textContent.includes('불러오지 않았습니다'));
+  assert(await page.evaluate(() => Object.keys(window.__ekb.store.state.progress).length) === 0, '잘못된 파일이 기록을 바꿈');
+  await page.setInputFiles('#rec-load', { name: 'r.json', mimeType: 'application/json', buffer: fs.readFileSync(file) });
+  await page.waitForFunction(() => document.getElementById('rec-msg').textContent.includes('합쳤습니다'));
+  const p = await page.evaluate(() => window.__ekb.store.state.progress['CS-ALG-002']);
+  assert(p.notes === '되살릴 메모' && p.explanation === '되살릴 설명' && p.status === 'understood', JSON.stringify(p));
   await page.evaluate((b) => window.__ekb.store.update((s) => { Object.assign(s, JSON.parse(b)); }), before);
   assert(!errors.length, errors.join(' | '));
 });

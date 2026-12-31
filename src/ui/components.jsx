@@ -1,4 +1,5 @@
 // 여러 화면이 함께 쓰는 작은 조각
+import { useEffect, useRef } from 'react';
 import { STATUS } from '../core.js';
 import { DISCIPLINE_COLOR } from '../viz.js';
 import { KB, STAGE_KO, notePlacement } from './data.js';
@@ -42,7 +43,13 @@ export function Snippet({ text, query }) {
 
 /** 탭(링크 기반: 주소가 바뀌므로 뒤로 가기·공유가 된다) */
 export function Tabs({ items, current, label }) {
-  return <nav className="tabs" aria-label={label}>
+  const ref = useRef(null);
+  // 좁은 화면에서 지금 탭이 옆으로 밀려 안 보이지 않게, 탭 줄만 옆으로 옮긴다
+  useEffect(() => {
+    const nav = ref.current, on = nav?.querySelector('[aria-current="page"]');
+    if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+  }, [current]);
+  return <nav ref={ref} className="tabs" aria-label={label}>
     {items.map(([key, text, to, count]) => (
       <a key={key} href={href(to)} className="tab" aria-current={current === key ? 'page' : undefined}>{text}{count != null ? <span className="count mono">{count}</span> : null}</a>
     ))}

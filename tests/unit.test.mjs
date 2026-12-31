@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as core from '../src/core.js';
 import { planRefill, pickByRotation, REFILL, LENGTH_CAP, isolatedArticles } from '../scripts/lib.mjs';
 import { detectCycles, protectMath, renderArticleBody, validateAll, loadContent, planDomainNext, validateNews, validateAnswers } from '../scripts/lib.mjs';
-import { sanitizeState } from '../src/store.js';
+import { sanitizeState, mergeStates } from '../src/store.js';
 import { DOC_ID, docTitles, makeIdHider } from '../scripts/hide-ids.mjs';
 
 test('IR 지표: 설명집 6장 예제 값과 일치', () => {
@@ -457,4 +457,16 @@ test('고립된 글: 다른 글에서 언급되지 않으면 경고로 알려 �
   assert.deepEqual(isolatedArticles([only, linker]), ['X-1']);
   // 초안에서만 언급되면 여전히 고립
   assert.deepEqual(isolatedArticles([only, { ...linker, meta: { ...linker.meta, status: 'draft' } }]), ['CS-ALG-001']);
+});
+
+test('기록 합치기: 글·문항마다 최근 것, 빈 메모는 남은 쪽, 설정은 지금 것, 읽기 기록 중복 없음', () => {
+  const T = (d) => `2026-12-${d}T00:00:00.000Z`;
+  const cur = { progress: { 'CS-ALG-001': { status: 'understood', notes: '', updated_at: T(20) }, 'CS-ALG-002': { status: 'reading', notes: '예전', updated_at: T(10) } }, settings: { reading_level: 3 }, readLog: [{ id: 'CS-ALG-001', at: T(20) }] };
+  const inc = { progress: { 'CS-ALG-001': { status: 'unread', notes: '살릴 메모', updated_at: T(11) }, 'CS-ALG-002': { status: 'understood', notes: '최근', updated_at: T(15) }, 'DE-DB-001': { status: 'review', updated_at: T(12) } }, settings: { reading_level: 1 }, readLog: [{ id: 'DE-DB-001', at: T(12) }, { id: 'CS-ALG-001', at: T(20) }] };
+  const m = mergeStates(cur, inc);
+  assert.equal(m.progress['CS-ALG-001'].status, 'understood'); assert.equal(m.progress['CS-ALG-001'].notes, '살릴 메모');
+  assert.equal(m.progress['CS-ALG-002'].notes, '최근'); assert.equal(m.progress['DE-DB-001'].status, 'review');
+  assert.equal(m.settings.reading_level, 3);
+  assert.deepEqual(m.readLog.map((r) => r.at), [T(12), T(20)]);
+  assert.equal(cur.progress['CS-ALG-001'].notes, '', '원본은 바꾸지 않음');
 });

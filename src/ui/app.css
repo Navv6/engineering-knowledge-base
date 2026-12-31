@@ -56,7 +56,7 @@ main:focus, main:focus-visible { outline: none; }
   .search-btn { min-width: 0; width: 40px; height: 40px; justify-content: center; padding: 0; }
   .search-btn .search-label, .search-btn kbd { display: none; }
   .account-link { display: none; }
-  .tabbar { display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; inset: auto 0 0 0; z-index: 30; background: var(--surface-base); border-top: 1px solid var(--border-subtle); padding: 4px max(6px, env(safe-area-inset-left, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-right, 0px)); }
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0 0; z-index: 30; background: var(--surface-base); border-top: 1px solid var(--border-subtle); padding: 4px max(6px, env(safe-area-inset-left, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-right, 0px)); }
   .tabbar a { display: grid; justify-items: center; gap: 1px; padding: 6px 0 4px; min-height: 48px; color: var(--text-secondary); text-decoration: none; font-size: var(--fs-xs); font-weight: 600; border-radius: var(--radius-md); }
   .tabbar a[aria-current="page"] { color: var(--accent-primary); }
   main { padding-block: 18px 40px; }
@@ -425,11 +425,6 @@ details.qa > :not(summary) { font-family: var(--font-body); }
 .domain-field h2 small a { font-weight: 500; }
 
 /* ---------- 지도 ---------- */
-.atlas-group h2 { font-size: var(--fs-md); }
-.atlas-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
-.atlas-tile { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--surface-raised); border: 1px solid var(--border-subtle); border-left: 4px solid var(--dc); border-radius: var(--radius-md); color: var(--text-primary); text-decoration: none; transition: box-shadow .15s, transform .15s; }
-.atlas-tile:hover { border-color: var(--text-secondary); border-left-color: var(--dc); }
-.atlas-text { display: grid; line-height: 1.35; min-width: 0; }
 .ring { flex: none; }
 .ex-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); }
 .ex-detail { top: calc(var(--topbar-h) + 12px); max-height: calc(100vh - var(--topbar-h) - 24px); border-radius: var(--radius-md); }
@@ -667,10 +662,6 @@ details.qa > :not(summary) { font-family: var(--font-body); }
 .review-item summary::after { content: "+"; color: var(--text-secondary); font-weight: 400; }
 .review-item[open] summary::after { content: "−"; }
 /* 지도 분야: 상자 대신 선 행 */
-.atlas-grid { gap: 0 32px; }
-.atlas-tile { background: none; border: 0; border-bottom: 1px solid var(--border-subtle); border-radius: 0; padding: 14px 4px; }
-.atlas-tile:hover { background: color-mix(in srgb, var(--surface-sunken) 60%, transparent); border-color: var(--border-subtle); }
-.atlas-group h2 { padding-bottom: 8px; border-bottom: 1px solid var(--border-strong); }
 /* 나: 패널 상자 대신 위쪽 선 */
 
 /* 좁은 화면에서 파일 선택이 화면 밖으로 밀리지 않게 */
@@ -745,3 +736,8 @@ details.qa > :not(summary) { font-family: var(--font-body); }
 .qa-from { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: 400; color: var(--text-secondary); }
 .more-row { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
 .five { margin-top: 28px; }
+
+/* 학습 기록 보관(설정) */
+.rec-act { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.rec-act .btn { cursor: pointer; }
+.rec-act label:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

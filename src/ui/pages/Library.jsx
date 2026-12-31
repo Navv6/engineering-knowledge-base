@@ -212,17 +212,22 @@ export function Ladder({ d }) {
   })}</>;
 }
 
-export function Library({ tab, query }) {
-  const t = TABS.find(([k]) => k === tab) ? tab : '';
+/** 서재 탭: 목록 네 개와 개념 지도. 지도 화면(pages/Map.jsx)도 같은 탭을 쓴다 */
+export function LibraryTabs({ current }) {
   const counts = { '': KB.ARTICLES.length, foundations: 0, engineering: 0, domain: 0 };
   for (const a of KB.ARTICLES) counts[a.track]++;
+  return <Tabs label="서재 구역" current={current} items={[...TABS.map(([k, text, to]) => [k, text, to, counts[k]]), ['concepts', '개념 지도', '/map/concepts']]} />;
+}
+
+export function Library({ tab, query }) {
+  const t = TABS.find(([k]) => k === tab) ? tab : '';
   const LEDE = {
     '': '',
     foundations: '모든 분야의 바탕이 되는 기초 학문입니다. 먼저 알아야 할 개념이 적은 것부터 단계별로 놓았고, 같은 단계 안에서는 어느 것부터 읽어도 됩니다.',
     engineering: '실제 시스템을 만들고 운영할 때 쓰는 기술입니다. 기초 학문과 같이 먼저 알아야 할 개념이 적은 것부터 단계별로 놓았습니다.',
     domain: '크로스도메인은 현장(업종)별 서가로, 회계·경제·경영·의료 같은 학습 분야는 입문 → 자격 수준 → 전문가 수준 사다리로 정리합니다.',
   };
-  const tabs = <Tabs label="서재 구역" current={t} items={TABS.map(([k, text, to]) => [k, text, to, counts[k]])} />;
+  const tabs = <LibraryTabs current={t} />;
   return <div className="library">
     <Finder key={t} track={t} initialQ={query.get('q')} initialBm={query.get('bm') === '1'} initialDisc={query.get('disc')} tabs={tabs} lede={LEDE[t]} wall={t === '' ? <ShelfWall /> : null} />
   </div>;

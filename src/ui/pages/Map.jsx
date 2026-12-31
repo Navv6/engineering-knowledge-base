@@ -1,43 +1,11 @@
 import { useMemo, useState } from 'react';
 import { neighbors, learningPath } from '../../core.js';
 import { DISCIPLINE_COLOR } from '../../viz.js';
-import { KB, STAGE_KO, discGroup } from '../data.js';
+import { KB, STAGE_KO } from '../data.js';
 import { useLearning, statusByConcept } from '../store-hook.js';
 import { href } from '../router.js';
-import { Tabs, PageHead, DiscChip, StatusPill, artHref } from '../components.jsx';
-
-const GROUPS = [['foundations', '기초 학문', '모든 분야의 바탕. 선행 관계가 깊다'], ['engineering', '실무 기술', '시스템을 만들고 운영할 때 쓰는 기술'], ['domain', '도메인', '공학 밖 현장과 학습 분야']];
-
-function Ring({ value, total }) {
-  const r = 18, C = 2 * Math.PI * r, p = total ? value / total : 0;
-  return <svg className="ring" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
-    <circle cx="23" cy="23" r={r} fill="none" stroke="var(--border-subtle)" strokeWidth="5" />
-    <circle cx="23" cy="23" r={r} fill="none" stroke="var(--dc)" strokeWidth="5" strokeDasharray={`${C * p} ${C}`} strokeLinecap="round" transform="rotate(-90 23 23)" />
-  </svg>;
-}
-
-function Atlas() {
-  useLearning();
-  const stc = statusByConcept();
-  return <div className="atlas">{GROUPS.map(([g, title, note]) => {
-    const ds = KB.DISC_ORDER.filter((d) => discGroup(d) === g && KB.concepts.some((c) => c.discipline === d));
-    return <section key={g} className="atlas-group" aria-labelledby={`ag-${g}`}>
-      <h2 id={`ag-${g}`}>{title} <small className="muted">{note}</small></h2>
-      <ul className="atlas-grid">{ds.map((d) => {
-        const cs = KB.concepts.filter((c) => c.discipline === d);
-        const withArt = cs.filter((c) => KB.FIRST_ART[c.id]).length;
-        const done = cs.filter((c) => stc[c.id] === 'understood').length;
-        return <li key={d} style={{ '--dc': `var(${DISCIPLINE_COLOR[d]})` }}>
-          <a className="atlas-tile" href={href(`/field/${d}`)} data-disc={d}>
-            <Ring value={done} total={withArt} />
-            <span className="atlas-text"><b>{KB.disciplines[d].ko}</b><span className="muted small">{KB.disciplines[d].en}</span>
-              <span className="small">이해 {done} · 책 {withArt} · 개념 {cs.length}</span></span>
-          </a>
-        </li>;
-      })}</ul>
-    </section>;
-  })}</div>;
-}
+import { PageHead, DiscChip, StatusPill, artHref } from '../components.jsx';
+import { LibraryTabs } from './Library.jsx';
 
 function ExploreDetail({ id, onPick, stc }) {
   if (!id || !KB.CON[id]) return <p className="muted">개념을 고르세요. 그 개념을 이해하려면 무엇부터 읽어야 하는지 순서대로 보여 줍니다.</p>;
@@ -95,12 +63,13 @@ function Explore() {
   </>;
 }
 
-export function MapPage({ mode }) {
-  const m = mode === 'concepts' ? 'concepts' : '';
+/** 개념 지도: 서재의 한 탭. 분야별 현황은 서재 '전체'의 한눈에 보기와 같아 따로 두지 않는다 */
+export function MapPage() {
   return <div className="map-page">
-    <PageHead title="지도" lede={m ? `개념 ${KB.concepts.length}개를 분야별로 묶었습니다. 개념을 고르면 그 개념까지 가는 학습 경로(먼저 알아야 할 개념을 배울 순서)와 다음 개념을 보여 줍니다. 단계는 먼저 알아야 할 개념의 깊이입니다(1단계 = 선행 개념 없음, 서재의 기초 학문 단계와 같음).` : '분야마다 얼마나 읽었는지 한눈에 봅니다. 분야를 고르면 입문부터 전문가 수준까지 이어지는 노선을 따라갈 수 있습니다.'} />
-    <Tabs label="지도 보기 방식" current={m} items={[['', '분야', '/map'], ['concepts', '개념 탐색', '/map/concepts']]} />
-    {m ? <Explore /> : <Atlas />}
+    <div className="lib-top"><h1>서재</h1></div>
+    <LibraryTabs current="concepts" />
+    <p className="lede small">개념을 고르면 먼저 알아야 할 개념과 다음에 배울 개념을 순서대로 보여 줍니다. 1단계는 선행 개념이 없어 바로 읽을 수 있습니다.</p>
+    <Explore />
   </div>;
 }
 
@@ -109,7 +78,7 @@ export function FieldPage({ d }) {
   const s = useLearning();
   const stc = useMemo(() => statusByConcept(), [s.savedAt]);
   const disc = KB.disciplines[d];
-  if (!disc) return <PageHead title="분야를 찾을 수 없습니다" lede={<><a href={href('/map')}>지도</a>에서 분야를 고르세요.</>} />;
+  if (!disc) return <PageHead title="분야를 찾을 수 없습니다" lede={<><a href={href('/library')}>서재</a>에서 분야를 고르세요.</>} />;
   const all = KB.concepts.filter((c) => c.discipline === d);
   const declared = disc.subfields || [];
   const subs = [...declared, ...new Set(all.map((c) => c.subfield || '').filter((x) => !declared.includes(x)))];
@@ -124,7 +93,7 @@ export function FieldPage({ d }) {
   const withArt = all.filter((c) => KB.FIRST_ART[c.id]).length;
   const done = all.filter((c) => stc[c.id] === 'understood').length;
   return <div className="field-page" style={{ '--dc': `var(${DISCIPLINE_COLOR[d]})` }}>
-    <PageHead eyebrow={<a href={href('/map')}>← 지도</a>} title={`${disc.ko} 노선`} lede={`${disc.en} · 개념 ${all.length}개 · 책 ${withArt}편 · 이해 ${done}편. 정거장은 ${declared.length ? '단계(입문 → 자격 수준 → 전문가 수준)' : '선행 깊이'} 순서이고, 환승 표시는 다른 분야와 이어진 개념입니다.`} />
+    <PageHead eyebrow={<a href={href('/library')}>← 서재</a>} title={`${disc.ko} 노선`} lede={`${disc.en} · 개념 ${all.length}개 · 책 ${withArt}편 · 이해 ${done}편. 정거장은 ${declared.length ? '단계(입문 → 자격 수준 → 전문가 수준)' : '선행 깊이'} 순서이고, 환승 표시는 다른 분야와 이어진 개념입니다.`} />
     <ul className="line-legend small muted"><li><i className="st done" />이해</li><li><i className="st open" />책 있음</li><li><i className="st plan" />준비 중</li></ul>
     {subs.map((sf) => {
       const cs = all.filter((c) => (c.subfield || '') === sf).sort((x, y) => (x.stage || 1) - (y.stage || 1) || (KB.DEPTH[x.id] || 0) - (KB.DEPTH[y.id] || 0) || x.title_ko.localeCompare(y.title_ko, 'ko'));
