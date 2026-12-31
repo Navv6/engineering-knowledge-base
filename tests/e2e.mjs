@@ -324,6 +324,10 @@ await check('자가 채점: 채점 저장·새로고침 유지, 기한 도래 �
 
 await check('30초 설명: 저장 유지, 서버가 없으면 피드백 버튼 숨김', async () => {
   await page.goto(`${BASE}#a-CS-ALG-002`);
+  assert(await page.isHidden('#explain-tips'), '쓰는 요령이 처음부터 펼쳐짐');
+  await page.click('#explain-tip');
+  assert(await page.isVisible('#explain-tips') && (await page.getAttribute('#explain-tip', 'aria-expanded')) === 'true', '쓰는 요령이 열리지 않음');
+  await page.click('#explain-tip');
   await page.fill('#explain', 'Big-O는 입력이 커질 때 비용 증가율을 상수배를 빼고 비교하는 상한 표기다.');
   await page.waitForTimeout(900);
   await page.reload();

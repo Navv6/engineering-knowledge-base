@@ -76,12 +76,14 @@ function Explain({ a }) {
   };
   const shown = live || fb?.text || '';
   const n = [...text.trim()].length;
+  const [tip, setTip] = useState(false);
   return <section className="nb-part explain" aria-labelledby="explain-h">
-    <div className="nb-head"><h3 id="explain-h"><label htmlFor="explain">30초 설명</label></h3><span className="muted small">처음 듣는 사람에게 말하듯</span></div>
-    <ul className="nb-goals" aria-label="담을 내용(학습 목표)">{a.objectives.slice(0, 3).map((o, k) => <li key={k}>{o}</li>)}</ul>
-    <AutoText id="explain" rows={5} value={text} onChange={(e) => onInput(e.target.value)} placeholder="한 문장으로 정의하고, 왜 필요한지, 예를 하나 들어 보세요." />
+    <div className="nb-head"><h3 id="explain-h"><label htmlFor="explain">30초 설명</label></h3><button type="button" className="nb-tip-btn" id="explain-tip" aria-expanded={tip} aria-controls="explain-tips" onClick={() => setTip((x) => !x)}>쓰는 요령<span aria-hidden="true">{tip ? ' ▴' : ' ▾'}</span></button></div>
+    <div id="explain-tips" className="nb-tips" hidden={!tip}><p>처음 듣는 사람에게 말하듯 3~4문장으로 씁니다. 한 문장으로 정의하고, 왜 필요한지, 예를 하나 들어 보세요.</p>
+      <b>담으면 좋은 내용</b><ul>{a.objectives.slice(0, 3).map((o, k) => <li key={k}>{o}</li>)}</ul></div>
+    <AutoText id="explain" rows={5} value={text} onChange={(e) => onInput(e.target.value)} placeholder="이 글의 내용을 내 말로 설명해 보세요." />
     <div className="nb-foot">
-      <span className="muted small nb-count">{n ? `${n}자` : '3~4문장이면 충분합니다'}</span>
+      <span className="muted small nb-count">{n ? `${n}자` : ''}</span>
       {usable ? <button type="button" className="btn" id="explain-fb" disabled={busy} onClick={ask}>AI 피드백 받기{srv.model ? ` (${srv.model})` : ''}</button> : null}
       <span className="muted small" id="explain-state" aria-live="polite">{state}</span>
     </div>
@@ -100,7 +102,7 @@ function Notes({ id }) {
   // 다른 기기 기록을 가져와 바뀌면(서버 동기화) 입력 중이 아닐 때 화면에 반영
   useEffect(() => { if (!t.current && stored !== v) setV(stored); }, [stored]);
   useEffect(() => () => clearTimeout(t.current), []);
-  return <section className="nb-part notes" aria-labelledby="notes-h"><div className="nb-head"><h3 id="notes-h"><label htmlFor="notes">메모</label></h3><span className="muted small">나만 보는 기록</span></div>
+  return <section className="nb-part notes" aria-labelledby="notes-h"><div className="nb-head"><h3 id="notes-h"><label htmlFor="notes">메모</label></h3></div>
     <AutoText id="notes" rows={3} value={v} placeholder="기억할 점이나 헷갈린 점을 적어 두세요."
       onChange={(e) => { const x = e.target.value; setV(x); setSt('입력 중…'); clearTimeout(t.current); t.current = setTimeout(() => { t.current = null; setProgress(id, { notes: x.slice(0, 5000) }); setSt('저장됨'); }, 600); }} />
     <div className="nb-foot"><span className="muted small" id="notes-state" aria-live="polite">{st || (v ? '저장됨' : '쓰면 자동으로 저장됩니다')}</span></div></section>;

@@ -732,15 +732,16 @@ textarea.auto { display: block; resize: none; overflow: hidden; field-sizing: co
 .notebook { margin-top: 40px; }
 .notebook > h2 { margin: 0 0 12px; font-size: var(--fs-lg); }
 .nb-sheet { border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-raised); overflow: hidden; }
-.reader .nb-part { margin: 0; padding: 20px 24px 14px; max-width: none; transition: box-shadow .15s; }
+.reader .nb-part { margin: 0; padding: 20px 24px 14px; max-width: none; }
 .nb-part + .nb-part { border-top: 1px solid var(--border-subtle); }
-.nb-part:focus-within { box-shadow: inset 3px 0 0 var(--accent-primary); }
 .nb-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .nb-head h3 { margin: 0; font-size: var(--fs-base); }
-.nb-goals { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 3px; font-size: var(--fs-sm); color: var(--text-secondary); }
-.nb-goals li { position: relative; padding-left: 16px; }
-.nb-goals li::before { content: ""; position: absolute; left: 1px; top: .6em; width: 6px; height: 6px; border: 1.5px solid var(--border-strong); border-radius: 50%; }
-.nb-part textarea.auto { margin: 16px 0 0; padding: 0; min-height: 5.25em; border: 0; border-radius: 0; background: transparent; outline: none; font-family: var(--font-body); font-size: var(--fs-md); }
+.nb-tip-btn { margin-left: auto; padding: 4px 0; border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.nb-tip-btn:hover { color: var(--text-primary); }
+.nb-tips { margin: 10px 0 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface-sunken); font-size: var(--fs-sm); color: var(--text-secondary); }
+.nb-tips p { margin: 0 0 8px; }
+.nb-tips ul { margin: 4px 0 0; padding-left: 18px; }
+.nb-part textarea.auto { margin: 12px 0 0; padding: 0; min-height: 5.25em; border: 0; border-radius: 0; background: transparent; outline: none; font-family: var(--font-body); font-size: var(--fs-md); }
 .nb-part.explain textarea.auto { min-height: 7em; }
 textarea::placeholder, input::placeholder { color: var(--text-tertiary); opacity: 1; }
 .nb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 32px; margin-top: 8px; }
