@@ -17,7 +17,7 @@
   "prerequisites": ["관계형 데이터 모델링(DE-MODEL-001)", "집합과 명제논리(MATH-DM-001)"],
   "tags": ["SQL", "조인", "집계", "윈도 함수", "PostgreSQL"],
   "status": "published",
-  "version": 3,
+  "version": 4,
   "created_at": "2026-11-26",
   "updated_at": "2026-12-31",
   "verified_at": "2026-11-29",
@@ -305,7 +305,7 @@ SELECT task_id, status, changed_at FROM (
 ## 13. 선행·후속 학습
 
 - 선행: 관계형 데이터 모델링(DE-MODEL-001), 집합과 명제논리(MATH-DM-001)
-- 함께 보기: B-Tree와 데이터베이스 인덱스(DE-DB-001), 트랜잭션과 ACID(DE-DB-002), 데이터 품질 관리(DE-DQ-001), 데이터 시각화 원칙(STAT-VIZ-001), PostgreSQL 19: 무엇이 바뀌었나(TREND-DB-001)
+- 함께 보기: B-Tree와 데이터베이스 인덱스(DE-DB-001), 트랜잭션과 ACID(DE-DB-002), 데이터 품질 관리(DE-DQ-001), 데이터 시각화 원칙(STAT-VIZ-001)
 - 더 나아가기: 실행 계획 읽기(EXPLAIN), 공통 테이블 식(CTE)과 재귀 쿼리, 관계 대수
 
 ## 14. 참고 자료

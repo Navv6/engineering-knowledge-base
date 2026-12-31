@@ -84,7 +84,7 @@ export function docTitles({ graph, articles }) {
   for (const { meta } of articles) {
     if (!meta?.id) continue;
     const c = con.get(meta.concept);
-    docs.set(meta.id, { title: meta.track === 'trends' || !c ? meta.title : c.title_ko, names: [meta.title, meta.title_en, c?.title_ko, c?.title_en, ...(c?.aliases || [])].filter(Boolean) });
+    docs.set(meta.id, { title: !c ? meta.title : c.title_ko, names: [meta.title, meta.title_en, c?.title_ko, c?.title_en, ...(c?.aliases || [])].filter(Boolean) });
   }
   return docs;
 }

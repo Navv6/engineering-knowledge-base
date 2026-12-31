@@ -127,7 +127,6 @@ export function NewsArticle({ id }) {
   const n = all[i];
   if (!n) return <div className="news-page"><PageHead eyebrow="소식" title="소식을 찾을 수 없습니다" lede="주소가 바뀌었거나 지워진 소식입니다." /><p><a href={href('/news')}>지난 소식 보기</a></p></div>;
   const rel = (n.related_articles || []).filter((x) => KB.ART[x]);
-  const brief = n.brief && KB.ART[n.brief];
   const newer = all[i - 1]; const older = all[i + 1];
   return <article className="mag" data-news={n.id}>
     <p className="mag-crumb small"><a href={href('/news')}>소식</a> <span aria-hidden="true">/</span> {NEWS_FIELD_KO[n.field]}</p>
@@ -140,11 +139,10 @@ export function NewsArticle({ id }) {
     <div className="mag-grid">
       <div className="mag-body">{n.cards.map((c, x) => <Section key={x} c={c} i={x} />)}</div>
       <aside className="mag-side" aria-label="이어 읽기와 출처">
-        {rel.length || brief ? <section className="mag-box">
+        {rel.length ? <section className="mag-box">
           <h2>서재에서 이어 읽기</h2>
           <p className="small muted">이 소식을 이해하는 데 필요한 글입니다.</p>
           <ul className="mag-links">
-            {brief ? <li><a href={artHref(brief.id)}>{brief.title}</a><span className="small muted">토요일 브리프</span></li> : null}
             {rel.map((x) => <li key={x}><a href={artHref(x)}>{KB.ART[x].title}</a><ArticleDisc a={KB.ART[x]} /></li>)}
           </ul>
         </section> : null}

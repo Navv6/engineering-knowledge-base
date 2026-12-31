@@ -459,32 +459,26 @@ await check('직접 해보기: 기본 결과, 슬라이더 실행, 무한 반복
   assert(!errors.length, errors.join(' | '));
 });
 
-await check('기술 동향: 기준일·유효기간 표시, 설명집 연결, 직접 해보기(NOT IN과 NULL)', async () => {
-  await page.goto(`${BASE}#/library/trends`);
+await check('기술 동향 삭제: 탭·글·검색 결과 없음, 옛 주소는 서재로, 다른 탭에서 고른 분야는 풀림', async () => {
+  await page.goto(`${BASE}#/library`);
   await page.waitForSelector('#lib-results .card');
-  const card = await page.locator('#lib-results .card').first().textContent();
-  assert(card.includes('기준일'), '기준일 표시 없음');
-  // 탭별 배치: 기준월 묶음, 다른 탭에서 고른 분야(이 탭에 없는 것)는 풀림
-  assert((await page.$$('#lib-results .row-group')).length >= 1, '기준월 묶음 없음');
+  assert(!(await page.locator('.tabs, [aria-label="서재 구역"]').first().textContent()).includes('기술 동향'), '기술 동향 탭이 남음');
+  const left = await page.evaluate(() => { const { KB } = window.__ekb; return { arts: KB.ARTICLES.filter((x) => x.track === 'trends' || x.id.startsWith('TREND-')).length, idx: JSON.stringify(KB.INDEX).includes('TREND-') }; });
+  assert(!left.arts && !left.idx, `남은 데이터 ${JSON.stringify(left)}`);
+  // 탭의 편수 합 = 전체
+  const n = await page.$$eval('[aria-label="서재 구역"] a', (els) => els.map((e) => Number(e.textContent.match(/(\d+)\s*$/)?.[1])));
+  assert(n.length === 4 && n[0] === n[1] + n[2] + n[3], `탭 편수 ${n.join(',')}`);
+  // 예전 탭 주소는 서재로, 삭제한 글 주소는 안내로(지난 학습 기록이 있어도 화면이 깨지지 않음)
+  await page.goto(`${BASE}#trends`); await page.waitForFunction(() => location.hash === '#/library');
+  await page.goto(`${BASE}#/library/trends`); await page.waitForSelector('#lib-results .card');
+  await page.goto(`${BASE}#a-TREND-DB-001`); await page.waitForFunction(() => document.querySelector('main h1')?.textContent.includes('책을 찾을 수 없습니다'));
+  // 다른 탭에서 고른 분야(이 탭에 없는 것)는 풀림
   await page.goto(`${BASE}#/library/domain?disc=ACC`);
   await page.waitForSelector('.domain-field[data-disc="ACC"]');
   assert(await page.locator('.domain-field[data-disc="IND"]').count() === 0, '분야 고정이 안 됨');
-  await page.click('.tab[href="#/library/trends"]');
-  const nTr = await page.evaluate(() => window.__ekb.KB.ARTICLES.filter((a) => a.track === 'trends').length);
-  await page.waitForFunction((n) => document.querySelector('#lib-count')?.textContent.startsWith(`${n}편`), nTr);
-  // 최신 브리프는 (홈 대신) 기술 동향 탭 맨 위에
-  await page.goto(`${BASE}#/library/trends`);
-  await page.waitForSelector('#lib-results .card');
-  const [first, newest] = await page.evaluate(() => [document.querySelector('#lib-results .card').dataset.id, window.__ekb.KB.BRIEFS[0].id]);
-  assert(first === newest, `최신 브리프가 맨 위가 아님: ${first} ≠ ${newest}`);
-  await page.goto(`${BASE}#a-TREND-DB-001`);
-  const links = await page.$$eval('.brief-links li a', (els) => els.map((e) => e.getAttribute('href')));
-  assert(links.length >= 2 && links.includes('#/a/DE-SQL-001'), `연결 설명집 ${links.join(',')}`);
-  const play = page.locator('.play').first();
-  await play.locator('input[data-name="withNull"]').waitFor();
-  assert((await play.locator('.play-result').textContent()).includes('2'), '기본 결과 2 없음');
-  await play.locator('input[data-name="withNull"]').evaluate((el) => { el.value = '1'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-  await page.waitForFunction(() => /:\s*0\b/.test(document.querySelector('.play .play-result')?.textContent || ''), null, { timeout: 5000 });
+  await page.click('.tab[href="#/library/foundations"]');
+  const nF = await page.evaluate(() => window.__ekb.KB.ARTICLES.filter((x) => x.track === 'foundations').length);
+  await page.waitForFunction((k) => document.querySelector('#lib-count')?.textContent.startsWith(`${k}편`), nF);
   assert(!errors.length, errors.join(' | '));
 });
 
@@ -495,7 +489,7 @@ await check('문서 ID는 화면에 보이지 않음(주소·데이터에만), �
     for (const el of document.querySelectorAll('[title],[aria-label],[alt],[placeholder]')) for (const k of ['title', 'aria-label', 'alt', 'placeholder']) { const m = (el.getAttribute(k) || '').match(re); if (m) out.push(`${k}=${m[0]}`); }
     return out;
   });
-  for (const r of ['/', '/ask', '/news', '/library', '/library/foundations', '/library/engineering', '/library/trends', '/library/domain', '/map', '/map/concepts', '/field/IND', '/review', '/review/questions', '/me', '/me/gap', '/me/settings', '/a/IND-ERP-001', '/a/TREND-DB-001', '/a/DE-DB-001']) {
+  for (const r of ['/', '/ask', '/news', '/library', '/library/foundations', '/library/engineering', '/library/domain', '/map', '/map/concepts', '/field/IND', '/review', '/review/questions', '/me', '/me/gap', '/me/settings', '/a/IND-ERP-001', '/a/DE-DB-001']) {
     await page.goto(`${BASE}#${r}`); await page.waitForSelector('main h1'); if (r.startsWith('/a/')) await page.waitForSelector('#prose');
     const left = await seen(); assert(!left.length, `${r}: ${left.join(', ')}`);
   }
@@ -597,12 +591,13 @@ await check('설정: 계정·매일 읽기·화면 한 화면, 변경 저장, �
   await page.waitForSelector('#prefs-form');
   assert(await page.locator('#account-info').count() === 1, '계정 영역 없음');
   assert(await page.locator('#ex-btn, #im-text, #reset-btn, .heatmap, #gap-table, #pf-tz, #pf-shelf, .me-page [role="tablist"]').count() === 0, '정리한 항목이 남음');
-  await page.selectOption('#pf-rd', '3');
-  await page.reload(); await page.waitForSelector('#pf-rd');
-  assert(await page.inputValue('#pf-rd') === '3', '설정 저장 실패');
-  assert(await page.evaluate(() => window.__ekb.store.state.settings.weekly_review_day) === 3, '학습 설정 저장소 반영');
+  assert(await page.locator('#pf-rd').count() === 0, '주간 복습 요일 설정이 남음');
+  await page.fill('#pf-f', '2'); await page.locator('#pf-f').blur();
+  await page.reload(); await page.waitForSelector('#pf-f');
+  assert(await page.inputValue('#pf-f') === '2', '설정 저장 실패');
+  await page.fill('#pf-f', '1'); await page.locator('#pf-f').blur();
   // 저장 구조는 그대로: 화면에서 뺀 필드도 남아 있다
-  assert(await page.evaluate(() => Array.isArray(window.__ekb.store.state.evidence) && 'manualPriority' in window.__ekb.store.state && Array.isArray(window.__ekb.store.state.settings.selected_roles)), '저장 구조가 바뀜');
+  assert(await page.evaluate(() => Array.isArray(window.__ekb.store.state.evidence) && 'manualPriority' in window.__ekb.store.state && Array.isArray(window.__ekb.store.state.settings.selected_roles) && window.__ekb.store.state.settings.weekly_review_day === 1), '저장 구조가 바뀜');
 });
 
 await check('화면 설정: 본문·코드 글꼴·테마·글자 크기 적용, 새로고침 후 유지, 학습 기록과 분리, 서재 한눈에는 점 격자 하나', async () => {
@@ -793,7 +788,7 @@ await ctx.close();
 // 모바일·다크모드·저장소 차단
 part('engine');
 const mobile = await newPage(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: 'dark', isMobile: true, hasTouch: true });
-for (const hash of ['/', '/library', '/a/AI-RAG-001', '/a/STAT-INF-001', '/map', '/map/concepts', '/field/ACC', '/me', '/me/gap', '/me/settings', '/me/account', '/review/questions', '/library/trends', '/library/domain', '/a/TREND-DB-001', '/a/ME-PART-001', '/a/ME-SOLID-001', '/a/ME-FLUID-001']) {
+for (const hash of ['/', '/library', '/a/AI-RAG-001', '/a/STAT-INF-001', '/map', '/map/concepts', '/field/ACC', '/me', '/me/gap', '/me/settings', '/me/account', '/review/questions', '/library/foundations', '/library/domain', '/a/DE-DB-001', '/a/ME-PART-001', '/a/ME-SOLID-001', '/a/ME-FLUID-001']) {
   await check(`모바일 390px 가로 넘침 없음 #${hash}`, async () => {
     await mobile.page.goto(`${BASE}#${hash}`);
     await mobile.page.waitForSelector('main h1');

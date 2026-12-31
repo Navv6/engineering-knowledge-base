@@ -4,7 +4,7 @@
 import { useSyncExternalStore } from 'react';
 
 const LEGACY = {
-  today: '/', library: '/library', foundations: '/library/foundations', engineering: '/library/engineering', trends: '/library/trends', domain: '/library/domain',
+  today: '/', library: '/library', foundations: '/library/foundations', engineering: '/library/engineering', trends: '/library', domain: '/library/domain',
   explore: '/map/concepts', map: '/map', review: '/review', interview: '/review/questions', gap: '/me', prefs: '/me',
 };
 

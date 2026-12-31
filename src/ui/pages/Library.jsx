@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { search, neighbors, STATUS, STATUS_KEYS } from '../../core.js';
 import { DISCIPLINE_COLOR } from '../../viz.js';
-import { KB, FOUNDATION_DISC, STAGE_KO, notePlacement, loadFullSearch, briefStale } from '../data.js';
+import { KB, FOUNDATION_DISC, STAGE_KO, notePlacement, loadFullSearch } from '../data.js';
 import { useLearning, prog } from '../store-hook.js';
 import { href } from '../router.js';
-import { Snippet, BriefBadge, Tabs, StatusPill, ConceptLink, LadderItem, artHref, PendingPill, ArticleDisc } from '../components.jsx';
+import { Snippet, Tabs, StatusPill, ConceptLink, LadderItem, artHref, PendingPill, ArticleDisc } from '../components.jsx';
 import { ShelfWall } from '../Bookshelf.jsx';
 
-const TABS = [['', '전체', '/library'], ['foundations', '기초 학문', '/library/foundations'], ['engineering', '실무 기술', '/library/engineering'], ['trends', '기술 동향', '/library/trends'], ['domain', '도메인 노트', '/library/domain']];
+const TABS = [['', '전체', '/library'], ['foundations', '기초 학문', '/library/foundations'], ['engineering', '실무 기술', '/library/engineering'], ['domain', '도메인 노트', '/library/domain']];
 
 // 검색·필터 상태는 화면을 옮겨 다녀도 유지한다(이 방문 동안)
 const lib = { q: '', disc: '', diff: '', mins: '', status: '', bm: false, sort: 'relevance' };
@@ -23,7 +23,7 @@ function ArticleRow({ a, n, snippet, query, extra, meta, cls = '' }) {
       <h3><a href={artHref(a.id)}>{a.title}</a></h3>
       {snippet ? <Snippet text={snippet} query={query} /> : <p className="row-sum"><span className="sr-only">학습 목표: </span>{goal}</p>}
       {extra}
-      <p className="row-tags">{a.track === 'domain' ? <ArticleDisc a={a} /> : null}{p.status !== 'unread' ? <StatusPill st={p.status} /> : null}{p.bookmarked ? <span className="bm">책갈피</span> : null}{a.track === 'trends' ? <BriefBadge a={a} /> : null}<PendingPill a={a} /></p>
+      <p className="row-tags">{a.track === 'domain' ? <ArticleDisc a={a} /> : null}{p.status !== 'unread' ? <StatusPill st={p.status} /> : null}{p.bookmarked ? <span className="bm">책갈피</span> : null}<PendingPill a={a} /></p>
     </div>
     <p className="row-meta">{meta || <>{a.difficulty}<span aria-hidden="true"> · </span>{a.reading_minutes}분</>}</p>
   </li>;
@@ -41,8 +41,7 @@ const GroupHead = ({ title, sub, id }) => <div className="row-group-h" id={id}><
 
 /** 전체: 분야별 색인 */
 function AllView({ arts }) {
-  // 분야 안에서는 설명집(학습 순서)이 먼저, 기술 동향 브리프는 뒤에
-  const by = KB.DISC_ORDER.map((d) => [d, arts.filter((a) => KB.CON[a.concept].discipline === d).sort((x, y) => Number(x.track === 'trends') - Number(y.track === 'trends'))]).filter(([, xs]) => xs.length);
+  const by = KB.DISC_ORDER.map((d) => [d, arts.filter((a) => KB.CON[a.concept].discipline === d)]).filter(([, xs]) => xs.length);
   return <div id="lib-results" className="row-groups">{by.map(([d, xs]) => <section key={d} className="row-group" style={{ '--dc': `var(${DISCIPLINE_COLOR[d]})` }}>
     <GroupHead title={KB.disciplines[d].ko} sub={`${xs.length}편 · ${mins(xs)}분`} />
     <ol className="rows">{xs.map((a, i) => <ArticleRow key={a.id} a={a} n={i + 1} />)}</ol>
@@ -75,18 +74,6 @@ function StepsView({ arts, disc, plain, track }) {
   })}</div>;
 }
 
-/** 기술 동향: 기준월 타임라인 + 이어 읽을 설명집 */
-function TrendsView({ arts }) {
-  const sorted = [...arts].sort((x, y) => (y.as_of || '').localeCompare(x.as_of || ''));
-  const months = [...new Set(sorted.map((a) => (a.as_of || '').slice(0, 7)))];
-  let n = 0;
-  return <div id="lib-results" className="row-groups timeline">{months.map((m) => <section key={m} className="row-group">
-    <GroupHead title={m ? `${m.slice(0, 4)}년 ${Number(m.slice(5, 7))}월` : '기준일 없음'} sub={`${sorted.filter((a) => (a.as_of || '').startsWith(m)).length}편`} />
-    <ol className="rows">{sorted.filter((a) => (a.as_of || '').slice(0, 7) === m).map((a) => <ArticleRow key={a.id} a={a} n={++n} cls={briefStale(a) ? 'stale' : ''}
-      extra={(a.related_articles || []).filter((x) => KB.ART[x]).length ? <p className="row-extra">이어 읽기: {(a.related_articles || []).filter((x) => KB.ART[x]).map((x, i) => <span key={x}>{i ? ' · ' : ''}<a href={artHref(x)}>{KB.ART[x].title}</a></span>)}</p> : null} />)}</ol>
-  </section>)}</div>;
-}
-
 /** 도메인 노트: 산업은 서가 → 업종 → 목차 → 노트, 학습 분야는 입문·자격·전문가 사다리 */
 function DomainView({ arts, disc }) {
   const ids = new Set(arts.map((a) => a.id));
@@ -102,8 +89,8 @@ function DomainView({ arts, disc }) {
   })}</div>;
 }
 
-const SIDE_H = { '': '전체 서재', foundations: '기초 학문', engineering: '실무 기술', trends: '기술 동향', domain: '도메인 노트' };
-const VIEW_NOTE = { '': '분야별 색인', foundations: '학습 순서', engineering: '학습 순서', trends: '기준일 순', domain: '서가·사다리' };
+const SIDE_H = { '': '전체 서재', foundations: '기초 학문', engineering: '실무 기술', domain: '도메인 노트' };
+const VIEW_NOTE = { '': '분야별 색인', foundations: '학습 순서', engineering: '학습 순서', domain: '서가·사다리' };
 
 /** 탭에서 고를 수 있는 분야 */
 const discsFor = (track) => (track === 'domain' ? KB.DOMAIN_DISC.filter((d) => KB.concepts.some((c) => c.discipline === d))
@@ -112,7 +99,7 @@ const discsFor = (track) => (track === 'domain' ? KB.DOMAIN_DISC.filter((d) => K
 function Finder({ track, initialQ, initialBm, initialDisc, tabs, lede, wall }) {
   useLearning();
   const discs = useMemo(() => discsFor(track), [track]);
-  // 다른 탭에서 고른 분야가 이 탭에 없으면 풀어 준다(예: 도메인 노트의 회계·재무 → 기술 동향)
+  // 다른 탭에서 고른 분야가 이 탭에 없으면 풀어 준다(예: 도메인 노트의 회계·재무 → 기초 학문)
   const [f, setF] = useState(() => ({ ...lib, ...(lib.disc && !discsFor(track).includes(lib.disc) ? { disc: '' } : {}), ...(initialQ != null ? { q: initialQ } : {}), ...(initialBm ? { bm: true } : {}), ...(initialDisc && KB.disciplines[initialDisc] ? { disc: initialDisc } : {}) }));
   const [more, setMore] = useState(() => Boolean(lib.diff || lib.mins || lib.status));
   const [, setFull] = useState(KB.fullText);
@@ -175,7 +162,6 @@ function Finder({ track, initialQ, initialBm, initialDisc, tabs, lede, wall }) {
         {!res.length && !(shaped && track === 'domain') ? <div id="lib-results"><p className="empty">조건에 맞는 책이 없습니다. 검색어를 줄이거나 필터를 해제해 보세요. 아직 쓰지 않은 주제일 수도 있습니다(지도 → 개념 탐색에서 "준비 중" 개념 확인).</p></div>
           : !shaped ? <ol className="rows" id="lib-results">{res.map((r, i) => <ArticleRow key={r.id} a={r.a} n={i + 1} snippet={r.snippet} query={f.q} />)}</ol>
             : track === 'foundations' || track === 'engineering' ? <StepsView arts={arts} disc={f.disc} plain={plain} track={track} />
-                : track === 'trends' ? <TrendsView arts={arts} />
                   : track === 'domain' ? <DomainView arts={arts} disc={f.disc} />
                     : f.disc ? <ol className="rows" id="lib-results">{arts.map((a, i) => <ArticleRow key={a.id} a={a} n={i + 1} />)}</ol> : <AllView arts={arts} />}
       </div>
@@ -228,13 +214,12 @@ export function Ladder({ d }) {
 
 export function Library({ tab, query }) {
   const t = TABS.find(([k]) => k === tab) ? tab : '';
-  const counts = { '': KB.ARTICLES.length, foundations: 0, engineering: 0, trends: 0, domain: 0 };
+  const counts = { '': KB.ARTICLES.length, foundations: 0, engineering: 0, domain: 0 };
   for (const a of KB.ARTICLES) counts[a.track]++;
   const LEDE = {
     '': '',
     foundations: '모든 분야의 바탕이 되는 기초 학문입니다. 먼저 알아야 할 개념이 적은 것부터 단계별로 놓았고, 같은 단계 안에서는 어느 것부터 읽어도 됩니다.',
     engineering: '실제 시스템을 만들고 운영할 때 쓰는 기술입니다. 기초 학문과 같이 먼저 알아야 할 개념이 적은 것부터 단계별로 놓았습니다.',
-    trends: '지금 쓰이는 기술의 변화를 기준일과 함께 정리하고 원리를 설명하는 책으로 잇습니다. 유효기간이 지나면 "재확인 필요"로 표시합니다.',
     domain: '크로스도메인은 현장(업종)별 서가로, 회계·경제·경영·의료 같은 학습 분야는 입문 → 자격 수준 → 전문가 수준 사다리로 정리합니다.',
   };
   const tabs = <Tabs label="서재 구역" current={t} items={TABS.map(([k, text, to]) => [k, text, to, counts[k]])} />;

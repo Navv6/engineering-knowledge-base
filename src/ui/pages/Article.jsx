@@ -7,13 +7,13 @@ import { mountIvz } from '../../visualization/runtime.js';
 import { EXPLAIN_MIN, EXPLAIN_MAX } from '../../feedback-prompt.js';
 import { workerGenerate } from '../../ai-worker.js';
 import { apiUrl, loginUrl } from '../../server.js';
-import { KB, TRACK_KO, STAGE_KO, LEVEL_KO, briefStale, notesLinking, loadArticleBody } from '../data.js';
+import { KB, TRACK_KO, STAGE_KO, LEVEL_KO, notesLinking, loadArticleBody } from '../data.js';
 import { store, useLearning, prog, setProgress, SERVER } from '../store-hook.js';
 import { href } from '../router.js';
 import { attachGrades } from '../grading.js';
 import { tocGroups } from '../../reader.js';
 import { reducedMotion, usePrefs, setPrefs, SIZES, LEADINGS } from '../prefs.js';
-import { DiscChip, ArticleDisc, StatusPill, Minutes, PendingPill, BriefBadge, ConceptLink, Seg, artHref } from '../components.jsx';
+import { DiscChip, ArticleDisc, StatusPill, Minutes, PendingPill, ConceptLink, Seg, artHref } from '../components.jsx';
 
 /** 연결된 지식: 개념 그래프(선행·응용·관련)에서 자동으로 만든다. 공학 설명집에서는 도메인 쪽 연결만 보인다. */
 function ConnectedKnowledge({ a }) {
@@ -124,7 +124,7 @@ function MyProgress({ a }) {
 }
 
 /** 목차: 실제 절 번호(00, 01 …)를 그대로 쓰고 성격이 같은 절끼리 묶는다. 접힌 절(현재 단계보다 깊은 절)은 흐리게, 누르면 그 단계로 펼친다 */
-const CRUMB = { foundations: '기초 학문', engineering: '실무 기술', trends: '기술 동향', domain: '도메인 노트' };
+const CRUMB = { foundations: '기초 학문', engineering: '실무 기술', domain: '도메인 노트' };
 const nn = (t, i) => String(t.num ?? i).padStart(2, '0');
 
 function Toc({ a, level, active, onGo }) {
@@ -321,7 +321,7 @@ export function Article({ id }) {
           <p className="art-meta"><Minutes a={a} /><span aria-hidden="true"> · </span>
             <button type="button" className="linkish info-btn" aria-expanded={info} aria-controls="learn-info" onClick={() => setInfo((x) => !x)}>학습 정보<span className="caret" aria-hidden="true" /></button></p>
         </div>
-        <div className="art-badges"><ArticleDisc a={a} /><span className="chip">{a.difficulty}</span>{a.track === 'trends' ? <BriefBadge a={a} /> : null}<PendingPill a={a} /><StatusPill st={prog(id).status} /></div>
+        <div className="art-badges"><ArticleDisc a={a} /><span className="chip">{a.difficulty}</span><PendingPill a={a} /><StatusPill st={prog(id).status} /></div>
         <section className="learn-card" id="learn-info" aria-label="학습 정보" hidden={!info}>
           <div><h2>학습 목표</h2><ul>{a.objectives.map((o, k) => <li key={k}>{o}</li>)}</ul></div>
           <div><h2>선행 지식</h2><ul>{(a.prerequisites || []).map((o, k) => <li key={k}>{o}</li>)}</ul></div>
@@ -329,7 +329,6 @@ export function Article({ id }) {
         </section>
       </header>
 
-      {a.track === 'trends' ? <section className="brief-links" aria-label="이어지는 설명집"><h2>이 동향을 이해하는 데 필요한 설명집</h2><ul>{(a.related_articles || []).filter((x) => KB.ART[x]).map((x) => <li key={x}><a href={artHref(x)}>{KB.ART[x].title}</a></li>)}</ul>{briefStale(a) ? <p className="small"><span className="pill warn">재확인 필요</span> 유효기간이 지난 브리프입니다. 최신 공식 문서에서 다시 확인하세요.</p> : null}</section> : null}
       {html == null
         ? (err ? <p className="empty" role="alert">본문을 불러오지 못했습니다: {err}. 네트워크를 확인하고 새로고침해 주세요.</p> : <div className="prose-skeleton" aria-busy="true" aria-label="본문을 불러오는 중"><span /><span /><span /><span /></div>)
         : <div className="prose" id="prose" ref={proseRef} data-show-level={level} dangerouslySetInnerHTML={{ __html: html }} />}
@@ -339,7 +338,7 @@ export function Article({ id }) {
       <Explain a={a} />
       <Notes id={id} />
       {a.track === 'domain' ? null : <section className="relations" aria-label="관련 개념"><h2>개념 연결</h2><div className="rel-grid"><RelBlock label="선행 개념" list={nb.prerequisites} /><RelBlock label="후속 개념" list={nb.next} /><RelBlock label="응용되는 곳" list={nb.applications} /><RelBlock label="이 개념에 기반" list={nb.appliedFrom} /><RelBlock label="관련 개념" list={nb.related} /></div></section>}
-      {a.track !== 'trends' ? <ConnectedKnowledge a={a} /> : null}
+      <ConnectedKnowledge a={a} />
       <Sources a={a} />
     </div>
 

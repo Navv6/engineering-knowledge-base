@@ -1,7 +1,7 @@
 // 여러 화면이 함께 쓰는 작은 조각
 import { STATUS } from '../core.js';
 import { DISCIPLINE_COLOR } from '../viz.js';
-import { KB, STAGE_KO, briefStale, notePlacement } from './data.js';
+import { KB, STAGE_KO, notePlacement } from './data.js';
 import { prog } from './store-hook.js';
 import { href } from './router.js';
 
@@ -17,14 +17,6 @@ export function StatusPill({ st }) {
 export const Minutes = ({ a }) => <span className="chip mono">{a.reading_minutes}분</span>;
 export function PendingPill({ a }) {
   return a.quality_pending ? <span className="pill warn" title="설명 깊이·출처가 기준에 못 미쳐 보강 예정인 노트입니다">보강 예정</span> : null;
-}
-export function BriefBadge({ a }) {
-  return <>
-    <span className="chip mono">기준일 {a.as_of}</span>
-    {briefStale(a)
-      ? <span className="pill warn" title={`유효기간 ${a.valid_until}이 지났습니다. 내용이 바뀌었을 수 있습니다.`}>재확인 필요</span>
-      : <span className="pill ok">유효 ~{a.valid_until}</span>}
-  </>;
 }
 export function ArticleDisc({ a }) {
   const { shelf, sector } = a.track === 'domain' ? notePlacement(a) : {};

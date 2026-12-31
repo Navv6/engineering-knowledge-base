@@ -10,7 +10,7 @@ async function getJSON(p) {
 }
 
 export const FOUNDATION_DISC = ['CS', 'MATH', 'STAT', 'OR'];
-export const TRACK_KO = { foundations: 'Foundations', engineering: 'Engineering', trends: '기술 동향', domain: '도메인 노트' };
+export const TRACK_KO = { foundations: 'Foundations', engineering: 'Engineering', domain: '도메인 노트' };
 export const STAGE_KO = { 1: '입문', 2: '자격 수준', 3: '전문가 수준' };
 export const TYPE_KO = { easy: '입문 확인', concept: '개념 설명형', judgment: '선택 근거형', applied: '실무 응용형' };
 export const LEVEL_KO = { 1: '입문', 2: '기본', 3: '심화' };
@@ -29,8 +29,7 @@ export async function loadIndex() {
   KB.ART = Object.fromEntries(ARTICLES.map((a) => [a.id, a]));
   KB.CON = Object.fromEntries(raw.concepts.map((c) => [c.id, c]));
   KB.ART_BY_CONCEPT = {};
-  // 동향 브리프는 개념의 대표 설명집이 아님
-  for (const a of ARTICLES) if (a.track !== 'trends') (KB.ART_BY_CONCEPT[a.concept] ||= []).push(a);
+  for (const a of ARTICLES) (KB.ART_BY_CONCEPT[a.concept] ||= []).push(a);
   KB.FIRST_ART = Object.fromEntries(Object.entries(KB.ART_BY_CONCEPT).map(([k, v]) => [k, v[0]]));
   KB.DISC_ORDER = Object.keys(raw.disciplines);
   KB.DEPTH = prerequisiteDepth(raw.concepts.map((c) => c.id), raw.relations);
@@ -42,7 +41,6 @@ export async function loadIndex() {
   // 질문 답변(ADR-011): 답한 질문(최근 순)과 서버 질문 ID → 답 ID | 'declined'
   KB.ANSWERS = raw.answers || [];
   KB.ANSWERED_REFS = raw.answeredRefs || {};
-  KB.BRIEFS = ARTICLES.filter((a) => a.track === 'trends').sort((a, b) => (b.as_of || '').localeCompare(a.as_of || ''));
   // 본문 검색 평문을 불러오기 전에는 요약문으로 검색한다(제목·별칭·태그 검색은 그대로 정확)
   KB.INDEX = buildSearchIndex(ARTICLES.map((a) => ({ ...a, plain: a.summaryText || '' })), KB.CON);
   KB.fullText = false;
@@ -78,7 +76,6 @@ export function loadArticleBody(id) {
 }
 
 export const todayYMD = () => new Date().toISOString().slice(0, 10);
-export const briefStale = (a) => a.valid_until && todayYMD() > a.valid_until;
 
 /** 도메인 노트의 서재·업종·목차(태그 '서재:…' 등) */
 export function notePlacement(a) {

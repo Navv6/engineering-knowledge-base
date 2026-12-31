@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { dueCards, weeklyReview, neighbors, SRS_INTERVALS } from '../../core.js';
-import { KB, TYPE_KO, DAYS, loadQuestions } from '../data.js';
+import { KB, TYPE_KO, loadQuestions } from '../data.js';
 import { useLearning, prog } from '../store-hook.js';
 import { attachGrades } from '../grading.js';
 import { Tabs, PageHead, StatusPill, ConceptLink, Html, artHref } from '../components.jsx';
@@ -57,7 +57,7 @@ function Weekly() {
   const s = useLearning();
   const review = weeklyReview({ articles: KB.ARTICLES, progress: s.progress, now: new Date() });
   return <>
-    <p className="lede small">최근 7일 안에 읽었거나 "복습 필요"로 표시한 책의 핵심 요약과 다음 개념입니다. 복습 요일: {DAYS[s.settings.weekly_review_day]}요일.</p>
+    <p className="lede small">최근 7일 안에 읽었거나 "복습 필요"로 표시한 책의 핵심 요약과 다음 개념입니다.</p>
     {review.length ? review.map((a) => <details key={a.id} className="review-item"><summary><span className="ri-t">{a.title}</span> <StatusPill st={prog(a.id).status} /></summary>
       <Html className="prose small" html={a.summaryHtml} />
       <p><a href={artHref(a.id)}>책 펼치기</a> · 연결: {neighbors(a.concept, KB.relations).next.map((x, i) => <span key={x}>{i ? ', ' : ''}<ConceptLink cid={x} /></span>)}{neighbors(a.concept, KB.relations).next.length ? '' : '없음'}</p>

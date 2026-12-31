@@ -1,7 +1,7 @@
 // 설정: 매일 읽기 · 화면 · 계정. (학습 기록 저장 구조 'ekb.state.v1'은 그대로 두고 화면만 정리했다)
 import { useState } from 'react';
 import { loginUrl, logoutUrl } from '../../server.js';
-import { DAYS, LEVEL_KO } from '../data.js';
+import { LEVEL_KO } from '../data.js';
 import { store, useLearning, useServer } from '../store-hook.js';
 import { usePrefs, setPrefs, resetPrefs, FONT_ROLES, SIZES, LEADINGS, THEMES } from '../prefs.js';
 import { PageHead, Seg } from '../components.jsx';
@@ -16,7 +16,6 @@ function Daily() {
       <label htmlFor="pf-f">기초 책 / 일<input id="pf-f" type="number" min="0" max="3" value={st.daily_foundation_count} onChange={count('daily_foundation_count')} /></label>
       <label htmlFor="pf-e">실무 책 / 일<input id="pf-e" type="number" min="0" max="3" value={st.daily_engineering_count} onChange={count('daily_engineering_count')} /></label>
       <label htmlFor="pf-lv">책 기본 단계<select id="pf-lv" value={st.reading_level} onChange={(e) => upd((x) => { x.reading_level = Number(e.target.value); })}>{[1, 2, 3].map((v) => <option key={v} value={v}>{v} {LEVEL_KO[v]}</option>)}</select></label>
-      <label htmlFor="pf-rd">주간 복습 요일<select id="pf-rd" value={st.weekly_review_day} onChange={(e) => upd((x) => { x.weekly_review_day = Number(e.target.value); })}>{DAYS.map((d, i) => <option key={i} value={i}>{d}요일</option>)}</select></label>
     </fieldset>
     <p className="muted small" id="pf-msg" aria-live="polite">{msg}</p>
   </form>;

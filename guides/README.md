@@ -6,7 +6,7 @@
 
 | 담당 | 쓰는 것 | 고칠 수 있는 파일 | 절차서 |
 |---|---|---|---|
-| **Claude** 예약 작업 (매일 05:44 KST) | 공학 설명집: 기초·실무·기술 동향. 보안까지 포함 | `content/articles/`, `content/concepts.json`, `content/runs/`, 공학 문서 대상 검수 요청 처리 | `AUTOMATION.md` |
+| **Claude** 예약 작업 (매일 05:44 KST) | 공학 설명집: 기초·실무. 보안까지 포함 | `content/articles/`, `content/concepts.json`, `content/runs/`, 공학 문서 대상 검수 요청 처리 | `AUTOMATION.md` |
 | **GPT** 예약 작업 (매일 13:44 KST 권장) | 도메인 노트: 산업(허브)과 학습 분야(회계·재무, 경제, 경영, 의료·보건, 인문·교양) | `content/domain/`, `content/domain-concepts.json`, `content/domain-runs/`, `content/reviews/`(요청 작성), 도메인 노트 대상 검수 요청 처리 | `guides/DOMAIN_AUTOMATION.md` |
 | 사용자 | 방향 결정, GPT PR 병합, `needs-human` 판단 | 전부 | — |
 

@@ -16,7 +16,7 @@ import { tocUnclassified } from '../src/reader.js';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CONTENT = path.join(ROOT, 'content');
 
-export const TRACKS = ['foundations', 'engineering', 'trends', 'domain'];
+export const TRACKS = ['foundations', 'engineering', 'domain'];
 export const DIFFICULTIES = ['입문', '중급', '심화'];
 export const DEPTHS = ['L1', 'L2', 'L3', 'L4'];
 export const STATUSES = ['draft', 'review', 'published'];
@@ -24,7 +24,7 @@ export const RELATION_TYPES = ['prerequisite', 'related', 'application'];
 export const VIZ_NAMES = ['bigo', 'vector3d', 'ci', 'btree3d', 'embed3d'];
 /** 새 글의 분량 상한(공백을 뺀 본문 글자 수) */
 export const LENGTH_CAP = { since: '2027-01-01', max: 9000 };
-export const READING_RANGE = { foundations: [15, 30], engineering: [5, 15], trends: [5, 15], domain: [8, 20] };
+export const READING_RANGE = { foundations: [15, 30], engineering: [5, 15], domain: [8, 20] };
 // 도메인 노트(track: domain, content/domain/): 역사·심리·경제·산업 등 공학 밖 지식. GPT 예약 작업 담당(guides/DOMAIN_AUTOMATION.md)
 export const DOMAIN_DIR = 'domain';
 export const REVIEW_STATUSES = ['open', 'accepted', 'rejected', 'needs-human'];
@@ -72,8 +72,6 @@ export function domainQualityIssues(meta, body, renderedQuestions = []) {
 export const REVIEW_AUTHORS = ['gpt', 'claude', 'user'];
 // 명세 4장의 구조 중 반드시 있어야 하는 핵심 절(나머지는 해당 시 작성)
 export const REQUIRED_SECTIONS = ['한눈에 보기', '핵심 요약', '개념과 등장 배경', '가정·한계', '이해 확인', '선행·후속'];
-// 기술 동향 브리프(track: trends)의 필수 절: 기준일이 있는 최신 정보 + 기초 설명집 연결
-export const REQUIRED_SECTIONS_TRENDS = ['한눈에 보기', '핵심 요약', '무엇이 바뀌었나', '기초 설명집과의 연결', '한계·확인 필요', '이해 확인', '선행·후속'];
 // 도메인 노트의 필수 절: 사실과 해석을 구분하고, 다른 지식(공학 설명집 포함)으로 이어 준다
 export const REQUIRED_SECTIONS_DOMAIN = ['한눈에 보기', '핵심 요약', '배경과 맥락', '확실한 것과 논쟁 중인 것', '다른 지식과의 연결', '이해 확인'];
 // 절 제목 → 학습 단계. 1 입문(한눈에 보기·선행/후속), 2 기본, 3 심화(그 외)
@@ -408,7 +406,6 @@ export function validateNews(news, publishedIds) {
     const press = new Set(src.filter((x) => !x.official).map((x) => x.publisher));
     if (press.size < 2) errors.push(`${tag}: 공식 발표 외에 서로 다른 매체 2곳 이상 필요`);
     for (const id of n.related_articles || []) if (!publishedIds.has(id)) errors.push(`${tag}: 이어 읽기 ${id}가 공개된 문서가 아님`);
-    if (n.brief && !publishedIds.has(n.brief)) errors.push(`${tag}: brief ${n.brief}가 공개된 문서가 아님`);
     if (/TODO|TBD|lorem/i.test(JSON.stringify(n))) errors.push(`${tag}: 미완성 표시(TODO/TBD) 포함`);
   }
   return errors;
@@ -575,8 +572,8 @@ export function validateAll({ graph, articles, profile = { projects: [] }, revie
         if (/example\.(com|org)|localhost|lorem/i.test(s.url)) errors.push(`${tag}: 가짜로 보이는 URL ${s.url}`);
       }
     }
-    // 절 구조(동향 브리프는 별도 규칙)
-    const reqSecs = meta.track === 'trends' ? REQUIRED_SECTIONS_TRENDS : meta.track === 'domain' ? REQUIRED_SECTIONS_DOMAIN : REQUIRED_SECTIONS;
+    // 절 구조
+    const reqSecs = meta.track === 'domain' ? REQUIRED_SECTIONS_DOMAIN : REQUIRED_SECTIONS;
     for (const sec of reqSecs) if (!new RegExp(`^## \\d+\\. .*${sec}`, 'm').test(body)) errors.push(`${tag}: 필수 절 누락 "${sec}"`);
     // 읽기 화면 규칙(2026-12-12 교과서형 개편): 목차 번호 = 본문 절 번호이므로 0부터 빠짐없이. 서재 목록의 한 줄 = 첫 학습 목표
     const secNums = [...body.matchAll(/^## (\d+)\.\s/gm)].map((m) => Number(m[1]));
@@ -587,23 +584,6 @@ export function validateAll({ graph, articles, profile = { projects: [] }, revie
     else if (!/[.)]$/.test(obj0) || /TODO/.test(obj0)) errors.push(`${tag}: 첫 학습 목표는 "~할 수 있다."처럼 완결된 한 문장`);
     const odd = tocUnclassified([...body.matchAll(/^## \d+\.\s*(.+)$/gm)].map((m) => m[1]));
     if (odd.length) warnings.push(`${tag}: 목차 묶음(시작하며·원리·실험과 풀이·실무와 복습)에 분류되지 않는 절 제목 — 앞 묶음에 붙음: ${odd.join(' / ')}`);
-    if (meta.track === 'trends') {
-      const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
-      if (!isDate(meta.as_of)) errors.push(`${tag}: 동향 브리프에 as_of(기준일, YYYY-MM-DD) 필요`);
-      if (!isDate(meta.valid_until)) errors.push(`${tag}: 동향 브리프에 valid_until(유효기간, YYYY-MM-DD) 필요`);
-      if (isDate(meta.as_of) && isDate(meta.valid_until)) {
-        const days = (Date.parse(meta.valid_until) - Date.parse(meta.as_of)) / 86400000;
-        if (days <= 0 || days > 180) errors.push(`${tag}: valid_until은 as_of 이후 180일 이내여야 함(현재 ${days}일)`);
-      }
-      if (!meta.scope) errors.push(`${tag}: 동향 브리프에 scope(주제 이름표) 필요`);
-      const rel = meta.related_articles || [];
-      if (rel.length < 2) errors.push(`${tag}: related_articles(연결할 기초·실무 설명집) 2개 이상 필요`);
-      for (const r of rel) {
-        const target = articles.find((x) => x.meta.id === r);
-        if (!target || target.meta.status !== 'published' || target.meta.track === 'trends') errors.push(`${tag}: related_articles의 ${r}는 공개된 기초·실무 설명집이 아님`);
-      }
-      if (!(meta.sources || []).some((s) => s.url)) errors.push(`${tag}: 동향 브리프는 접속해 확인한 URL 출처가 1개 이상 필요`);
-    }
     if (meta.track === 'domain') {
       for (const r of meta.related_articles || []) {
         const target = articles.find((x) => x.meta.id === r);
@@ -688,13 +668,13 @@ export function isolatedArticles(articles) {
   return pub.filter((a) => !pub.some((b) => b !== a && (b.body.includes(a.meta.id) || (b.meta.related_articles || []).includes(a.meta.id)))).map((a) => a.meta.id);
 }
 
-/** 분야별 마지막 공개일(동향 브리프 제외). 글이 없는 분야는 ''. */
+/** 분야별 마지막 공개일. 글이 없는 분야는 ''. */
 export function lastByField({ graph, articles }) {
   const disc = new Map(graph.concepts.map((c) => [c.id, c.discipline]));
   const last = Object.fromEntries(Object.keys(graph.disciplines).map((d) => [d, '']));
   for (const a of articles) {
     const d = disc.get(a.meta.concept);
-    if (d && a.meta.status === 'published' && a.meta.track !== 'trends' && a.meta.created_at > last[d]) last[d] = a.meta.created_at;
+    if (d && a.meta.status === 'published' && a.meta.created_at > last[d]) last[d] = a.meta.created_at;
   }
   return last;
 }
@@ -713,7 +693,7 @@ export function pickByRotation(candidates, last) {
 export const REFILL = { engineering: { min: 20, add: 10 }, domain: { min: 3, add: 5 } };
 export function planRefill({ graph, articles }) {
   const dom = new Set(graph.domainDisciplines || []);
-  const covered = new Set(articles.filter((a) => a.meta.status === 'published' && a.meta.track !== 'trends').map((a) => a.meta.concept));
+  const covered = new Set(articles.filter((a) => a.meta.status === 'published').map((a) => a.meta.concept));
   const total = {}, left = {};
   for (const d of Object.keys(graph.disciplines)) { total[d] = 0; left[d] = 0; }
   for (const c of graph.concepts) { total[c.discipline]++; if (!covered.has(c.id)) left[c.discipline]++; }
@@ -754,7 +734,7 @@ export function planDomainNext({ graph, articles, history = [], exclude = [] }) 
   const dom = new Set(graph.domainDisciplines || []);
   const byId = new Map(graph.concepts.map((c) => [c.id, c]));
   const pub = articles.filter((a) => a.meta.status === 'published');
-  const covered = new Set(pub.filter((a) => a.meta.track !== 'trends').map((a) => a.meta.concept));
+  const covered = new Set(pub.map((a) => a.meta.concept));
   const artById = new Map(articles.map((a) => [a.meta.id, a]));
   const prereqs = (id) => graph.relations.filter((r) => r.type === 'prerequisite' && r.to === id).map((r) => r.from);
   const ready = (id) => prereqs(id).every((p) => covered.has(p));
