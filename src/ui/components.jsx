@@ -56,6 +56,17 @@ export function Tabs({ items, current, label }) {
   </nav>;
 }
 
+/** 쓰는 만큼 늘어나는 입력칸. 최신 브라우저는 CSS(field-sizing)가, 나머지는 여기서 높이를 맞춘다 */
+export function AutoText({ value, className = '', ...rest }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || CSS.supports('field-sizing', 'content')) return;
+    el.style.height = 'auto'; el.style.height = `${el.scrollHeight + 2}px`;
+  }, [value]);
+  return <textarea ref={ref} className={`auto ${className}`} value={value} {...rest} />;
+}
+
 /** 분절 선택(라디오 묶음) */
 export function Seg({ name, legend, value, options, onChange, className = '', id }) {
   return <fieldset className={`seg ${className}`} id={id}>

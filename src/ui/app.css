@@ -675,7 +675,6 @@ details.qa > :not(summary) { font-family: var(--font-body); }
 .ask-lead p { margin: 6px 0 0; }
 .ask-form { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
 .ask-form input, .ask-form textarea { flex: 1 1 320px; min-width: 0; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--text-primary); font: inherit; font-size: var(--fs-base); }
-.ask-form textarea { resize: vertical; }
 .ask-form input:focus, .ask-form textarea:focus { outline: 2px solid var(--accent-primary); outline-offset: 1px; }
 .ask-form .btn { min-height: 50px; padding: 0 22px; font-weight: 650; }
 .ask-form:not(.compact) .btn { align-self: flex-end; }
@@ -726,11 +725,37 @@ details.qa > :not(summary) { font-family: var(--font-body); }
 .finish.done .finish-next :is(small, .muted, .finish-arrow) { color: inherit; }
 .pager small { display: block; margin-bottom: 2px; font-size: var(--fs-xs); color: var(--text-secondary); }
 
-/* 내 노트: 30초 설명과 메모를 나란히 */
-.my-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border-subtle); }
-.my-notes > section { margin-top: 0 !important; min-width: 0; }
-.my-notes h2 { margin-top: 0; }
-@media (max-width: 700px) { .finish, .my-notes { grid-template-columns: 1fr; } .finish-next { border-left: 0; border-top: 1px solid var(--border-subtle); } .my-notes { gap: 28px; } .home-progress { gap: 14px 28px; } .home-progress .resume { margin-left: 0; width: 100%; } }
+/* 입력칸: 쓰는 만큼 늘어나고, 크기 조절 손잡이 없음 */
+textarea.auto { display: block; resize: none; overflow: hidden; field-sizing: content; font-size: var(--fs-base); line-height: 1.75; }
+
+/* 내 노트: 한 장의 노트에 30초 설명과 메모 */
+.notebook { margin-top: 40px; }
+.notebook > h2 { margin: 0 0 12px; font-size: var(--fs-lg); }
+.nb-sheet { border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-raised); overflow: hidden; }
+.reader .nb-part { margin: 0; padding: 20px 24px 14px; max-width: none; transition: box-shadow .15s; }
+.nb-part + .nb-part { border-top: 1px solid var(--border-subtle); }
+.nb-part:focus-within { box-shadow: inset 3px 0 0 var(--accent-primary); }
+.nb-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.nb-head h3 { margin: 0; font-size: var(--fs-base); }
+.nb-goals { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 3px; font-size: var(--fs-sm); color: var(--text-secondary); }
+.nb-goals li { position: relative; padding-left: 16px; }
+.nb-goals li::before { content: ""; position: absolute; left: 1px; top: .6em; width: 6px; height: 6px; border: 1.5px solid var(--border-strong); border-radius: 50%; }
+.nb-part textarea.auto { margin: 16px 0 0; padding: 0; min-height: 5.25em; border: 0; border-radius: 0; background: transparent; outline: none; font-family: var(--font-body); font-size: var(--fs-md); }
+.nb-part.explain textarea.auto { min-height: 7em; }
+textarea::placeholder, input::placeholder { color: var(--text-tertiary); opacity: 1; }
+.nb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 32px; margin-top: 8px; }
+.nb-foot .btn { margin-left: auto; order: 9; }
+.nb-part #explain-setup { margin: 0 0 6px; }
+
+/* 질문 쓰기(게시판): 입력칸과 버튼을 한 상자에 */
+.ask-form:not(.compact) { gap: 0; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-raised); padding: 18px 20px 14px; align-items: center; }
+.ask-form:not(.compact):focus-within { border-color: var(--accent-primary); box-shadow: 0 0 0 1px var(--accent-primary); }
+.ask-form:not(.compact) textarea.auto { flex: 1 1 100%; padding: 0; min-height: 5.25em; border: 0; border-radius: 0; background: transparent; outline: none; font-size: var(--fs-md); }
+.ask-form:not(.compact) .ask-count { margin-right: auto; }
+.ask-form:not(.compact) .btn { min-height: 40px; align-self: center; }
+.ask-form:not(.compact) .ask-note { margin-top: 10px; }
+
+@media (max-width: 700px) { .finish { grid-template-columns: 1fr; } .finish-next { border-left: 0; border-top: 1px solid var(--border-subtle); } .reader .nb-part { padding: 16px 16px 10px; } .home-progress { gap: 14px 28px; } .home-progress .resume { margin-left: 0; width: 100%; } }
 
 /* 문항 */
 .qa-from { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: 400; color: var(--text-secondary); }

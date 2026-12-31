@@ -13,7 +13,7 @@ import { href } from '../router.js';
 import { attachGrades } from '../grading.js';
 import { tocGroups } from '../../reader.js';
 import { reducedMotion, usePrefs, setPrefs, SIZES, LEADINGS } from '../prefs.js';
-import { DiscChip, ArticleDisc, StatusPill, Minutes, PendingPill, ConceptLink, Seg, artHref } from '../components.jsx';
+import { DiscChip, ArticleDisc, StatusPill, Minutes, PendingPill, ConceptLink, Seg, AutoText, artHref } from '../components.jsx';
 
 /** 연결된 지식: 개념 그래프(선행·응용·관련)에서 자동으로 만든다. 공학 설명집에서는 도메인 쪽 연결만 보인다. */
 function ConnectedKnowledge({ a }) {
@@ -75,11 +75,13 @@ function Explain({ a }) {
     } finally { if (alive.current) setBusy(false); }
   };
   const shown = live || fb?.text || '';
-  return <section className="explain" aria-labelledby="explain-h">
-    <h2 id="explain-h"><label htmlFor="explain">30초 설명</label></h2>
-    <p className="muted small">처음 듣는 사람에게 30초 안에 설명한다고 생각하고 자기 말로 써 보세요. 학습 목표를 다 덮었는지가 기준입니다.</p>
-    <textarea id="explain" rows={4} value={text} onChange={(e) => onInput(e.target.value)} placeholder="예: Big-O는 입력이 커질 때 비용이 어떤 속도로 늘어나는지를 상수배를 빼고 비교하는 표기다. …" />
-    <div className="row">
+  const n = [...text.trim()].length;
+  return <section className="nb-part explain" aria-labelledby="explain-h">
+    <div className="nb-head"><h3 id="explain-h"><label htmlFor="explain">30초 설명</label></h3><span className="muted small">처음 듣는 사람에게 말하듯</span></div>
+    <ul className="nb-goals" aria-label="담을 내용(학습 목표)">{a.objectives.slice(0, 3).map((o, k) => <li key={k}>{o}</li>)}</ul>
+    <AutoText id="explain" rows={5} value={text} onChange={(e) => onInput(e.target.value)} placeholder="한 문장으로 정의하고, 왜 필요한지, 예를 하나 들어 보세요." />
+    <div className="nb-foot">
+      <span className="muted small nb-count">{n ? `${n}자` : '3~4문장이면 충분합니다'}</span>
       {usable ? <button type="button" className="btn" id="explain-fb" disabled={busy} onClick={ask}>AI 피드백 받기{srv.model ? ` (${srv.model})` : ''}</button> : null}
       <span className="muted small" id="explain-state" aria-live="polite">{state}</span>
     </div>
@@ -98,10 +100,10 @@ function Notes({ id }) {
   // 다른 기기 기록을 가져와 바뀌면(서버 동기화) 입력 중이 아닐 때 화면에 반영
   useEffect(() => { if (!t.current && stored !== v) setV(stored); }, [stored]);
   useEffect(() => () => clearTimeout(t.current), []);
-  return <section className="notes" aria-labelledby="notes-h"><h2 id="notes-h"><label htmlFor="notes">내 메모</label></h2>
-    <textarea id="notes" rows={4} value={v} placeholder="내 말로 요약하거나, 다시 볼 때 필요한 것을 적어 두세요."
+  return <section className="nb-part notes" aria-labelledby="notes-h"><div className="nb-head"><h3 id="notes-h"><label htmlFor="notes">메모</label></h3><span className="muted small">나만 보는 기록</span></div>
+    <AutoText id="notes" rows={3} value={v} placeholder="기억할 점이나 헷갈린 점을 적어 두세요."
       onChange={(e) => { const x = e.target.value; setV(x); setSt('입력 중…'); clearTimeout(t.current); t.current = setTimeout(() => { t.current = null; setProgress(id, { notes: x.slice(0, 5000) }); setSt('저장됨'); }, 600); }} />
-    <p className="muted small" id="notes-state" aria-live="polite">{st}</p></section>;
+    <div className="nb-foot"><span className="muted small" id="notes-state" aria-live="polite">{st || (v ? '저장됨' : '쓰면 자동으로 저장됩니다')}</span></div></section>;
 }
 
 /** 내 학습 상태: 상태·책갈피·복습 예약·문항 현황 */
@@ -362,7 +364,7 @@ export function Article({ id }) {
 
       <Finish a={a} next={next} />
       {prev ? <nav className="pager" aria-label="이전 글"><a href={artHref(prev.id)} className="prev"><small>이전 글</small>{prev.title}</a></nav> : null}
-      <div className="my-notes"><Explain a={a} /><Notes id={id} /></div>
+      <section className="notebook" aria-labelledby="nb-h"><h2 id="nb-h">내 노트</h2><div className="nb-sheet"><Explain a={a} /><Notes id={id} /></div></section>
       {a.track === 'domain' ? null : <section className="relations" aria-label="관련 개념"><h2>개념 연결</h2><div className="rel-grid"><RelBlock label="선행 개념" list={nb.prerequisites} /><RelBlock label="후속 개념" list={nb.next} /><RelBlock label="응용되는 곳" list={nb.applications} /><RelBlock label="이 개념에 기반" list={nb.appliedFrom} /><RelBlock label="관련 개념" list={nb.related} /></div></section>}
       <ConnectedKnowledge a={a} />
       <Sources a={a} />

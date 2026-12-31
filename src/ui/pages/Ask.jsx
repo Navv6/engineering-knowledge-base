@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { KB } from '../data.js';
 import { href } from '../router.js';
-import { artHref, ArticleDisc, PageHead } from '../components.jsx';
+import { artHref, ArticleDisc, AutoText, PageHead } from '../components.jsx';
 import { apiUrl, detectServer, loginUrl } from '../../server.js';
 
 const md = (ymd) => { const [, m, d] = ymd.split('-'); return `${+m}월 ${+d}일`; };
@@ -63,7 +63,8 @@ export function AskForm({ compact = false }) {
   const common = { id, value: v, maxLength: QMAX, onChange: (e) => setV(e.target.value), placeholder: '예) 비 오는 날엔 왜 라면이 더 당길까?' };
   return <form className={`ask-form${compact ? ' compact' : ''}`} onSubmit={submit}>
     <label className="sr-only" htmlFor={id}>궁금한 것</label>
-    {compact ? <input {...common} /> : <textarea rows={3} {...common} />}
+    {compact ? <input {...common} /> : <AutoText rows={3} {...common} />}
+    {compact ? null : <span className="ask-count muted small">{[...v].length} / {QMAX}자</span>}
     <button type="submit" className="btn primary" disabled={busy}>{busy ? '보내는 중…' : '질문하기'}</button>
     {msg ? <p className="ask-note small" role="status">{msg.text}{msg.link ? <> <a href={msg.link[1]}>{msg.link[0]}</a></> : null}</p> : null}
   </form>;
