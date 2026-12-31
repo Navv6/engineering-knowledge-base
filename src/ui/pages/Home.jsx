@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { dateInTZ, dueCards } from '../../core.js';
+import { dateInTZ, dueCards, pickToday } from '../../core.js';
 import { KB, TZ, DAYS } from '../data.js';
 import { useLearning, prog } from '../store-hook.js';
 import { href } from '../router.js';
-import { useToday } from '../Bookshelf.jsx';
 import { artHref } from '../components.jsx';
 import { NewsStrip } from '../News.jsx';
 import { AskForm, AskRow, answered } from './Ask.jsx';
@@ -11,6 +10,13 @@ import { headline, softWrap } from '../headline.js';
 import { useAutoplay, PlayToggle } from '../autoplay.jsx';
 
 // 오늘(홈): 오늘 무엇을 읽을지(오늘의 읽기) · 무슨 일이 있었는지(이번 주 소식) · 무엇을 할 수 있는지(질문하기)
+/** 오늘의 읽기로 고른 글 */
+function useToday() {
+  const s = useLearning();
+  const st = s.settings;
+  return pickToday({ articles: KB.ARTICLES, order: KB.ORDER, progress: s.progress, conceptRank: KB.CONCEPT_ORDER, foundationCount: st.daily_foundation_count, engineeringCount: st.daily_engineering_count });
+}
+
 /** 오늘의 책 배너 한 장: 제목·학습 목표·읽기 버튼, 오른쪽에 이 글의 그림(없거나 못 불러오면 목차 노선) */
 function HeroBook({ x, lane, dateText, active }) {
   const a = x.article;

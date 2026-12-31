@@ -177,91 +177,6 @@ input[type="checkbox"], input[type="radio"] { min-height: 0; accent-color: var(-
   
 }
 
-/* ---------- 서재 ----------
-   큰 분류 → 분야 → 학습 순서 목차. 보기 방식(점 격자·진도 막대·면적 타일·진도 링)은 설정에서 고른다. */
-.library-wall { margin-bottom: 40px; padding-top: 4px; }
-.wall-head h2 small { display: inline-block; }
-.wall-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
-.wall-head h2 { margin: 0; font-size: var(--fs-lg); text-wrap: wrap; word-break: keep-all; letter-spacing: -.015em; }
-.wall-sub { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin: 6px 0 16px; }
-.wall-sub p { margin: 0; }
-
-.shelf-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; margin: 0; }
-.shelf-legend li { display: inline-flex; align-items: center; gap: 6px; }
-.lg-cell { width: 10px; height: 10px; border-radius: 2px; background: var(--text-secondary); border: 1.5px solid var(--text-secondary); }
-.lg-cell.plan { background: transparent; }
-.lg-cell.und { background: var(--text-primary); border-color: var(--text-primary); }
-.lg-today { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-primary); }
-
-.ov-btn { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--radius-sm); }
-.ov-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.ov-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.chev { display: inline-block; width: 1.1em; color: var(--text-secondary); font-size: .8em; }
-.ov-count { font-size: var(--fs-xs); color: var(--text-secondary); white-space: nowrap; }
-.ov-disc[aria-pressed="true"] { background: var(--accent-soft); }
-.ov-disc[aria-pressed="true"] .ov-name { color: var(--accent-primary); }
-.ov-btn:hover .ov-name { text-decoration: underline; text-underline-offset: 3px; }
-
-/* 점 격자: 줄 목록. 분류 줄 아래로 분야 줄이 들여 쓰여 펼쳐진다 */
-.ov-waffle { display: grid; gap: 0; }
-.ov-waffle .ov-cat { border-bottom: 1px solid var(--border-subtle); padding: 6px 0; }
-.ov-waffle .ov-face { display: grid; grid-template-columns: 11em 6.5em minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px 8px; }
-
-.ov-head .ov-name { font-size: var(--fs-base); }
-.ov-sub { padding: 2px 0 6px; }
-.ov-waffle .ov-disc .ov-face { padding-left: calc(8px + 1.1em); }
-.ov-disc .ov-name { font-weight: 500; font-size: var(--fs-sm); }
-.cells { display: flex; flex-wrap: wrap; gap: 2px; }
-.cell { position: relative; width: 10px; height: 10px; border-radius: 2px; background: var(--c); border: 1.5px solid var(--c); }
-.ov-head .cell { width: 7px; height: 7px; border-width: 1px; }
-.cell.plan { background: transparent; opacity: .75; }
-.cell.und { background: var(--text-primary); border-color: var(--text-primary); }
-.cell.today::after { content: ""; position: absolute; inset: -4px; border: 2px solid var(--accent-primary); border-radius: 3px; }
-.cell[data-ribbon]::before { content: ""; position: absolute; left: 50%; top: -4px; width: 2px; height: 8px; margin-left: -1px; background: var(--ribbon); }
-.cell[data-ribbon="reading"]::before { background: var(--accent-primary); }
-
-/* 분야 목차: 학습 순서. 넓은 화면은 두 단(위에서 아래로 읽는다) */
-.shelf-index { margin-top: 24px; border-top: 2px solid var(--c); padding-top: 12px; }
-.shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
-.shelf-head h3 { margin: 0; font-size: var(--fs-md); }
-.shelf-head h3 .muted { font-weight: 400; font-size: var(--fs-sm); margin-left: 4px; }
-.shelf-more { margin-left: auto; }
-.ix { list-style: none; margin: 0; padding: 0; columns: 2 380px; column-gap: 40px; }
-.ix-item { break-inside: avoid; display: grid; grid-template-columns: 2.4em minmax(0, auto) minmax(12px, 1fr) auto; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border-subtle); }
-.ix-n { font-size: var(--fs-md); font-weight: 600; color: var(--c); letter-spacing: -.02em; }
-.ix-t { min-width: 0; display: inline-flex; align-items: baseline; gap: 6px; }
-.ix-t a { color: var(--text-primary); font-weight: 600; text-decoration: none; }
-.ix-t a:hover { color: var(--accent-primary); text-decoration: underline; }
-.ix-t a.pulling { color: var(--accent-primary); }
-.ix-lead { border-bottom: 1px dotted var(--border-strong); transform: translateY(-4px); }
-.ix-meta { display: inline-flex; gap: 10px; align-items: baseline; font-size: var(--fs-xs); color: var(--text-secondary); white-space: nowrap; }
-.ix-st.st-understood { color: var(--status-success); } .ix-st.st-reading { color: var(--accent-primary); } .ix-st.st-review { color: var(--status-warning); }
-.ix-item.plan .ix-n, .ix-item.plan .ix-t { color: var(--text-tertiary); }
-.ix-item.plan .ix-t span { font-weight: 400; }
-.ix-today { font-size: var(--fs-xs); font-weight: 700; color: var(--accent-on); background: var(--accent-primary); padding: 0 5px; border-radius: 3px; }
-.ix-ribbon { display: inline-block; width: 7px; height: 12px; background: var(--ribbon); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); flex: none; }
-.ix-ribbon.reading { background: var(--accent-primary); }
-@media (max-width: 860px) {
-  .ov-waffle .ov-face { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
-  .ov-waffle .ov-face .cells { grid-column: 1 / -1; }
-
-  /* 좁은 화면 목차: 제목은 한 줄 전체, 단계·분량·상태는 그 아래(제목이 눌리지 않게) */
-  .ix-item { grid-template-columns: 2.2em minmax(0, 1fr); row-gap: 2px; }
-  .ix-lead { display: none; }
-  .ix-meta { grid-column: 2; white-space: normal; flex-wrap: wrap; }
-  .shelf-more { margin-left: 0; }
-}
-
- 
-
-/* 목차의 제목 → 글 제목으로 이어지는 전환 */
-::view-transition-group(book) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
-::view-transition-old(book), ::view-transition-new(book) { height: 100%; }
-::view-transition-old(root) { animation: .22s ease-out both vt-fade-out; }
-::view-transition-new(root) { animation: .32s ease-out .08s both vt-fade-in; }
-@keyframes vt-fade-out { to { opacity: 0; } }
-@keyframes vt-fade-in { from { opacity: 0; transform: translateY(8px); } }
-
 /* ---------- 글(설명집): 교과서형 읽기 화면 ----------
    목차(240) | 본문(680) | 여백(220). 본문 18px, 줄 간격은 화면 설정, 문단 간격 16px, 절 간격 48px */
 .reader { --measure: 680px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; max-width: none; }
@@ -274,7 +189,7 @@ input[type="checkbox"], input[type="radio"] { min-height: 0; accent-color: var(-
 .art-ctl { display: flex; align-items: center; gap: 14px; }
 .lvl-seg { border-radius: var(--radius-sm); }
 .lvl-seg span { padding: 4px 10px; font-size: var(--fs-xs); }
-.art-head h1 { view-transition-name: book; width: fit-content; max-width: 100%; font-size: var(--fs-page); line-height: 1.22; letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance; }
+.art-head h1 { width: fit-content; max-width: 100%; font-size: var(--fs-page); line-height: 1.22; letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance; }
 .art-sub { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 .art-head .en { color: var(--text-secondary); margin: 0; font-size: var(--fs-base); }
 .art-meta { margin: 0; color: var(--text-secondary); font-size: var(--fs-sm); display: inline-flex; align-items: baseline; gap: 4px; }

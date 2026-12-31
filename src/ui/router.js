@@ -36,10 +36,3 @@ export function navigate(path, { replace = false } = {}) {
   if (replace) { history.replaceState(null, '', `#${path}`); current = parseHash(); listeners.forEach((f) => f()); }
   else location.hash = path;
 }
-
-/** 화면 전환 효과(View Transitions) 안에서 쓰는 동기 이동: hashchange를 기다리지 않고 바로 다시 그린다 */
-export function navigateNow(path) {
-  history.pushState(null, '', `#${path}`);
-  current = parseHash();
-  listeners.forEach((f) => f());
-}
