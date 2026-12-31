@@ -2344,6 +2344,545 @@
         "운영"
       ],
       "planned_article": "SEC-AUDIT-001"
+    },
+    {
+      "id": "coupling-cohesion",
+      "title_ko": "결합도와 응집도",
+      "title_en": "Coupling and Cohesion",
+      "aliases": [
+        "모듈화",
+        "관심사 분리"
+      ],
+      "discipline": "SE",
+      "tags": [
+        "설계"
+      ],
+      "planned_article": "SE-COUP-001",
+      "question": "한 곳을 고쳤는데 왜 엉뚱한 곳이 고장 날까?"
+    },
+    {
+      "id": "design-patterns",
+      "title_ko": "디자인 패턴",
+      "title_en": "Design Patterns",
+      "aliases": [
+        "GoF 패턴",
+        "전략 패턴"
+      ],
+      "discipline": "SE",
+      "tags": [
+        "설계"
+      ],
+      "planned_article": "SE-PAT-001",
+      "question": "개발자들은 왜 비슷한 해법에 이름을 붙였을까?"
+    },
+    {
+      "id": "refactoring-technical-debt",
+      "title_ko": "리팩터링과 기술 부채",
+      "title_en": "Refactoring and Technical Debt",
+      "aliases": [
+        "리팩터링",
+        "기술 부채"
+      ],
+      "discipline": "SE",
+      "tags": [
+        "유지보수"
+      ],
+      "planned_article": "SE-REFAC-001",
+      "question": "잘 돌아가는 코드를 왜 다시 고칠까?"
+    },
+    {
+      "id": "monolith-microservices",
+      "title_ko": "모놀리스와 마이크로서비스",
+      "title_en": "Monolith and Microservices",
+      "aliases": [
+        "MSA",
+        "마이크로서비스"
+      ],
+      "discipline": "SE",
+      "tags": [
+        "설계"
+      ],
+      "planned_article": "SE-MSA-001",
+      "question": "큰 프로그램을 쪼개면 정말 좋아질까?"
+    },
+    {
+      "id": "domain-driven-design",
+      "title_ko": "도메인 주도 설계",
+      "title_en": "Domain-Driven Design",
+      "aliases": [
+        "DDD",
+        "바운디드 컨텍스트"
+      ],
+      "discipline": "SE",
+      "tags": [
+        "설계"
+      ],
+      "planned_article": "SE-DDD-001",
+      "question": "현장 용어와 코드 이름이 다르면 무슨 일이 생길까?"
+    },
+    {
+      "id": "code-review",
+      "title_ko": "코드 리뷰",
+      "title_en": "Code Review",
+      "aliases": [
+        "풀 리퀘스트 리뷰"
+      ],
+      "discipline": "SE",
+      "tags": [
+        "협업"
+      ],
+      "planned_article": "SE-REVIEW-001",
+      "question": "다른 사람이 읽으면 왜 오류가 줄까?"
+    },
+    {
+      "id": "debugging-root-cause",
+      "title_ko": "디버깅과 원인 추적",
+      "title_en": "Debugging and Root Cause Analysis",
+      "aliases": [
+        "디버깅",
+        "이분 탐색 디버깅"
+      ],
+      "discipline": "SE",
+      "tags": [
+        "유지보수"
+      ],
+      "planned_article": "SE-DEBUG-001",
+      "question": "가끔만 나는 오류는 어떻게 잡을까?"
+    },
+    {
+      "id": "performance-profiling",
+      "title_ko": "성능 측정과 병목 찾기",
+      "title_en": "Performance Profiling",
+      "aliases": [
+        "프로파일링",
+        "암달의 법칙"
+      ],
+      "discipline": "SE",
+      "tags": [
+        "성능"
+      ],
+      "planned_article": "SE-PERF-001",
+      "question": "느린 프로그램은 어디부터 고쳐야 할까?"
+    },
+    {
+      "id": "query-plan-tuning",
+      "title_ko": "쿼리 실행 계획과 튜닝",
+      "title_en": "Query Plans and Tuning",
+      "aliases": [
+        "쿼리 튜닝",
+        "EXPLAIN 읽기"
+      ],
+      "discipline": "DE",
+      "tags": [
+        "데이터베이스"
+      ],
+      "planned_article": "DE-QUERY-001",
+      "question": "같은 결과인데 왜 어떤 조회는 100배 느릴까?"
+    },
+    {
+      "id": "replication-sharding",
+      "title_ko": "복제와 샤딩",
+      "title_en": "Replication and Sharding",
+      "aliases": [
+        "샤딩",
+        "읽기 복제본"
+      ],
+      "discipline": "DE",
+      "tags": [
+        "데이터베이스"
+      ],
+      "planned_article": "DE-REPL-001",
+      "question": "데이터가 한 대에 안 들어가면 어떻게 나눌까?"
+    },
+    {
+      "id": "nosql-storage-choice",
+      "title_ko": "NoSQL과 저장소 선택",
+      "title_en": "NoSQL and Storage Choice",
+      "aliases": [
+        "NoSQL",
+        "문서 데이터베이스"
+      ],
+      "discipline": "DE",
+      "tags": [
+        "데이터베이스"
+      ],
+      "planned_article": "DE-NOSQL-001",
+      "question": "표가 아닌 데이터는 어디에 넣을까?"
+    },
+    {
+      "id": "data-lake-lakehouse",
+      "title_ko": "데이터 레이크와 레이크하우스",
+      "title_en": "Data Lake and Lakehouse",
+      "aliases": [
+        "데이터 레이크",
+        "레이크하우스"
+      ],
+      "discipline": "DE",
+      "tags": [
+        "데이터 플랫폼"
+      ],
+      "planned_article": "DE-LAKE-001",
+      "question": "일단 다 모아 두면 나중에 쓸 수 있을까?"
+    },
+    {
+      "id": "data-lineage-catalog",
+      "title_ko": "데이터 계보와 카탈로그",
+      "title_en": "Data Lineage and Catalog",
+      "aliases": [
+        "데이터 계보",
+        "데이터 카탈로그"
+      ],
+      "discipline": "DE",
+      "tags": [
+        "데이터 플랫폼"
+      ],
+      "planned_article": "DE-LINE-001",
+      "question": "이 숫자는 어디서 왔을까?"
+    },
+    {
+      "id": "zero-downtime-migration",
+      "title_ko": "무중단 데이터베이스 변경",
+      "title_en": "Zero-Downtime Database Migration",
+      "aliases": [
+        "스키마 마이그레이션",
+        "확장·축소 변경"
+      ],
+      "discipline": "DE",
+      "tags": [
+        "데이터베이스"
+      ],
+      "planned_article": "DE-MIGR-001",
+      "question": "서비스를 켜 둔 채 표 구조를 바꿀 수 있을까?"
+    },
+    {
+      "id": "backup-recovery",
+      "title_ko": "백업과 복구 목표",
+      "title_en": "Backup and Recovery Objectives",
+      "aliases": [
+        "RPO",
+        "RTO"
+      ],
+      "discipline": "DE",
+      "tags": [
+        "데이터베이스"
+      ],
+      "planned_article": "DE-BACKUP-001",
+      "question": "백업이 있는데 왜 복구에 실패할까?"
+    },
+    {
+      "id": "taxonomy-controlled-vocabulary",
+      "title_ko": "분류 체계와 통제 어휘",
+      "title_en": "Taxonomy and Controlled Vocabulary",
+      "aliases": [
+        "택소노미",
+        "시소러스"
+      ],
+      "discipline": "KE",
+      "tags": [
+        "지식 구조"
+      ],
+      "planned_article": "KE-TAX-001",
+      "question": "같은 물건을 부서마다 다르게 부르면?"
+    },
+    {
+      "id": "shacl-graph-validation",
+      "title_ko": "SHACL과 지식 그래프 검증",
+      "title_en": "SHACL and Knowledge Graph Validation",
+      "aliases": [
+        "SHACL",
+        "그래프 제약 검증"
+      ],
+      "discipline": "KE",
+      "tags": [
+        "지식 그래프"
+      ],
+      "planned_article": "KE-SHACL-001",
+      "question": "그래프에 잘못된 사실이 들어오면 누가 막을까?"
+    },
+    {
+      "id": "logical-inference",
+      "title_ko": "규칙과 논리로 추론하기",
+      "title_en": "Logical Inference",
+      "aliases": [
+        "전방 추론",
+        "후방 추론"
+      ],
+      "discipline": "KE",
+      "tags": [
+        "지식 그래프"
+      ],
+      "planned_article": "KE-INFER-001",
+      "question": "적지 않은 사실을 컴퓨터가 어떻게 알아낼까?"
+    },
+    {
+      "id": "graph-rag",
+      "title_ko": "그래프 기반 RAG",
+      "title_en": "Graph-Based RAG",
+      "aliases": [
+        "그래프 RAG"
+      ],
+      "discipline": "KE",
+      "tags": [
+        "검색"
+      ],
+      "planned_article": "KE-GRAG-001",
+      "question": "문서 여러 개를 이어야 답이 나오는 질문은?"
+    },
+    {
+      "id": "force-moment-equilibrium",
+      "title_ko": "힘과 모멘트의 평형",
+      "title_en": "Force and Moment Equilibrium",
+      "aliases": [
+        "정역학",
+        "모멘트"
+      ],
+      "discipline": "ME",
+      "tags": [
+        "역학"
+      ],
+      "planned_article": "ME-STATIC-001",
+      "question": "문손잡이는 왜 경첩에서 먼 쪽에 있을까?"
+    },
+    {
+      "id": "heat-transfer",
+      "title_ko": "열전달",
+      "title_en": "Heat Transfer",
+      "aliases": [
+        "전도",
+        "대류",
+        "복사"
+      ],
+      "discipline": "ME",
+      "tags": [
+        "열"
+      ],
+      "planned_article": "ME-HEAT-001",
+      "question": "금속 의자는 왜 나무 의자보다 차갑게 느껴질까?"
+    },
+    {
+      "id": "thermodynamics-heat-pump",
+      "title_ko": "열역학과 열펌프",
+      "title_en": "Thermodynamics and Heat Pumps",
+      "aliases": [
+        "열역학 법칙",
+        "냉동 사이클"
+      ],
+      "discipline": "ME",
+      "tags": [
+        "열"
+      ],
+      "planned_article": "ME-THERMO-001",
+      "question": "에어컨은 어떻게 더운 바깥으로 열을 버릴까?"
+    },
+    {
+      "id": "vibration-resonance",
+      "title_ko": "진동과 공진",
+      "title_en": "Vibration and Resonance",
+      "aliases": [
+        "고유 진동수",
+        "공진"
+      ],
+      "discipline": "ME",
+      "tags": [
+        "역학"
+      ],
+      "planned_article": "ME-VIB-001",
+      "question": "세탁기는 왜 특정 속도에서 심하게 떨릴까?"
+    },
+    {
+      "id": "fatigue-failure",
+      "title_ko": "피로 파괴",
+      "title_en": "Fatigue Failure",
+      "aliases": [
+        "S-N 곡선",
+        "반복 하중"
+      ],
+      "discipline": "ME",
+      "tags": [
+        "재료"
+      ],
+      "planned_article": "ME-FATIG-001",
+      "question": "철사를 여러 번 구부리면 왜 끊어질까?"
+    },
+    {
+      "id": "friction-wear-lubrication",
+      "title_ko": "마찰·마모·윤활",
+      "title_en": "Friction, Wear and Lubrication",
+      "aliases": [
+        "트라이볼로지",
+        "윤활"
+      ],
+      "discipline": "ME",
+      "tags": [
+        "재료"
+      ],
+      "planned_article": "ME-TRIB-001",
+      "question": "기름 한 방울이 왜 기계 수명을 늘릴까?"
+    },
+    {
+      "id": "gears-power-transmission",
+      "title_ko": "기어와 동력 전달",
+      "title_en": "Gears and Power Transmission",
+      "aliases": [
+        "기어비",
+        "토크"
+      ],
+      "discipline": "ME",
+      "tags": [
+        "기계요소"
+      ],
+      "planned_article": "ME-GEAR-001",
+      "question": "자전거 기어를 바꾸면 왜 언덕이 쉬워질까?"
+    },
+    {
+      "id": "feedback-control-pid",
+      "title_ko": "피드백 제어와 PID",
+      "title_en": "Feedback Control and PID",
+      "aliases": [
+        "PID 제어",
+        "되먹임 제어"
+      ],
+      "discipline": "ME",
+      "tags": [
+        "제어"
+      ],
+      "planned_article": "ME-PID-001",
+      "question": "온도 조절기는 왜 목표 온도 주변을 오르내릴까?"
+    },
+    {
+      "id": "compilers-interpreters",
+      "title_ko": "컴파일러와 인터프리터",
+      "title_en": "Compilers and Interpreters",
+      "aliases": [
+        "컴파일러",
+        "인터프리터"
+      ],
+      "discipline": "CS",
+      "tags": [
+        "언어"
+      ],
+      "planned_article": "CS-COMP-001",
+      "question": "사람이 쓴 코드를 컴퓨터는 어떻게 알아들을까?"
+    },
+    {
+      "id": "data-compression",
+      "title_ko": "데이터 압축",
+      "title_en": "Data Compression",
+      "aliases": [
+        "허프만 부호",
+        "무손실 압축"
+      ],
+      "discipline": "CS",
+      "tags": [
+        "정보"
+      ],
+      "planned_article": "CS-ZIP-001",
+      "question": "압축하면 줄어든 부분은 어디로 갔을까?"
+    },
+    {
+      "id": "cpu-gpu-parallelism",
+      "title_ko": "CPU·GPU와 병렬 처리",
+      "title_en": "CPU, GPU and Parallelism",
+      "aliases": [
+        "병렬 처리",
+        "메모리 계층"
+      ],
+      "discipline": "CS",
+      "tags": [
+        "하드웨어"
+      ],
+      "planned_article": "CS-GPU-001",
+      "question": "AI에는 왜 그래픽카드가 필요할까?"
+    },
+    {
+      "id": "shortest-path",
+      "title_ko": "최단 경로 탐색",
+      "title_en": "Shortest Path Search",
+      "aliases": [
+        "다익스트라",
+        "A* 탐색"
+      ],
+      "discipline": "CS",
+      "tags": [
+        "알고리즘"
+      ],
+      "planned_article": "CS-PATH-001",
+      "question": "내비게이션은 어떻게 빠른 길을 찾을까?"
+    },
+    {
+      "id": "p-vs-np",
+      "title_ko": "풀기 어려운 문제(P와 NP)",
+      "title_en": "P versus NP",
+      "aliases": [
+        "NP-완전",
+        "계산 복잡도 이론"
+      ],
+      "discipline": "CS",
+      "tags": [
+        "알고리즘"
+      ],
+      "planned_article": "CS-NP-001",
+      "question": "답 확인은 쉬운데 찾기는 왜 어려울까?"
+    },
+    {
+      "id": "convolutional-networks",
+      "title_ko": "합성곱 신경망과 이미지 인식",
+      "title_en": "Convolutional Networks and Image Recognition",
+      "aliases": [
+        "CNN",
+        "합성곱"
+      ],
+      "discipline": "AI",
+      "tags": [
+        "이미지"
+      ],
+      "planned_article": "AI-CNN-001",
+      "question": "컴퓨터는 사진에서 불량을 어떻게 알아볼까?"
+    },
+    {
+      "id": "reinforcement-learning",
+      "title_ko": "강화학습",
+      "title_en": "Reinforcement Learning",
+      "aliases": [
+        "보상 학습",
+        "Q-러닝"
+      ],
+      "discipline": "AI",
+      "tags": [
+        "학습"
+      ],
+      "planned_article": "AI-RL-001",
+      "question": "정답을 안 알려 줘도 배울 수 있을까?"
+    },
+    {
+      "id": "diffusion-models",
+      "title_ko": "확산 모델",
+      "title_en": "Diffusion Models",
+      "aliases": [
+        "디퓨전 모델",
+        "이미지 생성"
+      ],
+      "discipline": "AI",
+      "tags": [
+        "생성"
+      ],
+      "planned_article": "AI-DIFF-001",
+      "question": "그림 AI는 왜 잡음에서 시작할까?"
+    },
+    {
+      "id": "quantization-local-llm",
+      "title_ko": "양자화와 로컬 LLM",
+      "title_en": "Quantization and Local LLMs",
+      "aliases": [
+        "양자화",
+        "온디바이스 LLM"
+      ],
+      "discipline": "AI",
+      "tags": [
+        "LLM"
+      ],
+      "planned_article": "AI-QUANT-001",
+      "question": "큰 AI 모델을 내 컴퓨터에서 돌릴 수 있을까?"
     }
   ],
   "relations": [
@@ -3516,6 +4055,371 @@
       "from": "access-control-rbac",
       "to": "audit-logging",
       "type": "prerequisite"
+    },
+    {
+      "from": "coupling-cohesion",
+      "to": "software-testing",
+      "type": "related"
+    },
+    {
+      "from": "coupling-cohesion",
+      "to": "design-patterns",
+      "type": "prerequisite"
+    },
+    {
+      "from": "coupling-cohesion",
+      "to": "refactoring-technical-debt",
+      "type": "prerequisite"
+    },
+    {
+      "from": "software-testing",
+      "to": "refactoring-technical-debt",
+      "type": "prerequisite"
+    },
+    {
+      "from": "coupling-cohesion",
+      "to": "monolith-microservices",
+      "type": "prerequisite"
+    },
+    {
+      "from": "rest-api-design",
+      "to": "monolith-microservices",
+      "type": "prerequisite"
+    },
+    {
+      "from": "monolith-microservices",
+      "to": "distributed-consistency",
+      "type": "related"
+    },
+    {
+      "from": "coupling-cohesion",
+      "to": "domain-driven-design",
+      "type": "prerequisite"
+    },
+    {
+      "from": "domain-driven-design",
+      "to": "ontology-design",
+      "type": "related"
+    },
+    {
+      "from": "domain-driven-design",
+      "to": "requirements-discovery",
+      "type": "related"
+    },
+    {
+      "from": "git-version-control",
+      "to": "code-review",
+      "type": "prerequisite"
+    },
+    {
+      "from": "code-review",
+      "to": "software-testing",
+      "type": "related"
+    },
+    {
+      "from": "software-testing",
+      "to": "debugging-root-cause",
+      "type": "prerequisite"
+    },
+    {
+      "from": "debugging-root-cause",
+      "to": "incident-response",
+      "type": "related"
+    },
+    {
+      "from": "asymptotic-complexity",
+      "to": "performance-profiling",
+      "type": "prerequisite"
+    },
+    {
+      "from": "performance-profiling",
+      "to": "observability",
+      "type": "related"
+    },
+    {
+      "from": "sql-basics",
+      "to": "query-plan-tuning",
+      "type": "prerequisite"
+    },
+    {
+      "from": "btree-index",
+      "to": "query-plan-tuning",
+      "type": "prerequisite"
+    },
+    {
+      "from": "transactions-acid",
+      "to": "replication-sharding",
+      "type": "prerequisite"
+    },
+    {
+      "from": "distributed-consistency",
+      "to": "replication-sharding",
+      "type": "prerequisite"
+    },
+    {
+      "from": "relational-modeling",
+      "to": "nosql-storage-choice",
+      "type": "prerequisite"
+    },
+    {
+      "from": "nosql-storage-choice",
+      "to": "distributed-consistency",
+      "type": "related"
+    },
+    {
+      "from": "data-warehouse",
+      "to": "data-lake-lakehouse",
+      "type": "prerequisite"
+    },
+    {
+      "from": "columnar-storage",
+      "to": "data-lake-lakehouse",
+      "type": "prerequisite"
+    },
+    {
+      "from": "data-pipeline-etl",
+      "to": "data-lineage-catalog",
+      "type": "prerequisite"
+    },
+    {
+      "from": "data-lineage-catalog",
+      "to": "data-quality",
+      "type": "related"
+    },
+    {
+      "from": "data-lineage-catalog",
+      "to": "privacy-data-governance",
+      "type": "related"
+    },
+    {
+      "from": "transactions-acid",
+      "to": "zero-downtime-migration",
+      "type": "prerequisite"
+    },
+    {
+      "from": "relational-modeling",
+      "to": "zero-downtime-migration",
+      "type": "prerequisite"
+    },
+    {
+      "from": "zero-downtime-migration",
+      "to": "data-contracts-schema-evolution",
+      "type": "related"
+    },
+    {
+      "from": "transactions-acid",
+      "to": "backup-recovery",
+      "type": "prerequisite"
+    },
+    {
+      "from": "backup-recovery",
+      "to": "incident-response",
+      "type": "related"
+    },
+    {
+      "from": "taxonomy-controlled-vocabulary",
+      "to": "ontology-kg",
+      "type": "related"
+    },
+    {
+      "from": "taxonomy-controlled-vocabulary",
+      "to": "data-quality",
+      "type": "related"
+    },
+    {
+      "from": "rdf-owl-sparql",
+      "to": "shacl-graph-validation",
+      "type": "prerequisite"
+    },
+    {
+      "from": "shacl-graph-validation",
+      "to": "data-quality",
+      "type": "related"
+    },
+    {
+      "from": "sets-logic",
+      "to": "logical-inference",
+      "type": "prerequisite"
+    },
+    {
+      "from": "ontology-kg",
+      "to": "logical-inference",
+      "type": "prerequisite"
+    },
+    {
+      "from": "logical-inference",
+      "to": "rule-engines",
+      "type": "related"
+    },
+    {
+      "from": "rag-retrieval-eval",
+      "to": "graph-rag",
+      "type": "prerequisite"
+    },
+    {
+      "from": "kg-construction",
+      "to": "graph-rag",
+      "type": "prerequisite"
+    },
+    {
+      "from": "vectors-dot-product",
+      "to": "force-moment-equilibrium",
+      "type": "prerequisite"
+    },
+    {
+      "from": "force-moment-equilibrium",
+      "to": "me-stress-strain",
+      "type": "related"
+    },
+    {
+      "from": "math-functions-graphs",
+      "to": "heat-transfer",
+      "type": "prerequisite"
+    },
+    {
+      "from": "heat-transfer",
+      "to": "thermodynamics-heat-pump",
+      "type": "prerequisite"
+    },
+    {
+      "from": "force-moment-equilibrium",
+      "to": "vibration-resonance",
+      "type": "prerequisite"
+    },
+    {
+      "from": "math-functions-graphs",
+      "to": "vibration-resonance",
+      "type": "prerequisite"
+    },
+    {
+      "from": "vibration-resonance",
+      "to": "anomaly-detection",
+      "type": "related"
+    },
+    {
+      "from": "me-stress-strain",
+      "to": "fatigue-failure",
+      "type": "prerequisite"
+    },
+    {
+      "from": "fatigue-failure",
+      "to": "survival-analysis",
+      "type": "related"
+    },
+    {
+      "from": "force-moment-equilibrium",
+      "to": "friction-wear-lubrication",
+      "type": "prerequisite"
+    },
+    {
+      "from": "me-viscous-slit-flow",
+      "to": "friction-wear-lubrication",
+      "type": "prerequisite"
+    },
+    {
+      "from": "force-moment-equilibrium",
+      "to": "gears-power-transmission",
+      "type": "prerequisite"
+    },
+    {
+      "from": "gears-power-transmission",
+      "to": "me-part-dimensions",
+      "type": "related"
+    },
+    {
+      "from": "calculus-gradient",
+      "to": "feedback-control-pid",
+      "type": "prerequisite"
+    },
+    {
+      "from": "feedback-control-pid",
+      "to": "spc",
+      "type": "related"
+    },
+    {
+      "from": "state-machine",
+      "to": "compilers-interpreters",
+      "type": "prerequisite"
+    },
+    {
+      "from": "information-entropy",
+      "to": "data-compression",
+      "type": "prerequisite"
+    },
+    {
+      "from": "data-compression",
+      "to": "file-formats-encoding",
+      "type": "related"
+    },
+    {
+      "from": "process-thread-concurrency",
+      "to": "cpu-gpu-parallelism",
+      "type": "prerequisite"
+    },
+    {
+      "from": "cpu-gpu-parallelism",
+      "to": "neural-networks",
+      "type": "related"
+    },
+    {
+      "from": "graph-theory",
+      "to": "shortest-path",
+      "type": "prerequisite"
+    },
+    {
+      "from": "asymptotic-complexity",
+      "to": "shortest-path",
+      "type": "prerequisite"
+    },
+    {
+      "from": "asymptotic-complexity",
+      "to": "p-vs-np",
+      "type": "prerequisite"
+    },
+    {
+      "from": "p-vs-np",
+      "to": "heuristics-solvers",
+      "type": "related"
+    },
+    {
+      "from": "neural-networks",
+      "to": "convolutional-networks",
+      "type": "prerequisite"
+    },
+    {
+      "from": "convolutional-networks",
+      "to": "classification-metrics",
+      "type": "related"
+    },
+    {
+      "from": "markov-chain",
+      "to": "reinforcement-learning",
+      "type": "prerequisite"
+    },
+    {
+      "from": "neural-networks",
+      "to": "diffusion-models",
+      "type": "prerequisite"
+    },
+    {
+      "from": "probability-basics",
+      "to": "diffusion-models",
+      "type": "prerequisite"
+    },
+    {
+      "from": "llm-transformer",
+      "to": "quantization-local-llm",
+      "type": "prerequisite"
+    },
+    {
+      "from": "number-representation",
+      "to": "quantization-local-llm",
+      "type": "prerequisite"
+    },
+    {
+      "from": "quantization-local-llm",
+      "to": "llm-cost-latency",
+      "type": "related"
     }
   ]
 }

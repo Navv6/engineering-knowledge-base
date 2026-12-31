@@ -1,5 +1,5 @@
 // 콘텐츠 검증 게이트. 실패 시 종료 코드 1 → 빌드 중단.
-import { loadContent, validateAll, sectionChars } from './lib.mjs';
+import { loadContent, validateAll, sectionChars, planRefill } from './lib.mjs';
 
 const content = loadContent();
 const { errors, warnings, rendered } = validateAll(content);
@@ -18,4 +18,6 @@ if (errors.length) {
   console.error(`검증 실패: 오류 ${errors.length}건`);
   process.exit(1);
 }
+const refill = planRefill(content);
+if (refill.needed) console.log(`  주제 보충 필요: ${refill.action}`);
 console.log('검증 통과');

@@ -480,11 +480,20 @@ export function validateAll({ graph, articles, profile = { projects: [] }, revie
   const errors = [];
   const warnings = [];
   const conceptIds = new Set();
+  const titleOwner = new Map(), planOwner = new Map();
   for (const c of graph.concepts) {
     if (conceptIds.has(c.id)) errors.push(`개념 canonical_key 중복: ${c.id}`);
     conceptIds.add(c.id);
     if (!graph.disciplines[c.discipline]) errors.push(`개념 ${c.id}: 알 수 없는 학문 분류 ${c.discipline}`);
     if (!c.title_ko || !c.title_en) errors.push(`개념 ${c.id}: 한글/영문 제목 누락`);
+    const tk = String(c.title_ko || '').replace(/\s/g, '').toLowerCase();
+    if (tk && titleOwner.has(tk)) errors.push(`개념 ${c.id}: 제목이 ${titleOwner.get(tk)}와 같음(${c.title_ko})`);
+    titleOwner.set(tk, c.id);
+    if (c.planned_article) {
+      if (!isDocId(c.planned_article)) errors.push(`개념 ${c.id}: planned_article 형식 오류(${c.planned_article})`);
+      if (planOwner.has(c.planned_article)) errors.push(`개념 ${c.id}: planned_article ${c.planned_article}가 ${planOwner.get(c.planned_article)}와 중복`);
+      planOwner.set(c.planned_article, c.id);
+    }
   }
   // 별칭 충돌(서로 다른 개념이 같은 별칭을 쓰면 검색 결과가 모호해짐)
   const aliasOwner = new Map();
@@ -671,11 +680,62 @@ export function validateAll({ graph, articles, profile = { projects: [] }, revie
   return { errors, warnings, rendered };
 }
 
+/** 분야별 마지막 공개일(동향 브리프 제외). 글이 없는 분야는 ''. */
+export function lastByField({ graph, articles }) {
+  const disc = new Map(graph.concepts.map((c) => [c.id, c.discipline]));
+  const last = Object.fromEntries(Object.keys(graph.disciplines).map((d) => [d, '']));
+  for (const a of articles) {
+    const d = disc.get(a.meta.concept);
+    if (d && a.meta.status === 'published' && a.meta.track !== 'trends' && a.meta.created_at > last[d]) last[d] = a.meta.created_at;
+  }
+  return last;
+}
+
+/** 공학 후보 고르기(2026-12-31): 선행이 갖춰진 것 중 가장 오래 새 글이 없던 분야부터. 같은 분야 안에서는 받은 순서(학습 순서)를 지킨다. */
+export function pickByRotation(candidates, last) {
+  const ready = candidates.filter((c) => c.prerequisites_covered);
+  return (ready.length ? ready : candidates).reduce((best, c) => (!best || last[c.discipline] < last[best.discipline] ? c : best), null);
+}
+
+/**
+ * 주제 자동 보충 판단(2026-12-31 사용자 결정: 주제가 떨어지기 전에 자동으로 채운다. 절차는 AUTOMATION.md §3-8).
+ * '남은 주제' = 공개된 글이 없는 개념. 공학은 전체가 min 미만이면, 도메인은 분야마다 min 미만이면 add개를 채운다.
+ * 공학 보충 분야(fields)는 남은 주제가 적은 분야 → 전체 개념이 적은 분야 순서로 add개를 1개씩 돌려 담는다.
+ */
+export const REFILL = { engineering: { min: 20, add: 10 }, domain: { min: 3, add: 5 } };
+export function planRefill({ graph, articles }) {
+  const dom = new Set(graph.domainDisciplines || []);
+  const covered = new Set(articles.filter((a) => a.meta.status === 'published' && a.meta.track !== 'trends').map((a) => a.meta.concept));
+  const total = {}, left = {};
+  for (const d of Object.keys(graph.disciplines)) { total[d] = 0; left[d] = 0; }
+  for (const c of graph.concepts) { total[c.discipline]++; if (!covered.has(c.id)) left[c.discipline]++; }
+  const eng = Object.keys(graph.disciplines).filter((d) => !dom.has(d));
+  const remaining = eng.reduce((n, d) => n + left[d], 0);
+  const fields = {};
+  if (remaining < REFILL.engineering.min) {
+    const l = { ...left }, t = { ...total };
+    for (let i = 0; i < REFILL.engineering.add; i++) {
+      const d = [...eng].sort((a, b) => (l[a] - l[b]) || (t[a] - t[b]))[0];
+      fields[d] = (fields[d] || 0) + 1; l[d]++; t[d]++;
+    }
+  }
+  const domain = {};
+  for (const d of dom) if (left[d] < REFILL.domain.min) domain[d] = REFILL.domain.add;
+  const needed = Object.keys(fields).length > 0 || Object.keys(domain).length > 0;
+  const say = (o) => Object.entries(o).map(([d, n]) => `${graph.disciplines[d].ko}(${d}) ${n}개`).join(', ');
+  return {
+    needed,
+    action: needed ? `이번 실행에서 주제 보충(AUTOMATION.md §3-8, Claude 예약 작업 담당): ${[say(fields), say(domain)].filter(Boolean).join(' / ')}` : '',
+    engineering: { remaining, min: REFILL.engineering.min, add: fields },
+    domain: { remaining: Object.fromEntries([...dom].map((d) => [d, left[d]])), min: REFILL.domain.min, add: domain },
+  };
+}
+
 /**
  * 도메인 노트 다음 작업 계획(GPT 예약 작업, scripts/next-candidates.mjs --domain).
  * 순서: ① 보강 대기(quality_pending) → ② 산업 1편 → 학습 노트 1~2편 반복.
  *  - history: 실행 기록(content/domain-runs)의 created를 시간순으로 이은 ID 목록
- *  - 학습 노트 후보: 선행이 갖춰진 것 중 '최근 산업 노트와 이어지는 것'(같은 개념 2점, 같은 세부 분야 1점) → 단계 낮은 것 → 분야·세부 분야 순서
+ *  - 학습 노트 후보(2026-12-31 변경): 선행이 갖춰진 것 중 같은 분야 연속 2편 제한 → 공개 글이 적은 분야 → '최근 산업 노트와 이어지는 것'(같은 개념 2점, 같은 세부 분야 1점) → 단계 낮은 것 → 분야·세부 분야 순서
  *  - 산업 후보: 선행이 갖춰진 것 중 공개된 학습 노트가 적용되는 것 → 노트가 적은 세부 분야 → 순서
  *  - exclude: 이미 열린 PR에서 작업 중인 노트 ID·개념 ID(2026-12-16 추가). main에 아직 반영되지 않아 같은 노트를 다시 고르는 일을 막는다.
  *    보강 대기 노트가 모두 PR에 있으면 산업·학습 순서로 넘어간다.
@@ -716,8 +776,12 @@ export function planDomainNext({ graph, articles, history = [], exclude = [] }) 
     if (a.includes(lastIndConcept.id)) return 2;
     return a.some((t) => byId.get(t)?.subfield === lastIndConcept.subfield) ? 1 : 0;
   };
+  const nField = {};
+  for (const a of pub) { const d = byId.get(a.meta.concept)?.discipline; if (a.meta.track === 'domain' && d) nField[d] = (nField[d] || 0) + 1; }
+  const recent = known.filter((id) => !isInd(id)).slice(-2).map((id) => byId.get(artById.get(id).meta.concept)?.discipline);
+  const streak = recent.length === 2 && recent[0] === recent[1] ? recent[0] : null; // 방금 같은 분야를 2편 이어 썼으면 다른 분야 먼저
   const learning = open.filter((c) => c.discipline !== INDUSTRY_DISC)
-    .sort((a, b) => (closeness(b) - closeness(a)) || ((a.stage || 9) - (b.stage || 9)) || (discOrder.indexOf(a.discipline) - discOrder.indexOf(b.discipline)) || (subIdx(a) - subIdx(b)) || (depth[a.id] - depth[b.id]) || a.id.localeCompare(b.id))
+    .sort((a, b) => ((a.discipline === streak) - (b.discipline === streak)) || ((nField[a.discipline] || 0) - (nField[b.discipline] || 0)) || (closeness(b) - closeness(a)) || ((a.stage || 9) - (b.stage || 9)) || (discOrder.indexOf(a.discipline) - discOrder.indexOf(b.discipline)) || (subIdx(a) - subIdx(b)) || (depth[a.id] - depth[b.id]) || a.id.localeCompare(b.id))
     .map((c) => describe(c, { closeness: closeness(c) }));
   const pubLearningApps = new Set(pub.filter((a) => a.meta.track === 'domain').flatMap((a) => (byId.get(a.meta.concept)?.discipline !== INDUSTRY_DISC ? apps(a.meta.concept) : [])));
   const subCount = (sub) => pub.filter((a) => a.meta.track === 'domain' && byId.get(a.meta.concept)?.discipline === INDUSTRY_DISC && byId.get(a.meta.concept)?.subfield === sub).length;
@@ -731,8 +795,8 @@ export function planDomainNext({ graph, articles, history = [], exclude = [] }) 
   if (upgradeReady.length) {
     mode = 'upgrade'; pick = upgradeReady[0]; reason = `품질 하한 미달 기존 노트 ${upgradeQueue.length}편 보강이 먼저(guides/DOMAIN_AUTOMATION.md §2-1)${prNote}`;
   } else {
-    // 산업 1편 → 학습 1~2편. 학습 1편 뒤에는 최근 산업과 이어지는 후보가 있을 때만 한 편 더
-    let want = !lastInd || since >= 2 ? 'industry' : since === 0 ? 'learning' : (learning[0]?.closeness > 0 ? 'learning' : 'industry');
+    // 산업 1편 → 학습 1~2편. 학습 1편 뒤에는 최근 산업과 이어지거나, 글이 3편도 안 되는 분야가 있으면 한 편 더
+    let want = !lastInd || since >= 2 ? 'industry' : since === 0 ? 'learning' : (learning[0] && (learning[0].closeness > 0 || (nField[learning[0].discipline] || 0) < 3) ? 'learning' : 'industry');
     if (want === 'industry' && !industry.length) want = 'learning';
     if (want === 'learning' && !learning.length) want = industry.length ? 'industry' : 'none';
     mode = want; pick = want === 'industry' ? industry[0] : want === 'learning' ? learning[0] : null;

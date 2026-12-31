@@ -1271,6 +1271,515 @@
       "planned_article": "HUM-SCI-001",
       "subfield": "과학 교양",
       "stage": 1
+    },
+    {
+      "id": "inflation",
+      "title_ko": "물가와 인플레이션",
+      "title_en": "Inflation",
+      "aliases": [
+        "소비자물가지수",
+        "실질 소득"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "거시경제"
+      ],
+      "planned_article": "ECON-INFL-001",
+      "question": "월급이 올랐는데 왜 살 수 있는 건 줄었을까?",
+      "subfield": "미시·거시 경제",
+      "stage": 1
+    },
+    {
+      "id": "interest-rates-central-bank",
+      "title_ko": "금리와 중앙은행",
+      "title_en": "Interest Rates and Central Banks",
+      "aliases": [
+        "기준금리",
+        "통화정책"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "거시경제"
+      ],
+      "planned_article": "ECON-RATE-001",
+      "question": "기준금리가 바뀌면 왜 내 대출이자가 움직일까?",
+      "subfield": "미시·거시 경제",
+      "stage": 1
+    },
+    {
+      "id": "gdp-business-cycle",
+      "title_ko": "GDP와 경기 순환",
+      "title_en": "GDP and Business Cycles",
+      "aliases": [
+        "국내총생산",
+        "경기 순환"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "거시경제"
+      ],
+      "planned_article": "ECON-GDP-001",
+      "question": "경제가 성장했다는데 왜 체감이 안 될까?",
+      "subfield": "미시·거시 경제",
+      "stage": 1
+    },
+    {
+      "id": "unemployment-labor-market",
+      "title_ko": "실업과 노동시장",
+      "title_en": "Unemployment and the Labor Market",
+      "aliases": [
+        "실업률",
+        "고용률"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "거시경제"
+      ],
+      "planned_article": "ECON-LABOR-001",
+      "question": "일자리가 있는데 왜 실업자도 있을까?",
+      "subfield": "미시·거시 경제",
+      "stage": 1
+    },
+    {
+      "id": "exchange-rates",
+      "title_ko": "환율",
+      "title_en": "Exchange Rates",
+      "aliases": [
+        "원달러 환율",
+        "구매력 평가"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "국제경제"
+      ],
+      "planned_article": "ECON-FX-001",
+      "question": "해외 직구 가격은 왜 날마다 달라질까?",
+      "subfield": "국제경제·무역",
+      "stage": 1
+    },
+    {
+      "id": "comparative-advantage-trade",
+      "title_ko": "비교우위와 무역",
+      "title_en": "Comparative Advantage and Trade",
+      "aliases": [
+        "비교우위",
+        "자유무역"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "국제경제"
+      ],
+      "planned_article": "ECON-TRADE-001",
+      "question": "직접 만들 수 있는데 왜 수입할까?",
+      "subfield": "국제경제·무역",
+      "stage": 1
+    },
+    {
+      "id": "externalities-public-goods",
+      "title_ko": "외부효과와 공공재",
+      "title_en": "Externalities and Public Goods",
+      "aliases": [
+        "외부효과",
+        "무임승차"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "미시경제"
+      ],
+      "planned_article": "ECON-EXT-001",
+      "question": "미세먼지 비용은 누가 내야 할까?",
+      "subfield": "미시·거시 경제",
+      "stage": 2
+    },
+    {
+      "id": "monopoly-oligopoly",
+      "title_ko": "독점과 과점",
+      "title_en": "Monopoly and Oligopoly",
+      "aliases": [
+        "독과점",
+        "시장 지배력"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "미시경제"
+      ],
+      "planned_article": "ECON-COMPET-001",
+      "question": "통신 요금은 왜 회사마다 비슷할까?",
+      "subfield": "미시·거시 경제",
+      "stage": 2
+    },
+    {
+      "id": "information-asymmetry",
+      "title_ko": "정보 비대칭",
+      "title_en": "Information Asymmetry",
+      "aliases": [
+        "역선택",
+        "도덕적 해이"
+      ],
+      "discipline": "ECON",
+      "tags": [
+        "미시경제"
+      ],
+      "planned_article": "ECON-INFO-001",
+      "question": "중고차는 왜 믿고 사기 어려울까?",
+      "subfield": "미시·거시 경제",
+      "stage": 2
+    },
+    {
+      "id": "competitive-advantage",
+      "title_ko": "경쟁 우위와 산업 구조",
+      "title_en": "Competitive Advantage and Industry Structure",
+      "aliases": [
+        "다섯 가지 힘",
+        "경쟁 전략"
+      ],
+      "discipline": "MGT",
+      "tags": [
+        "전략"
+      ],
+      "planned_article": "MGT-STRAT-001",
+      "question": "어떤 업종은 왜 돈 벌기가 더 어려울까?",
+      "subfield": "전략·기업과 사회",
+      "stage": 1
+    },
+    {
+      "id": "pricing-strategy",
+      "title_ko": "가격 전략",
+      "title_en": "Pricing Strategy",
+      "aliases": [
+        "가격 책정",
+        "심리적 가격"
+      ],
+      "discipline": "MGT",
+      "tags": [
+        "마케팅"
+      ],
+      "planned_article": "MGT-PRICE-001",
+      "question": "왜 9,900원일까?",
+      "subfield": "마케팅",
+      "stage": 1
+    },
+    {
+      "id": "segmentation-positioning",
+      "title_ko": "고객 세분화와 포지셔닝",
+      "title_en": "Segmentation and Positioning",
+      "aliases": [
+        "STP",
+        "시장 세분화"
+      ],
+      "discipline": "MGT",
+      "tags": [
+        "마케팅"
+      ],
+      "planned_article": "MGT-STP-001",
+      "question": "모두를 위한 제품은 왜 잘 안 팔릴까?",
+      "subfield": "마케팅",
+      "stage": 1
+    },
+    {
+      "id": "network-effects-platforms",
+      "title_ko": "네트워크 효과와 플랫폼",
+      "title_en": "Network Effects and Platforms",
+      "aliases": [
+        "양면 시장",
+        "플랫폼 사업"
+      ],
+      "discipline": "MGT",
+      "tags": [
+        "전략"
+      ],
+      "planned_article": "MGT-NET-001",
+      "question": "메신저는 왜 하나로 몰릴까?",
+      "subfield": "전략·기업과 사회",
+      "stage": 2
+    },
+    {
+      "id": "organization-structure",
+      "title_ko": "조직 구조",
+      "title_en": "Organizational Structure",
+      "aliases": [
+        "기능별 조직",
+        "매트릭스 조직"
+      ],
+      "discipline": "MGT",
+      "tags": [
+        "조직"
+      ],
+      "planned_article": "MGT-ORG-001",
+      "question": "회사가 커지면 왜 결정이 느려질까?",
+      "subfield": "조직·인사",
+      "stage": 1
+    },
+    {
+      "id": "motivation-rewards",
+      "title_ko": "동기부여와 보상",
+      "title_en": "Motivation and Rewards",
+      "aliases": [
+        "내재적 동기",
+        "성과급"
+      ],
+      "discipline": "MGT",
+      "tags": [
+        "조직"
+      ],
+      "planned_article": "MGT-MOTIV-001",
+      "question": "보너스를 주면 항상 더 열심히 할까?",
+      "subfield": "조직·인사",
+      "stage": 1
+    },
+    {
+      "id": "goal-management-kpi-okr",
+      "title_ko": "목표 관리(KPI·OKR)",
+      "title_en": "Goal Management with KPIs and OKRs",
+      "aliases": [
+        "KPI",
+        "OKR"
+      ],
+      "discipline": "MGT",
+      "tags": [
+        "조직"
+      ],
+      "planned_article": "MGT-GOAL-001",
+      "question": "숫자 목표가 왜 엉뚱한 행동을 만들까?",
+      "subfield": "조직·인사",
+      "stage": 1
+    },
+    {
+      "id": "disruptive-innovation",
+      "title_ko": "파괴적 혁신",
+      "title_en": "Disruptive Innovation",
+      "aliases": [
+        "혁신가의 딜레마"
+      ],
+      "discipline": "MGT",
+      "tags": [
+        "전략"
+      ],
+      "planned_article": "MGT-INNOV-001",
+      "question": "1등 기업은 왜 새 기술에 밀릴까?",
+      "subfield": "전략·기업과 사회",
+      "stage": 2
+    },
+    {
+      "id": "immunity-vaccines",
+      "title_ko": "면역과 백신",
+      "title_en": "Immunity and Vaccines",
+      "aliases": [
+        "항체",
+        "면역 기억"
+      ],
+      "discipline": "MED",
+      "tags": [
+        "의학 교양"
+      ],
+      "planned_article": "MED-IMMUN-001",
+      "question": "백신을 맞았는데 왜 또 걸릴까?",
+      "subfield": "의학 교양",
+      "stage": 1
+    },
+    {
+      "id": "epidemic-spread",
+      "title_ko": "감염병 확산과 재생산지수",
+      "title_en": "Epidemic Spread and Reproduction Number",
+      "aliases": [
+        "기초감염재생산수",
+        "집단면역"
+      ],
+      "discipline": "MED",
+      "tags": [
+        "공중보건"
+      ],
+      "planned_article": "MED-EPID-001",
+      "question": "환자 수는 왜 갑자기 폭증할까?",
+      "subfield": "공중보건",
+      "stage": 1
+    },
+    {
+      "id": "blood-pressure-glucose",
+      "title_ko": "혈압과 혈당",
+      "title_en": "Blood Pressure and Blood Glucose",
+      "aliases": [
+        "고혈압",
+        "당화혈색소"
+      ],
+      "discipline": "MED",
+      "tags": [
+        "의학 교양"
+      ],
+      "planned_article": "MED-VITAL-001",
+      "question": "검진표의 숫자는 무엇을 뜻할까?",
+      "subfield": "의학 교양",
+      "stage": 1
+    },
+    {
+      "id": "how-drugs-work",
+      "title_ko": "약이 작용하는 원리",
+      "title_en": "How Drugs Work",
+      "aliases": [
+        "약물 수용체",
+        "약물 반감기"
+      ],
+      "discipline": "MED",
+      "tags": [
+        "의학 교양"
+      ],
+      "planned_article": "MED-DRUG-001",
+      "question": "약은 어떻게 아픈 곳을 찾아갈까?",
+      "subfield": "의학 교양",
+      "stage": 1
+    },
+    {
+      "id": "antibiotic-resistance",
+      "title_ko": "항생제 내성",
+      "title_en": "Antibiotic Resistance",
+      "aliases": [
+        "내성균"
+      ],
+      "discipline": "MED",
+      "tags": [
+        "공중보건"
+      ],
+      "planned_article": "MED-ABX-001",
+      "question": "항생제는 왜 처방대로 먹어야 할까?",
+      "subfield": "공중보건",
+      "stage": 1
+    },
+    {
+      "id": "clinical-trials",
+      "title_ko": "임상시험 단계",
+      "title_en": "Phases of Clinical Trials",
+      "aliases": [
+        "무작위 대조 시험",
+        "위약"
+      ],
+      "discipline": "MED",
+      "tags": [
+        "의료 데이터"
+      ],
+      "planned_article": "MED-TRIAL-001",
+      "question": "새 약이 나오기까지 왜 오래 걸릴까?",
+      "subfield": "의료 데이터",
+      "stage": 2
+    },
+    {
+      "id": "screening-benefit-harm",
+      "title_ko": "선별검사의 이득과 위험",
+      "title_en": "Benefits and Harms of Screening",
+      "aliases": [
+        "과잉진단",
+        "위양성"
+      ],
+      "discipline": "MED",
+      "tags": [
+        "공중보건"
+      ],
+      "planned_article": "MED-SCREEN-001",
+      "question": "검사는 많이 받을수록 좋을까?",
+      "subfield": "공중보건",
+      "stage": 1
+    },
+    {
+      "id": "health-insurance-system",
+      "title_ko": "건강보험의 구조",
+      "title_en": "Structure of Health Insurance",
+      "aliases": [
+        "본인부담금",
+        "비급여"
+      ],
+      "discipline": "MED",
+      "tags": [
+        "보건행정"
+      ],
+      "planned_article": "MED-INSUR-001",
+      "question": "같은 치료인데 왜 병원비가 다를까?",
+      "subfield": "의료 체계·보건행정",
+      "stage": 1
+    },
+    {
+      "id": "printing-knowledge-spread",
+      "title_ko": "인쇄술과 지식의 확산",
+      "title_en": "Printing and the Spread of Knowledge",
+      "aliases": [
+        "금속활자",
+        "구텐베르크"
+      ],
+      "discipline": "HUM",
+      "tags": [
+        "역사"
+      ],
+      "planned_article": "HUM-PRINT-001",
+      "question": "책이 싸지자 세상은 어떻게 바뀌었을까?",
+      "subfield": "역사",
+      "stage": 1
+    },
+    {
+      "id": "hangul-writing-systems",
+      "title_ko": "한글과 문자의 원리",
+      "title_en": "Hangul and Writing Systems",
+      "aliases": [
+        "훈민정음",
+        "표음 문자"
+      ],
+      "discipline": "HUM",
+      "tags": [
+        "역사"
+      ],
+      "planned_article": "HUM-HANGUL-001",
+      "question": "한글은 왜 빨리 배울 수 있을까?",
+      "subfield": "역사",
+      "stage": 1
+    },
+    {
+      "id": "ethics-three-views",
+      "title_ko": "윤리학의 세 관점",
+      "title_en": "Three Approaches to Ethics",
+      "aliases": [
+        "공리주의",
+        "의무론",
+        "덕 윤리"
+      ],
+      "discipline": "HUM",
+      "tags": [
+        "철학"
+      ],
+      "planned_article": "HUM-ETHIC-001",
+      "question": "다섯 명을 위해 한 명을 희생해도 될까?",
+      "subfield": "철학·사상",
+      "stage": 1
+    },
+    {
+      "id": "argument-fallacies",
+      "title_ko": "논증과 오류",
+      "title_en": "Arguments and Fallacies",
+      "aliases": [
+        "논리적 오류",
+        "허수아비 공격"
+      ],
+      "discipline": "HUM",
+      "tags": [
+        "철학"
+      ],
+      "planned_article": "HUM-LOGIC-001",
+      "question": "그럴듯한 말은 어디서 틀릴까?",
+      "subfield": "철학·사상",
+      "stage": 1
+    },
+    {
+      "id": "narrative-structure",
+      "title_ko": "이야기의 구조",
+      "title_en": "Narrative Structure",
+      "aliases": [
+        "플롯",
+        "3막 구조"
+      ],
+      "discipline": "HUM",
+      "tags": [
+        "문학"
+      ],
+      "planned_article": "HUM-STORY-001",
+      "question": "재미있는 이야기는 왜 비슷하게 흘러갈까?",
+      "subfield": "문학",
+      "stage": 1
     }
   ],
   "relations": [
@@ -1852,6 +2361,291 @@
     {
       "from": "unit-economics",
       "to": "software-saas-industry",
+      "type": "application"
+    },
+    {
+      "from": "supply-and-demand",
+      "to": "inflation",
+      "type": "prerequisite"
+    },
+    {
+      "from": "inflation",
+      "to": "retail-distribution",
+      "type": "application"
+    },
+    {
+      "from": "inflation",
+      "to": "interest-rates-central-bank",
+      "type": "prerequisite"
+    },
+    {
+      "from": "interest-rates-central-bank",
+      "to": "banking-operations",
+      "type": "application"
+    },
+    {
+      "from": "gdp-business-cycle",
+      "to": "time-series",
+      "type": "related"
+    },
+    {
+      "from": "gdp-business-cycle",
+      "to": "public-sector-operations",
+      "type": "application"
+    },
+    {
+      "from": "supply-and-demand",
+      "to": "unemployment-labor-market",
+      "type": "prerequisite"
+    },
+    {
+      "from": "unemployment-labor-market",
+      "to": "public-sector-operations",
+      "type": "application"
+    },
+    {
+      "from": "supply-and-demand",
+      "to": "exchange-rates",
+      "type": "prerequisite"
+    },
+    {
+      "from": "exchange-rates",
+      "to": "banking-operations",
+      "type": "application"
+    },
+    {
+      "from": "comparative-advantage-trade",
+      "to": "supply-chain-management",
+      "type": "application"
+    },
+    {
+      "from": "supply-and-demand",
+      "to": "externalities-public-goods",
+      "type": "prerequisite"
+    },
+    {
+      "from": "externalities-public-goods",
+      "to": "public-sector-operations",
+      "type": "application"
+    },
+    {
+      "from": "supply-and-demand",
+      "to": "monopoly-oligopoly",
+      "type": "prerequisite"
+    },
+    {
+      "from": "monopoly-oligopoly",
+      "to": "software-saas-industry",
+      "type": "application"
+    },
+    {
+      "from": "supply-and-demand",
+      "to": "information-asymmetry",
+      "type": "prerequisite"
+    },
+    {
+      "from": "information-asymmetry",
+      "to": "banking-operations",
+      "type": "application"
+    },
+    {
+      "from": "competitive-advantage",
+      "to": "retail-distribution",
+      "type": "application"
+    },
+    {
+      "from": "supply-and-demand",
+      "to": "pricing-strategy",
+      "type": "prerequisite"
+    },
+    {
+      "from": "pricing-strategy",
+      "to": "cognitive-biases",
+      "type": "related"
+    },
+    {
+      "from": "pricing-strategy",
+      "to": "retail-distribution",
+      "type": "application"
+    },
+    {
+      "from": "pricing-strategy",
+      "to": "software-saas-industry",
+      "type": "application"
+    },
+    {
+      "from": "segmentation-positioning",
+      "to": "clustering",
+      "type": "related"
+    },
+    {
+      "from": "segmentation-positioning",
+      "to": "retail-distribution",
+      "type": "application"
+    },
+    {
+      "from": "unit-economics",
+      "to": "network-effects-platforms",
+      "type": "prerequisite"
+    },
+    {
+      "from": "network-effects-platforms",
+      "to": "software-saas-industry",
+      "type": "application"
+    },
+    {
+      "from": "network-effects-platforms",
+      "to": "card-payment-lifecycle",
+      "type": "application"
+    },
+    {
+      "from": "organization-structure",
+      "to": "change-management-rollout",
+      "type": "related"
+    },
+    {
+      "from": "organization-structure",
+      "to": "public-sector-operations",
+      "type": "application"
+    },
+    {
+      "from": "motivation-rewards",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "goal-management-kpi-okr",
+      "to": "objective-constraints",
+      "type": "related"
+    },
+    {
+      "from": "goal-management-kpi-okr",
+      "to": "manufacturing-operations",
+      "type": "application"
+    },
+    {
+      "from": "competitive-advantage",
+      "to": "disruptive-innovation",
+      "type": "prerequisite"
+    },
+    {
+      "from": "disruptive-innovation",
+      "to": "automotive-vehicle-production",
+      "type": "application"
+    },
+    {
+      "from": "immunity-vaccines",
+      "to": "hospital-operations",
+      "type": "application"
+    },
+    {
+      "from": "epidemic-spread",
+      "to": "math-exp-log",
+      "type": "related"
+    },
+    {
+      "from": "epidemic-spread",
+      "to": "public-sector-operations",
+      "type": "application"
+    },
+    {
+      "from": "epidemic-spread",
+      "to": "hospital-operations",
+      "type": "application"
+    },
+    {
+      "from": "blood-pressure-glucose",
+      "to": "stat-descriptive",
+      "type": "related"
+    },
+    {
+      "from": "blood-pressure-glucose",
+      "to": "hospital-operations",
+      "type": "application"
+    },
+    {
+      "from": "how-drugs-work",
+      "to": "math-exp-log",
+      "type": "related"
+    },
+    {
+      "from": "how-drugs-work",
+      "to": "hospital-operations",
+      "type": "application"
+    },
+    {
+      "from": "how-drugs-work",
+      "to": "antibiotic-resistance",
+      "type": "prerequisite"
+    },
+    {
+      "from": "antibiotic-resistance",
+      "to": "hospital-operations",
+      "type": "application"
+    },
+    {
+      "from": "scientific-method",
+      "to": "clinical-trials",
+      "type": "prerequisite"
+    },
+    {
+      "from": "clinical-trials",
+      "to": "causal-inference",
+      "type": "related"
+    },
+    {
+      "from": "clinical-trials",
+      "to": "hypothesis-testing",
+      "type": "related"
+    },
+    {
+      "from": "clinical-trials",
+      "to": "hospital-operations",
+      "type": "application"
+    },
+    {
+      "from": "screening-benefit-harm",
+      "to": "bayesian-inference",
+      "type": "related"
+    },
+    {
+      "from": "screening-benefit-harm",
+      "to": "classification-metrics",
+      "type": "related"
+    },
+    {
+      "from": "screening-benefit-harm",
+      "to": "hospital-operations",
+      "type": "application"
+    },
+    {
+      "from": "health-insurance-system",
+      "to": "hospital-operations",
+      "type": "application"
+    },
+    {
+      "from": "hangul-writing-systems",
+      "to": "file-formats-encoding",
+      "type": "related"
+    },
+    {
+      "from": "argument-fallacies",
+      "to": "sets-logic",
+      "type": "related"
+    },
+    {
+      "from": "argument-fallacies",
+      "to": "cognitive-biases",
+      "type": "related"
+    },
+    {
+      "from": "supply-and-demand",
+      "to": "retail-distribution",
+      "type": "application"
+    },
+    {
+      "from": "sleep-science",
+      "to": "hospital-operations",
       "type": "application"
     }
   ]

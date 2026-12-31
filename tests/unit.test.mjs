@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as core from '../src/core.js';
+import { planRefill, pickByRotation, REFILL } from '../scripts/lib.mjs';
 import { detectCycles, protectMath, renderArticleBody, validateAll, loadContent, planDomainNext, validateNews, validateAnswers } from '../scripts/lib.mjs';
 import { sanitizeState } from '../src/store.js';
 import { DOC_ID, docTitles, makeIdHider } from '../scripts/hide-ids.mjs';
@@ -155,7 +156,12 @@ test('도메인 순서: 보강 → 산업 1편 → 그 산업에 쓰이는 학�
   const afterInd = planDomainNext({ graph, articles: noPending, history: [indId('erp-business-flow')] });
   assert.equal(afterInd.mode, 'learning');
   assert.notEqual(afterInd.pick.discipline, 'IND');
-  assert.equal(afterInd.pick.closeness, 2); // 방금 쓴 ERP 현장에 쓰이는 지식이 먼저
+  // 공개 글이 가장 적은 분야가 먼저(2026-12-31 사용자 결정), 같은 편수 안에서는 방금 쓴 산업과 가까운 지식이 먼저
+  const fieldOf = (cid) => graph.concepts.find((c) => c.id === cid)?.discipline;
+  const count = (d) => noPending.filter((a) => a.meta.track === 'domain' && a.meta.status === 'published' && fieldOf(a.meta.concept) === d).length;
+  assert.ok(afterInd.learning.every((c) => count(c.discipline) >= count(afterInd.pick.discipline)), '글이 더 적은 분야가 뒤로 밀림');
+  const onlyAcc = planDomainNext({ graph, articles: noPending, history: [indId('erp-business-flow')], exclude: graph.concepts.filter((c) => c.discipline !== 'ACC').map((c) => c.id) });
+  assert.equal(onlyAcc.pick.closeness, 2); // 분야가 같으면 방금 쓴 ERP 현장에 쓰이는 지식이 먼저
   // 산업 다음 학습 2편이 지나면 다시 산업
   const learnIds = noPending.filter((a) => a.meta.track === 'domain' && graph.concepts.find((c) => c.id === a.meta.concept)?.discipline !== 'IND').map((a) => a.meta.id);
   assert.ok(learnIds.length >= 1, '학습 노트가 1편 이상 있어야 함');
@@ -382,4 +388,52 @@ test('검증: 학습 기록을 저장할 수 없는 문서 ID는 오류', () => 
   const a = c.articles.find((x) => x.meta.track === 'engineering');
   const bad = { ...a, file: 'OPS-K8S-001.md', meta: { ...a.meta, id: 'OPS-K8S-001' } };
   assert.ok(validateAll({ ...c, articles: [bad] }).errors.some((e) => e.includes('문서 id 형식 오류')));
+});
+
+test('도메인 순서: 후보가 있는 동안 같은 학습 분야를 3편 이어 쓰지 않음', () => {
+  const { graph, articles } = loadContent();
+  const arts = articles.map((a) => ({ ...a, meta: { ...a.meta, quality_pending: false } }));
+  const history = [], seq = [];
+  for (let i = 0; i < 30; i++) {
+    const p = planDomainNext({ graph, articles: arts, history });
+    if (!p.pick) break;
+    if (p.pick.discipline !== 'IND') seq.push({ d: p.pick.discipline, other: p.learning.some((c) => c.discipline !== p.pick.discipline) });
+    history.push(p.pick.suggested_id);
+    arts.push({ meta: { id: p.pick.suggested_id, concept: p.pick.concept, track: 'domain', status: 'published' }, body: '' });
+  }
+  for (let i = 2; i < seq.length; i++) if (seq[i].other) assert.ok(!(seq[i].d === seq[i - 1].d && seq[i].d === seq[i - 2].d), `${i}번째까지 ${seq[i].d} 3편 연속`);
+});
+
+test('공학 순서: 가장 오래 새 글이 없던 분야부터, 선행이 갖춰진 것만', () => {
+  const c = [{ concept: 'a', discipline: 'SE', prerequisites_covered: true }, { concept: 'b', discipline: 'ME', prerequisites_covered: false }, { concept: 'c', discipline: 'KE', prerequisites_covered: true }, { concept: 'd', discipline: 'KE', prerequisites_covered: true }];
+  assert.equal(pickByRotation(c, { SE: '2026-12-19', ME: '2026-01-01', KE: '2026-11-26' }).concept, 'c');
+  assert.equal(pickByRotation([], {}), null);
+});
+
+test('주제 자동 보충: 기준보다 적게 남으면 분야별 개수를 알려 줌', () => {
+  const disciplines = { SE: { ko: '소프트웨어공학' }, ME: { ko: '기계공학' }, ECON: { ko: '경제' } };
+  const mk = (d, n) => Array.from({ length: n }, (_, i) => ({ id: `${d}-${i}`, discipline: d }));
+  const run = (se, me, ec, articles = []) => planRefill({ graph: { disciplines, domainDisciplines: ['ECON'], relations: [], concepts: [...mk('SE', se), ...mk('ME', me), ...mk('ECON', ec)] }, articles });
+  const enough = run(15, 5, 3);
+  assert.equal(enough.needed, false); assert.equal(enough.action, '');
+  const low = run(15, 4, 2);
+  assert.equal(low.needed, true);
+  assert.equal(Object.values(low.engineering.add).reduce((a, b) => a + b, 0), REFILL.engineering.add);
+  assert.ok((low.engineering.add.ME || 0) > (low.engineering.add.SE || 0)); // 적게 남은 분야에 더
+  assert.deepEqual(low.domain.add, { ECON: REFILL.domain.add });
+  assert.ok(low.action.includes('기계공학(ME)') && low.action.includes('경제(ECON) 5개'));
+  // 글이 공개되면 남은 주제에서 빠지고, 초안은 빠지지 않음
+  const art = (status) => [{ meta: { concept: 'ECON-0', status, track: 'domain' } }];
+  assert.equal(run(15, 5, 3, art('published')).domain.remaining.ECON, 2);
+  assert.equal(run(15, 5, 3, art('draft')).domain.remaining.ECON, 3);
+});
+
+test('개념 목록: 제목·계획 ID가 겹치거나 ID 형식이 틀리면 오류', () => {
+  const c = loadContent();
+  const x = c.graph.concepts.find((k) => k.planned_article);
+  const run = (extra) => validateAll({ ...c, graph: { ...c.graph, concepts: [...c.graph.concepts, { id: 'zz-new', title_ko: '전혀 새로운 주제', title_en: 'Zz New', aliases: [], discipline: 'SE', ...extra }] } }).errors;
+  assert.deepEqual(run({ planned_article: 'SE-ZZNEW-001' }), []);
+  assert.ok(run({ title_ko: x.title_ko }).some((e) => e.includes('제목이')));
+  assert.ok(run({ planned_article: x.planned_article }).some((e) => e.includes('중복')));
+  assert.ok(run({ planned_article: 'SE-K8S-001' }).some((e) => e.includes('형식 오류')));
 });
