@@ -111,7 +111,7 @@ function MyQuestions() {
 export function AskPage() {
   const done = KB.ANSWERS;
   return <div className="ask-page">
-    <PageHead eyebrow="질문" title="질문 게시판" lede="일상에서 궁금했던 것을 남기면, 매일 아침 짧은 답과 자세한 설명을 달고 더 깊이 읽을 설명집으로 이어 드립니다." />
+    <PageHead title="질문 게시판" lede="일상에서 궁금했던 것을 남기면, 매일 아침 짧은 답과 자세한 설명을 달고 더 깊이 읽을 설명집으로 이어 드립니다." />
     <AskForm />
     <p className="ask-rule small">로그인한 사용자만 남길 수 있고(하루 5개까지), 답은 하루 3건씩 들어온 순서대로 답니다. 질문과 답은 공개되며 질문한 사람은 표시하지 않습니다.</p>
     <div className="row-groups">

@@ -11,8 +11,9 @@ function Daily() {
   const [msg, setMsg] = useState('');
   const upd = (fn) => { store.update((x) => fn(x.settings)); setMsg('저장했습니다.'); };
   const count = (k) => (e) => upd((x) => { x[k] = Math.max(0, Math.min(3, Number(e.target.value) || 0)); });
-  return <form id="prefs-form" className="prefs" onSubmit={(e) => e.preventDefault()}>
-    <fieldset><legend>매일 읽기</legend>
+  return <form id="prefs-form" className="prefs panel" onSubmit={(e) => e.preventDefault()}>
+    <h2 id="daily-h">매일 읽기</h2>
+    <fieldset className="plain" aria-labelledby="daily-h">
       <label htmlFor="pf-f">기초 책 / 일<input id="pf-f" type="number" min="0" max="3" value={st.daily_foundation_count} onChange={count('daily_foundation_count')} /></label>
       <label htmlFor="pf-e">실무 책 / 일<input id="pf-e" type="number" min="0" max="3" value={st.daily_engineering_count} onChange={count('daily_engineering_count')} /></label>
       <label htmlFor="pf-lv">책 기본 단계<select id="pf-lv" value={st.reading_level} onChange={(e) => upd((x) => { x.reading_level = Number(e.target.value); })}>{[1, 2, 3].map((v) => <option key={v} value={v}>{v} {LEVEL_KO[v]}</option>)}</select></label>
@@ -23,7 +24,7 @@ function Daily() {
 
 function Display() {
   const ui = usePrefs();
-  return <section className="prefs display-prefs" aria-labelledby="disp-h">
+  return <section className="prefs panel display-prefs" aria-labelledby="disp-h">
     <h2 id="disp-h">화면</h2>
     <p className="muted small">화면 설정은 이 브라우저에만 저장됩니다. 글꼴 파일은 고른 글꼴만 불러옵니다.</p>
     <div className="disp-row"><span className="disp-label">테마</span><Seg name="theme" legend="테마" value={ui.theme} options={THEMES} onChange={(v) => setPrefs({ theme: v })} /></div>

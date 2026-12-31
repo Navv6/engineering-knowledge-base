@@ -166,7 +166,7 @@ export function NewsPage() {
   const months = [...new Set(all.map((n) => n.published_at.slice(0, 7)))];
   let k = 0;
   return <div className="news-page">
-    <PageHead eyebrow="소식" title="카드뉴스" lede="AI 모델·서비스, 보안·규제, 도메인 분야의 소식을 주 2~3회 정리합니다. 공식 발표와 서로 다른 매체 두 곳 이상에서 확인한 내용만 싣습니다." />
+    <PageHead title="카드뉴스" lede="AI 모델·서비스, 보안·규제, 도메인 분야의 소식을 주 2~3회 정리합니다. 공식 발표와 서로 다른 매체 두 곳 이상에서 확인한 내용만 싣습니다." />
     {all.length ? <div id="news-list" className="row-groups">{months.map((m) => {
       const xs = all.filter((n) => n.published_at.startsWith(m));
       return <section key={m} className="row-group">
