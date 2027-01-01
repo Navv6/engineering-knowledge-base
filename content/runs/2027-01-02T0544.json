@@ -1,0 +1,40 @@
+{
+  "run_id": "2027-01-02T0544",
+  "kind": "news",
+  "trigger": "schedule",
+  "started_at": "2027-01-02T05:44:33+09:00",
+  "finished_at": "2027-01-02T05:48:32+09:00",
+  "status": "success",
+  "created": [],
+  "news": [
+    "2027-01-01-exports-2026",
+    "2026-12-31-halopsa-auth-bypass",
+    "2026-12-31-river-1-base"
+  ],
+  "answers": [],
+  "declined": [],
+  "merged_prs": [],
+  "rejected_prs": [
+    {
+      "branch": "gpt/domain-20270102",
+      "reason": "MGT-GOAL-001: 2절 표와 9절 참고 자료, 출처 목록이 Butler·Zimmermann·Bird 논문(arXiv:2311.00236)을 \"미심사 사전 공개 논문\"으로 적었으나, 같은 논문이 ICSE 2024 Software Engineering in Practice 트랙에서 발표됨(학회 프로그램 페이지를 검색으로 확인). 이 서술을 고치면 병합 가능. 계산(80/100, 80/92, 98/120, 42/50)과 안전 조건(바뀐 파일 범위), Preflight 사실은 이상 없음."
+    },
+    {
+      "branch": "gpt/domain-20261211",
+      "reason": "이전 실행들과 같은 판단(main과 공통 조상이 없고 도메인 밖 커밋도 포함). 이번에 다시 검토하지는 않음. 브랜치 정리 대상."
+    },
+    {
+      "branch": "gpt/domain-20261212",
+      "reason": "ECON-ACC-001 보강판. main과 공통 조상이 없어 변경 범위를 비교할 수 없고, 같은 노트가 이미 main에 있음(같은 커밋을 합친 기록 있음). 브랜치 정리 대상."
+    }
+  ],
+  "concepts_added": [],
+  "updated": [],
+  "drafts": [],
+  "skipped": [],
+  "errors": [],
+  "created_count": 0,
+  "updated_count": 0,
+  "skipped_count": 0,
+  "notes": "토요일(KST) 카드뉴스 모드. 기사·공식 페이지가 네트워크 제한으로 열리지 않아 세 묶음 모두 검색 결과 대조로 확인. 수출 카드는 보도자료 개별 주소를 찾지 못해 산업통상부 누리집을 공식 출처로 적음. 12월 31일 소식 두 건은 금요일 카드에서 다루지 않은 것. 제외: Grok 5(12-31, 신청자만 쓰는 비공개 베타), Trellix HX Console 취약점(공식 확인 못 함), 금융위 AI 에이전트 실증(예정 단계). MGT-GOAL-001의 출처 URL은 열어 보지 않음(네트워크 제한). 주제 보충 불필요, 교차 검수 요청 없음. 질문 피드 미설정. 배너 그림: 그림이 없는 글이 없어 건너뜀. 테스트: 단위 77건, E2E 83건 통과."
+}

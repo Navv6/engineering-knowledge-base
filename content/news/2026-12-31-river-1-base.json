@@ -1,0 +1,93 @@
+{
+  "id": "2026-12-31-river-1-base",
+  "date": "2026-12-31",
+  "published_at": "2027-01-02",
+  "field": "ai",
+  "title": "River AI, 초대형 공개 모델 River-1-Base",
+  "lede": "xAI 공동 창업자 이고르 바부슈킨의 회사 River AI가 첫 모델의 가중치를 공개했다. 네 사람이 약 60일 만에 만들었다고 밝혔다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "누구나 내려받는 거대 모델",
+      "points": [
+        "학습된 숫자(가중치)를 Hugging Face에서 내려받을 수 있음",
+        "상업적 이용과 추가 학습을 허용하는 자체 라이선스",
+        "이 모델로 만든 모델을 배포할 때는 이름에 ‘River’를 넣어야 함",
+        "한 번에 약 100만 토큰까지 읽음"
+      ]
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        {
+          "value": "2조 6,600억 개",
+          "label": "전체 매개변수(모델이 학습한 숫자)"
+        },
+        {
+          "value": "528억 개",
+          "label": "토큰 하나를 처리할 때 실제로 쓰는 매개변수"
+        },
+        {
+          "value": "약 750만 달러",
+          "label": "회사가 추정한 학습 계산 비용"
+        }
+      ],
+      "points": [
+        "전체의 약 2%만 골라 쓰는 ‘전문가 혼합(MoE)’ 구조라 크기에 비해 계산이 적음"
+      ],
+      "foot": "비용은 GPU 대여료를 가정한 추정치, 회사 발표"
+    },
+    {
+      "label": "주의할 점",
+      "title": "바로 대화하는 AI가 아니다",
+      "caution": true,
+      "points": [
+        "글을 이어 쓰도록만 학습한 기본 모델이다. 지시를 따르게 하려면 추가 학습이 필요하다",
+        "DeepSeek 모델보다 낫다는 성능과 인원·기간은 회사 주장이며 독립 검증 전이다",
+        "매개변수가 매우 많아 개인 컴퓨터에서 돌리기는 어렵다"
+      ]
+    }
+  ],
+  "related_articles": [
+    "AI-LLM-001",
+    "AI-FT-001",
+    "AI-LLMEVAL-001"
+  ],
+  "sources": [
+    {
+      "publisher": "River AI",
+      "title": "Introducing River-1-Base: Open-Weight Pretraining Beyond Frontier Efficiency",
+      "url": "https://river.ai/river-1-base",
+      "official": true
+    },
+    {
+      "publisher": "Hugging Face",
+      "title": "riverai-org/River-1-Base",
+      "url": "https://huggingface.co/riverai-org/River-1-Base",
+      "official": true
+    },
+    {
+      "publisher": "Implicator.ai",
+      "title": "River AI Releases River-1-Base, a 2.66T Open-Weight Model",
+      "url": "https://www.implicator.ai/river-ai-river-1-base-open-weight-model-license/"
+    },
+    {
+      "publisher": "OfficeChai",
+      "title": "Former XAI Cofounder Igor Babuschkin's River AI Releases 2.66-Trillion-Parameter Open Model Built By 4 People In 60 Days",
+      "url": "https://officechai.com/ai/former-xai-cofounder-igor-babuschkins-river-ai-releases-2-66-trillion-parameter-open-model-built-by-4-people-in-60-days-says-it-beats-deepseek-v4-pro-base/"
+    },
+    {
+      "publisher": "Startup Fortune",
+      "title": "River AI says four people built a 2.66 trillion parameter model for $7.5M",
+      "url": "https://startupfortune.com/river-ai-says-four-people-built-a-266-trillion-parameter-model-for-75m/"
+    },
+    {
+      "publisher": "Simon Willison",
+      "title": "Grok 5 and River-1-Base",
+      "url": "https://simonwillison.net/2026/Dec/31/grok-5-river-1/",
+      "date": "2026-12-31"
+    }
+  ],
+  "checked_at": "2027-01-02",
+  "check_note": "회사 발표 글, 모델 페이지, 기사 본문은 네트워크 제한으로 열지 못해 웹 검색 결과를 대조했다. 크기, 토큰당 사용량, 문맥 길이, 이름 조건은 회사 글과 여러 매체에서 일치했다. 약 2%는 528억을 2조 6,600억으로 나눈 값이다. 벤치마크 세부 점수는 독립 검증이 없어 뺐다."
+}

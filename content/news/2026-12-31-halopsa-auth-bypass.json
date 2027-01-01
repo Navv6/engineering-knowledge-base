@@ -1,0 +1,80 @@
+{
+  "id": "2026-12-31-halopsa-auth-bypass",
+  "date": "2026-12-31",
+  "published_at": "2027-01-02",
+  "field": "security",
+  "title": "업무 관리 HaloPSA, 로그인 우회 취약점에 공격",
+  "lede": "IT 서비스 회사가 고객 요청을 관리하는 HaloPSA에서 로그인 없이 들어올 수 있는 취약점이 공격에 쓰였다. 미국 CISA가 ‘악용이 확인된 취약점’ 목록에 올렸다.",
+  "cards": [
+    {
+      "label": "무엇이 바뀌었나",
+      "title": "가져오기 기능이 문을 열어 줬다",
+      "points": [
+        "요청(티켓)을 받는 주소에 Slack에서 가져온 자료라고 표시하면, 로그인하지 않은 요청도 믿고 처리함",
+        "공격자가 데이터베이스에 명령을 내리고 관리자 권한을 얻을 수 있음",
+        "고친 버전은 2.250.115, 베타는 2.264.9",
+        "CISA가 12월 31일 악용 확인 목록(KEV)에 추가"
+      ]
+    },
+    {
+      "label": "숫자로 보면",
+      "stats": [
+        {
+          "value": "9.3점",
+          "label": "심각도(CVSS 4.0, 10점 만점)"
+        },
+        {
+          "value": "9.8점",
+          "label": "다른 판 기준의 심각도(CVSS 3.1)"
+        }
+      ],
+      "foot": "취약점 번호 CVE-2026-160777. 채점 기준의 판이 달라 점수도 다르다"
+    },
+    {
+      "label": "주의할 점",
+      "title": "고친 뒤에도 흔적을 찾는다",
+      "caution": true,
+      "points": [
+        "직접 설치해 쓰는 서버는 버전을 확인하고 업데이트한다",
+        "업데이트는 이미 들어온 공격자를 내보내지 못한다. 낯선 관리자 계정과 API 앱이 있는지 본다",
+        "일부 취약점 정보 사이트에는 아직 ‘악용 기록 없음’으로 나온다. CISA 공지를 기준으로 삼는다"
+      ]
+    }
+  ],
+  "related_articles": [
+    "SE-AUTH-001",
+    "SE-SEC-001",
+    "INT-API-001"
+  ],
+  "sources": [
+    {
+      "publisher": "CISA",
+      "title": "CISA Adds One Known Exploited Vulnerability to Catalog",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/12/31/cisa-adds-one-known-exploited-vulnerability-catalog",
+      "official": true,
+      "date": "2026-12-31"
+    },
+    {
+      "publisher": "VulnCheck",
+      "title": "HaloPSA < 2.250.115 and Beta < 2.264.9 Unauthenticated Authentication Bypass via Slack Import in /api/Tickets",
+      "url": "https://www.vulncheck.com/advisories/halopsa-2.250.115-and-beta-2.264.9-unauthenticated-authentication-bypass-via-slack-import-in-api-tickets"
+    },
+    {
+      "publisher": "CyberStrikeNews",
+      "title": "HaloPSA auth bypass exploited in attacks (CVE-2026-160777)",
+      "url": "https://cyberstrikenews.com/halopsa-auth-bypass-cve-2026-160777"
+    },
+    {
+      "publisher": "CloudsPress",
+      "title": "CISA Flags HaloPSA Flaw as Attackers Target Servers",
+      "url": "https://www.cloudspress.com/cisa-halopsa-authentication-bypass-patch/"
+    },
+    {
+      "publisher": "SOCRadar",
+      "title": "CVE-2026-160777: HaloPSA Auth Bypass (CVSS 9.8)",
+      "url": "https://cve.socradar.io/cve/CVE-2026-160777"
+    }
+  ],
+  "checked_at": "2027-01-02",
+  "check_note": "CISA 공지와 기사 본문은 네트워크 제한으로 열지 못해 웹 검색 결과를 대조했다. 취약점 번호, 고친 버전, 로그인 우회 방식은 여러 곳에서 일치했다. CISA 목록 등재 여부는 사이트마다 달라 CISA 공지의 검색 결과를 따랐다. 조치 기한은 확인하지 못해 뺐다. 관리자 계정과 API 앱 점검은 알려진 피해 내용에서 이끌어 낸 일반 권고다."
+}
