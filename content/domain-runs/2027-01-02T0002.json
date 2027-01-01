@@ -1,0 +1,18 @@
+{
+  "run_id": "2027-01-02T0002",
+  "agent": "gpt",
+  "mode": "learning",
+  "started_at": "2027-01-01T15:02:12.000Z",
+  "finished_at": "2027-01-01T15:10:48.587Z",
+  "status": "success",
+  "created": [
+    "MGT-GOAL-001"
+  ],
+  "upgraded": [],
+  "drafts": [],
+  "concepts_added": [],
+  "reviews_opened": [],
+  "reviews_resolved": [],
+  "errors": [],
+  "notes": "목표 관리(KPI·OKR) 입문. 논문 서지 3건과 GAO·NIST 공식 문서 확인. 준수율과 집계 산식 15건 검산. 본문 8009자, 쉬운 설명 541자, 배경 678자. 단위 테스트 77건 통과. 신규 글을 가리키는 기존 본문 링크가 아직 없어 연결 경고가 표시됨. 브라우저 E2E는 Chromium 다운로드 HTTP 403으로 실행 불가."
+}
